@@ -278,10 +278,9 @@ export function Magnetic({ children, strength = 0.28 }: { children: ReactElement
       const r = el.getBoundingClientRect();
       const x = e.clientX - (r.left + r.width / 2);
       const y = e.clientY - (r.top + r.height / 2);
+      // The wrapper moves; the button's own light and lean come from Transitions. Never write
+      // --mx/--my here: they inherit into every .btn inside as `translate`.
       el.style.transform = `translate(${x * strength}px, ${y * strength}px)`;
-      const btn = el.firstElementChild as HTMLElement | null;
-      btn?.style.setProperty("--mx", `${e.clientX - r.left}px`);
-      btn?.style.setProperty("--my", `${e.clientY - r.top}px`);
     };
     const leave = () => (el.style.transform = "");
     el.addEventListener("pointermove", move);

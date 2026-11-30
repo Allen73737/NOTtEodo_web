@@ -186,7 +186,7 @@ export function Transitions() {
   useEffect(() => {
     const fine = matchMedia("(pointer: fine)").matches;
     let lit: HTMLElement | null = null;
-    const SEL = ".card, .btn, .chip, .why__card, .endband";
+    const SEL = ".card, .btn, .chip, .why__card, .endband, .footer__giant";
     // At most one measure per frame, however fast the pointer reports.
     let pending: PointerEvent | null = null;
     let frame = 0;

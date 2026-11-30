@@ -309,12 +309,13 @@ svg {
   position: absolute;
   inset: 0;
   background: color-mix(in oklab, var(--c-ink) 18%, transparent);
-  clip-path: circle(0% at var(--mx, 50%) var(--my, 50%));
+  /* Grows from under the pointer (--sx/--sy, set by Transitions). --mx/--my are the lean, not a position. */
+  clip-path: circle(0% at var(--sx, 50%) var(--sy, 50%));
   transition: clip-path var(--d-entrance) var(--e-silk);
   z-index: -1;
 }
 .btn:hover::before {
-  clip-path: circle(140% at var(--mx, 50%) var(--my, 50%));
+  clip-path: circle(140% at var(--sx, 50%) var(--sy, 50%));
 }
 .btn:active {
   transform: scale(0.97);

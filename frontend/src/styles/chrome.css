@@ -567,6 +567,41 @@ html.reduced .nav__links::before {
   padding: 4px 0;
   animation: rise var(--d-entrance) var(--e-silk) both;
   animation-delay: calc(var(--i) * var(--d-stagger-step));
+  position: relative;
+  width: fit-content;
+  transition:
+    opacity 420ms var(--e-silk),
+    color var(--d-quick);
+}
+/* An ink rule draws under the link you're on; the current page keeps a faint one. */
+.drawer__big::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.06em;
+  height: 1.5px;
+  background: var(--c-accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 560ms var(--e-silk);
+}
+.drawer__big:hover::after,
+.drawer__big:focus-visible::after {
+  transform: scaleX(1);
+}
+.drawer__big[aria-current="page"]::after {
+  transform: scaleX(0.35);
+  opacity: 0.6;
+}
+.drawer__big:hover {
+  color: var(--c-accent);
+}
+/* A spotlight: the others step back while one is pointed at. */
+@media (hover: hover) {
+  .drawer__bigs:has(.drawer__big:hover) .drawer__big:not(:hover) {
+    opacity: 0.34;
+  }
 }
 .drawer__group {
   display: grid;
@@ -764,9 +799,17 @@ html.reduced .drawer__search {
   text-decoration: none;
   color: var(--c-text-muted);
   font-size: 0.94rem;
+  /* The same ink rule as links in running text, drawn from the left. */
+  background: linear-gradient(var(--c-accent), var(--c-accent)) 0 100% / 0 1px no-repeat;
+  padding-bottom: 2px;
+  transition:
+    background-size 420ms var(--e-silk),
+    color var(--d-quick);
 }
-.footer__grid a:hover {
+.footer__grid a:hover,
+.footer__grid a:focus-visible {
   color: var(--c-accent);
+  background-size: 100% 1px;
 }
 .footer__bottom {
   display: flex;
@@ -929,11 +972,15 @@ html.reduced .drawer__search {
   top: -5px;
   border-radius: 50%;
   background: var(--c-accent);
+  /* Stretch along the direction of travel (--ca/--cs from Ambient); `transform` stays free for the hot ring. */
+  rotate: var(--ca, 0rad);
+  scale: var(--cs, 1) calc(1 / var(--cs, 1));
   transition:
     transform var(--d-standard) var(--e-silk),
     opacity var(--d-standard);
 }
 .cursor.is-hot::before {
+  scale: 1;
   transform: scale(3.2);
   opacity: 0.18;
 }

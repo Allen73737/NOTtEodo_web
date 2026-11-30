@@ -103,11 +103,22 @@ function Cursor() {
     let shown = "";
     let hotNow = false;
     const loop = () => {
-      cx += (x - cx) * 0.22;
-      cy += (y - cy) * 0.22;
-      if (dot.current) dot.current.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+      const dx = x - cx;
+      const dy = y - cy;
+      cx += dx * 0.22;
+      cy += dy * 0.22;
+      const d = dot.current;
       // Sleep once the dot has caught up; the next move wakes it.
-      raf = Math.abs(x - cx) + Math.abs(y - cy) > 0.1 ? requestAnimationFrame(loop) : 0;
+      const moving = Math.abs(dx) + Math.abs(dy) > 0.1;
+      if (d) {
+        d.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+        // An ink drop in flight: the lag is the speed, so it stretches along its path and
+        // rounds off as it lands.
+        const stretch = moving ? Math.min(Math.hypot(dx, dy) / 70, 0.75) : 0;
+        d.style.setProperty("--cs", (1 + stretch).toFixed(3));
+        d.style.setProperty("--ca", `${Math.atan2(dy, dx).toFixed(3)}rad`);
+      }
+      raf = moving ? requestAnimationFrame(loop) : 0;
     };
     const move = (e: PointerEvent) => {
       x = e.clientX;

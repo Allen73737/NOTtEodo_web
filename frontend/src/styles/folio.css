@@ -979,7 +979,29 @@ html.reduced .card:hover img {
   color: transparent;
   -webkit-text-stroke: 1px color-mix(in oklab, #F6F3ED 22%, transparent);
   user-select: none;
+  /* A loupe's light: under a fine pointer the hollow letters fill with warm ink where it passes
+     (--sx/--sy from Transitions). --torch fades it in and out, since gradients can't transition. */
+  background: radial-gradient(
+      min(30vw, 380px) circle at var(--sx, 50%) var(--sy, 50%),
+      color-mix(in oklab, #F6F3ED calc(var(--torch) * 92%), transparent),
+      color-mix(in oklab, var(--c-blush) calc(var(--torch) * 70%), transparent) 34%,
+      transparent 68%
+    )
+    no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  transition: --torch 700ms var(--e-silk);
   margin-bottom: -0.12em;
+}
+
+@property --torch {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+.footer__giant.is-lit {
+  --torch: 1;
+  transition-duration: 320ms;
 }
 
 /* The closing band carries a soft light that follows the pointer. */

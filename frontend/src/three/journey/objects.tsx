@@ -750,6 +750,22 @@ export function Orbit() {
 
 /* ================================================================ focus watchmaker dial */
 
+const ARC_SEGMENTS = 120;
+const ARC_RADIAL = 10;
+
+/** The dial's chapter track as a path: a circle in the dial's plane, clockwise from 12 o'clock. */
+class DialTrack extends THREE.Curve<THREE.Vector3> {
+  r: number;
+  constructor(r: number) {
+    super();
+    this.r = r;
+  }
+  override getPoint(t: number, out = new THREE.Vector3()) {
+    const a = t * TAU;
+    return out.set(Math.sin(a) * this.r, Math.cos(a) * this.r, 0);
+  }
+}
+
 /**
  * Authentic 3D Watchmaker Focus Dial: directly matches the Breguet watch dial inside the app.
  * Features authentic Breguet pomme hands (moon-eye needles), 60 Swiss railroad chapter ticks
@@ -782,7 +798,9 @@ export function Movement() {
       innerRingGeo: new THREE.TorusGeometry(0.52, 0.005, 8, 64),
       majorTickGeo: new THREE.BoxGeometry(0.024, 0.095, 0.015),
       minorTickGeo: new THREE.BoxGeometry(0.012, 0.048, 0.01),
-      progressArcGeo: new THREE.TorusGeometry(0.88, 0.022, 16, 64, Math.PI * 1.5),
+      // A tube along the chapter track, clockwise from 12. Its indices run along the path, so the
+      // draw range sweeps the arc (scaling a torus only shrinks its radius).
+      progressArcGeo: new THREE.TubeGeometry(new DialTrack(0.88), ARC_SEGMENTS, 0.022, ARC_RADIAL, false),
 
       // Breguet Minute Hand geometries (shaft, pomme circle, pointer tip, counterweight)
       minShaftGeo: new THREE.BoxGeometry(0.022, 0.52, 0.012),
@@ -898,14 +916,25 @@ export function Movement() {
     }
 
     if (arcMesh.current) {
-      const targetArc = THREE.MathUtils.clamp(0.25 + p * 0.75, 0.1, 1.0);
-      arcMesh.current.scale.set(targetArc, targetArc, 1);
+      // The session fills clockwise as the act scrolls, from a quarter to a full turn.
+      const fill = THREE.MathUtils.clamp(0.25 + p * 0.75, 0.02, 1);
+      arcMesh.current.geometry.setDrawRange(0, Math.round(fill * ARC_SEGMENTS) * ARC_RADIAL * 6);
     }
   });
 
   const metal = dark ? c.text : c.bronze;
   const dialColor = dark ? c["ink-container"] : c.surface;
   const trackColor = dark ? c["text-muted"] : c["text-soft"];
+  // Three materials shared by all 60 indices, instead of one each.
+  const tickMats = useMemo(() => {
+    const m = {
+      accent: new THREE.MeshStandardMaterial({ color: c.accent, metalness: 0.85, roughness: 0.25, emissive: c.accent, emissiveIntensity: 0.4 }),
+      major: new THREE.MeshStandardMaterial({ color: metal, metalness: 0.85, roughness: 0.25 }),
+      minor: new THREE.MeshStandardMaterial({ color: trackColor, metalness: 0.5, roughness: 0.25 }),
+    };
+    return m;
+  }, [c.accent, metal, trackColor]);
+  useEffect(() => () => Object.values(tickMats).forEach((m) => m.dispose()), [tickMats]);
 
   return (
     <group
@@ -956,17 +985,10 @@ export function Movement() {
           <mesh
             key={i}
             geometry={major ? geos.majorTickGeo : geos.minorTickGeo}
+            material={accent ? tickMats.accent : major ? tickMats.major : tickMats.minor}
             position={[x, y, 0.03]}
             rotation={[0, 0, -angle]}
-          >
-            <meshStandardMaterial
-              color={accent ? c.accent : major ? metal : trackColor}
-              metalness={major ? 0.85 : 0.5}
-              roughness={0.25}
-              emissive={accent ? c.accent : undefined}
-              emissiveIntensity={accent ? 0.4 : 0}
-            />
-          </mesh>
+          />
         );
       })}
 
@@ -1053,16 +1075,18 @@ export function Movement() {
 
       {/* Domed Sapphire Crystal Glass Lens */}
       <mesh geometry={geos.crystalGeo} position={[0, 0, 0.092]} rotation={[Math.PI / 2, 0, 0]}>
+        {/* A clear-coated film, not transmission: transmission renders the whole scene a second
+            time every frame the watch is on screen. The glint comes from the environment. */}
         <meshPhysicalMaterial
           color={dark ? c.text : c.linen}
-          transmission={0.94}
-          opacity={1}
-          transparent={true}
+          transparent
+          opacity={dark ? 0.06 : 0.1}
+          depthWrite={false}
           roughness={0.04}
-          ior={1.52}
-          thickness={0.2}
-          clearcoat={1.0}
+          metalness={0}
+          clearcoat={1}
           clearcoatRoughness={0.03}
+          envMapIntensity={1.4}
         />
       </mesh>
     </group>
