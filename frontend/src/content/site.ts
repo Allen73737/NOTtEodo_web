@@ -136,11 +136,11 @@ export const modules: Module[] = [
     icon: "Wallet",
     line: "Every rupee, accounted for.",
     summary:
-      "A monthly budget with a per-day allowance, category limits that work like envelopes, subscriptions and recurring costs, bill splitting, and CSV in and out.",
+      "A monthly budget with a per-day allowance, category limits that work like envelopes, subscriptions and recurring costs, and pace alerts before you overspend. Scan a bill with the camera and it is read on your phone; split it with your squad and print a paper receipt with a UPI QR to settle up.",
     benefits: [
       "See what you can spend today, not just this month.",
-      "Category envelopes and subscriptions in one ledger.",
-      "Split a bill and track who owes whom.",
+      "Scan a bill on-device; paste a bank SMS; spend in any currency.",
+      "Split with squads, see net balances, share a printed receipt.",
     ],
     shot: "expenses",
     related: ["shopping", "travel", "nodo"],

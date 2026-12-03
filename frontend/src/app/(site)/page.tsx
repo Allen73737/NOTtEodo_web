@@ -6,6 +6,8 @@ import { Monogram } from "@/components/brand/Monogram";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { FilmProvider } from "@/components/film/FilmProvider";
 import { Intro } from "@/components/film/Intro";
+import { Ceremonies } from "@/components/film/ceremony";
+import { DailyEdition } from "@/components/film/edition";
 import { AskNodo, CaptureDemo, ChapterRail, Deal, HeroInk, PersonaPicker, StreakFill, StrikeBoard } from "@/components/film/interactive";
 import { FocusDial, HoldSeal, Memories, SpendSlider, SpinPad, TaskTicker, ViewSwitch } from "@/components/film/story";
 import { Screenshot } from "@/components/shots/Screenshot";
@@ -35,6 +37,7 @@ const ACTS = [
   { id: "plan", label: "Plan", time: "10:15" },
   { id: "focus", label: "Focus", time: "11:30" },
   { id: "money", label: "Money", time: "13:20" },
+  { id: "ceremony", label: "Ceremonies", time: "19:45" },
   { id: "evening", label: "Ritual", time: "21:30" },
   { id: "nodo", label: "Nodo", time: "22:00" },
   { id: "privacy", label: "Privacy", time: "23:00" },
@@ -48,7 +51,7 @@ const TOUR = [
   ["Tasks", "Plain words in, an ink line through when done."],
   ["Planner", "Events and dated tasks on one timeline."],
   ["Habits", "Small things, done often, with runs and freezes."],
-  ["Money", "Envelopes, subscriptions and what's safe to spend."],
+  ["Money", "Envelopes, split bills, scanned receipts and what's safe to spend."],
   ["Journal", "Entries with a mood, and voice that becomes text."],
   ["Travel", "Countdowns, packing lists and shared trip costs."],
   ["Moodboard", "Polaroids with a handwritten note on the back."],
@@ -116,6 +119,9 @@ function Act({ id, n, title, italic, side = "left", night, word, len = 2.6, visu
 export default async function Home() {
   const [cfg, release, testimonials] = await Promise.all([getConfig(), getLatestRelease(), getTestimonials()]);
   const qr = await QRCode.toString(`${siteUrl}/open/release/latest`, { type: "svg", margin: 0, color: { dark: colors.light.ink, light: "#00000000" } });
+  // The receipt's QR, printed in thermal ink. In the app it carries a UPI payment link; here it only
+  // opens the Expenses page, so nobody can pay a stranger by scanning a demo.
+  const receiptQr = await QRCode.toString(`${siteUrl}/features/expenses`, { type: "svg", margin: 0, color: { dark: colors.light.ink, light: "#FFFFFF" } });
   const cta = <DownloadCta release={release} playLive={cfg.play_live} playUrl={cfg.urls.play} />;
 
   return (
@@ -132,6 +138,9 @@ export default async function Home() {
         <div className="act__pin">
           <div className="wrap act__grid">
             <div className="act__copy hero__copy">
+              <div className="act__line" style={{ ["--k" as string]: 0 }}>
+                <DailyEdition />
+              </div>
               <p className="t-eyebrow act__line" style={{ ["--k" as string]: 0 }}>{cfg.hero.eyebrow}</p>
               <h1 id="hero-title" className="t-mega hero__title act__line" style={{ ["--k" as string]: 1 }}>
                 <KineticText text="Curate your everyday." italicWords={["everyday."]} start="mount" />
@@ -190,7 +199,7 @@ export default async function Home() {
       <Act id="views" n="III" word="Aa" title="Two ways to see the same day." italic={["same", "day."]} visual={<Screenshot screen="home" />}>
         <p className="t-lede">
           Keep scrolling and watch the phone change from <strong>Cards</strong>, tactile and alive, to <strong>Editorial</strong>,
-          a quiet magazine page. Or switch it yourself: this whole site follows.
+          a quiet magazine page. Pinch the cards and they melt flat; spread the page and they lift back. This whole site follows.
         </p>
         <ViewSwitch />
         <SpinPad />
@@ -259,8 +268,8 @@ export default async function Home() {
 
       <Act id="focus" n="VII" word="FOCUS" title="Time, well kept." italic={["well", "kept."]} visual={<Screenshot screen="focus" />}>
         <p className="t-lede">
-          The Focus Dial emerges from the screen as a precision watchmaker&rsquo;s instrument for deep work.
-          Mechanical escapement, glowing session arc, and tactile lock-screen controls.
+          The Focus Dial emerges from the screen as a precision watchmaker&rsquo;s instrument for deep work. Start a
+          session and everything else dims while the dial breathes a slow oxblood glow.
         </p>
         <FocusDial />
       </Act>
@@ -270,20 +279,37 @@ export default async function Home() {
         <SpendSlider />
       </Act>
 
-      <Act id="evening" n="IX" night word="RITUAL" title="A small ritual, every evening." italic={["ritual,"]} className="act--evening" visual={<Screenshot screen="habits" />}>
-        <p className="t-lede">Close the day with a check-in. The wax seal presses the ribbon N, and your run grows by one.</p>
+      <Act
+        id="ceremony"
+        n="IX"
+        word="CEREMONY"
+        title="Every entry, a small ceremony."
+        italic={["small", "ceremony."]}
+        className="act--ceremony"
+        len={2.8}
+        visual={<Screenshot screen="expenses" />}
+      >
+        <p className="t-lede">
+          Split dinner and a receipt prints, line by line, with who owes whom. A trip gets its passport stamp, a private page
+          its wax seal, a bill is read by your phone&rsquo;s own camera. Try them:
+        </p>
+        <Ceremonies qr={receiptQr} />
+      </Act>
+
+      <Act id="evening" n="X" night word="RITUAL" title="A small ritual, every evening." italic={["ritual,"]} className="act--evening" visual={<Screenshot screen="habits" />}>
+        <p className="t-lede">Close the day with a check-in. Hold, and oxblood wax pools; the monogram signet strikes, and your run grows by one.</p>
         <HoldSeal />
         <StreakFill />
       </Act>
 
-      <Act id="nodo" n="X" night word="NODO" title="A companion that forgets on request." italic={["forgets"]} visual={<Screenshot screen="nodo" />}>
+      <Act id="nodo" n="XI" night word="NODO" title="A companion that forgets on request." italic={["forgets"]} visual={<Screenshot screen="nodo" />}>
         <AskNodo />
         <Memories />
       </Act>
 
       <Act
         id="privacy"
-        n="XI"
+        n="XII"
         side="right"
         night
         word="YOURS"
@@ -302,7 +328,7 @@ export default async function Home() {
         </p>
       </Act>
 
-      <Act id="finale" n="XII" word="TOMORROW" title="Your life, curated." italic={["curated."]} className="act--finale" len={2.8} visual={<Screenshot screen="home" />}>
+      <Act id="finale" n="XIII" word="TOMORROW" title="Your life, curated." italic={["curated."]} className="act--finale" len={2.8} visual={<Screenshot screen="home" />}>
         <p className="t-h3">
           Get <Wordmark /> for Android.
         </p>

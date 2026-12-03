@@ -14,15 +14,52 @@
  *   screen                   a soft glass tap when the phone's screen changes
  *   chapter                  a quiet bell when the story reaches a new act
  *   bloom                    the intro's chord opening
+ * The app's ceremony cues (ported from its synthesiser, softened for the web):
+ *   print                    a thermal receipt: stepper lines, then the tear and the cutter's clack
+ *   send                     a breath of air and two rising bells, as something is sent
+ *   scan                     a soft beam sweep and one pip, as a bill is read
+ *   coin                     a small coin clink settling into the ledger
+ *   stamp                    a muffled ink-stamp press
+ *   seal                     a brass signet chime with a latch underneath
  */
-export type Cue = "tick" | "paper" | "wax" | "drop" | "hover" | "tap" | "whoosh" | "land" | "screen" | "chapter" | "bloom";
+export type Cue =
+  | "tick"
+  | "paper"
+  | "wax"
+  | "drop"
+  | "hover"
+  | "tap"
+  | "whoosh"
+  | "land"
+  | "screen"
+  | "chapter"
+  | "bloom"
+  | "print"
+  | "send"
+  | "scan"
+  | "coin"
+  | "stamp"
+  | "seal";
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let room: ConvolverNode | null = null;
 /** Last time each cue played, for rate limiting. */
 const last = new Map<Cue, number>();
-const GAP: Partial<Record<Cue, number>> = { tap: 60, screen: 380, chapter: 1600, whoosh: 500, land: 500, tick: 40 };
+const GAP: Partial<Record<Cue, number>> = {
+  tap: 60,
+  screen: 380,
+  chapter: 1600,
+  whoosh: 500,
+  land: 500,
+  tick: 40,
+  print: 1800,
+  send: 400,
+  scan: 400,
+  coin: 300,
+  stamp: 300,
+  seal: 300,
+};
 
 export function soundOn() {
   try {
@@ -143,7 +180,7 @@ function bell(c: AudioContext, f: number, t: number, peak: number, dur: number, 
 // D major pentatonic around D4, for bells and screen taps: low and calm.
 const SCALE = [293.66, 329.63, 369.99, 440, 493.88, 587.33, 659.25];
 
-export function play(cue: Cue, opts: boolean | { force?: boolean; index?: number } = false) {
+export function play(cue: Cue, opts: boolean | { force?: boolean; index?: number; duration?: number } = false) {
   const o = typeof opts === "boolean" ? { force: opts } : opts;
   if (!o.force && !soundOn()) return;
   const c = ac();
@@ -233,6 +270,98 @@ export function play(cue: Cue, opts: boolean | { force?: boolean; index?: number
     }
     case "bloom": {
       [146.83, 220, 293.66, 369.99].forEach((f, k) => bell(c, f, t + k * 0.12, 0.024, 2, 0.7));
+      break;
+    }
+    case "print": {
+      // One soft burst per printed line (the app's 108 ms stepper period), a low stepper hum
+      // under each, then the tear and one muted clack of the cutter. ~1.6 s, never loud.
+      const dur = (o.duration ?? 1600) / 1000;
+      const feed = dur * 0.84;
+      const step = 0.108;
+      for (let k = 0, s = 0; s < feed; k++, s += step) {
+        const out = voice(c, 0.06);
+        env(out, t + s, 0.022, 0.006, step * 0.62);
+        const n = noise(c, step);
+        const f = c.createBiquadFilter();
+        f.type = "bandpass";
+        f.frequency.value = 1100 + ((k * 193) % 480);
+        f.Q.value = 1.4;
+        n.connect(f).connect(out);
+        n.start(t + s);
+        tone(c, out, "triangle", 278 + ((k * 37) % 44), 278 + ((k * 37) % 44), t + s, step * 0.6);
+      }
+      const tear = voice(c, 0.1);
+      tear.gain.setValueAtTime(0.0001, t + dur * 0.865);
+      tear.gain.exponentialRampToValueAtTime(0.03, t + dur * 0.9);
+      tear.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.965);
+      const tn = noise(c, dur * 0.12);
+      const tf = c.createBiquadFilter();
+      tf.type = "highpass";
+      tf.frequency.setValueAtTime(1400, t + dur * 0.865);
+      tf.frequency.linearRampToValueAtTime(3200, t + dur * 0.965);
+      tn.connect(tf).connect(tear);
+      tn.start(t + dur * 0.865);
+      const clack = voice(c, 0.2);
+      env(clack, t + dur * 0.962, 0.06, 0.002, 0.09);
+      tone(c, clack, "sine", 190, 90, t + dur * 0.962, 0.09);
+      break;
+    }
+    case "send": {
+      const air = voice(c, 0.2);
+      air.gain.setValueAtTime(0.0001, t);
+      air.gain.exponentialRampToValueAtTime(0.025, t + 0.09);
+      air.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+      const n = noise(c, 0.22);
+      const f = c.createBiquadFilter();
+      f.type = "bandpass";
+      f.frequency.setValueAtTime(600, t);
+      f.frequency.exponentialRampToValueAtTime(2200, t + 0.18);
+      n.connect(f).connect(air);
+      n.start(t);
+      bell(c, 587.33, t, 0.022, 0.32, 0.4);
+      bell(c, 880, t + 0.085, 0.024, 0.4, 0.45);
+      break;
+    }
+    case "scan": {
+      const out = voice(c, 0.2);
+      out.gain.setValueAtTime(0.0001, t);
+      out.gain.exponentialRampToValueAtTime(0.018, t + 0.11);
+      out.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+      tone(c, out, "sine", 680, 1540, t, 0.22);
+      bell(c, 1567.98 / 2, t + 0.22, 0.02, 0.25, 0.3);
+      break;
+    }
+    case "coin": {
+      bell(c, 1046.5, t, 0.016, 0.3, 0.3);
+      bell(c, 1396.9, t + 0.065, 0.02, 0.42, 0.35);
+      const thud = voice(c, 0.1);
+      env(thud, t, 0.06, 0.002, 0.06);
+      tone(c, thud, "sine", 130, 80, t, 0.06);
+      break;
+    }
+    case "stamp": {
+      const slam = voice(c, 0.25);
+      env(slam, t, 0.12, 0.003, 0.14);
+      tone(c, slam, "sine", 128, 45, t, 0.14);
+      const pad = voice(c, 0.05);
+      env(pad, t, 0.03, 0.001, 0.03);
+      const n = noise(c, 0.05);
+      const f = c.createBiquadFilter();
+      f.type = "lowpass";
+      f.frequency.value = 1800;
+      n.connect(f).connect(pad);
+      n.start(t);
+      const bounce = voice(c, 0.1);
+      env(bounce, t + 0.09, 0.03, 0.002, 0.05);
+      tone(c, bounce, "sine", 320, 260, t + 0.09, 0.05);
+      break;
+    }
+    case "seal": {
+      bell(c, 440, t, 0.022, 0.4, 0.5);
+      bell(c, 659.25, t + 0.07, 0.024, 0.5, 0.55);
+      const latch = voice(c, 0.1);
+      env(latch, t, 0.05, 0.002, 0.04);
+      tone(c, latch, "sine", 180, 120, t, 0.04);
       break;
     }
   }

@@ -11,6 +11,7 @@ import "@/styles/chrome.css";
 import "@/styles/motion.css";
 import "@/styles/sections.css";
 import "@/styles/film.css";
+import "@/styles/rituals.css";
 import "@/styles/simulator.css";
 import "@/styles/pages.css";
 import "@/styles/editorial.css";

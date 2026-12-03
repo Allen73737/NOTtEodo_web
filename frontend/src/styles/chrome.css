@@ -843,7 +843,7 @@ html.reduced .drawer__search {
   box-shadow: 0 0 0 4px color-mix(in oklab, var(--c-accent) 18%, transparent);
 }
 .status-dot[data-state="maintenance"]::before {
-  background: var(--c-bronze);
+  background: var(--c-text-soft);
 }
 
 /* ---------- Download CTA ---------- */

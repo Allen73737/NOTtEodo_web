@@ -80,6 +80,13 @@ export const KEYS: Record<string, Key> = {
     to: { mono: away, phone: pose([-0.48, 0.0, 0.2], [0.02, 2 * TAU + 0.2, 0], 0.98), fx: { bars: 1 } },
     screens: ["expenses@cards", "expenses@editorial"],
   },
+  // Ceremonies: the stage is in the copy column, so the phone crosses to the right, leans back a
+  // little like a till slip, and turns slowly while the ceremonies play beside it.
+  ceremony: {
+    from: { mono: away, phone: pose([0.56, -0.08, -0.2], [-0.08, 2 * TAU + 0.3, 0.06], 0.86), fx: {} },
+    to: { mono: away, phone: pose([0.52, -0.02, 0], [-0.14, 2 * TAU + 0.5, 0.03], 0.9), fx: {} },
+    screens: ["expenses@cards", "expenses@editorial"],
+  },
   // Evening: the phone steps aside and back, the wax seal comes out of it and presses the N.
   evening: {
     ...still({ mono: away, phone: pose([0.95, -0.4, -1.4], [0.05, 2 * TAU + 0.6, 0], 0.6), fx: { seal: 1 } }),
