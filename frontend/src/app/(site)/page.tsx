@@ -127,6 +127,7 @@ export default async function Home() {
   return (
     <FilmProvider>
       <JsonLd release={release} />
+      <div className="daysky" aria-hidden="true" />
       <Intro />
       <ChapterRail chapters={ACTS} />
 

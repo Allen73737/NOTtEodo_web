@@ -6,6 +6,37 @@
  * Colours are tokens only; receipt paper is always white thermal paper with ink-black print.
  */
 
+/* ---------- The day's sky ---------- */
+/* The homepage is one day, dawn to dawn. Behind everything, a soft sun glow travels the same arc
+   as the 3D key light (FilmProvider writes --sun-x/--sun-y/--sun/--warm from the story's clock):
+   low and rosewood-warm at dawn and dusk, high and pale at noon, gone at night, when the acts'
+   own ink takes over. A warm haze sits on the horizon while the sun is low. */
+.daysky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--sun, 0);
+  background:
+    radial-gradient(
+      48vmax 40vmax at var(--sun-x, 20%) var(--sun-y, 60%),
+      color-mix(in oklab, color-mix(in oklab, var(--c-rosewood) calc(var(--warm, 0.5) * 100%), var(--c-surface-lowest)) 34%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(to top, color-mix(in oklab, var(--c-rosewood) calc(var(--warm, 0) * 13%), transparent), transparent 45%);
+  transition: opacity 1.4s var(--e-silk);
+}
+:root[data-mode="dark"] .daysky {
+  opacity: calc(var(--sun, 0) * 0.7);
+  background:
+    radial-gradient(
+      44vmax 36vmax at var(--sun-x, 20%) var(--sun-y, 60%),
+      color-mix(in oklab, var(--c-oxblood) calc(18% + var(--warm, 0) * 18%), transparent),
+      transparent 70%
+    ),
+    linear-gradient(to top, color-mix(in oklab, var(--c-oxblood) calc(var(--warm, 0) * 16%), transparent), transparent 40%);
+}
+
 /* ---------- The Daily Edition ---------- */
 .edition {
   display: grid;

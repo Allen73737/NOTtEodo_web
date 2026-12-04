@@ -11,7 +11,7 @@
  */
 export type V3 = [number, number, number];
 export type Pose = { p: V3; r: V3; s: number; v: number };
-export type Fx = "chips" | "orbit" | "gears" | "bars" | "seal" | "motes" | "halo";
+export type Fx = "chips" | "orbit" | "gears" | "bars" | "seal" | "motes" | "halo" | "receipt";
 type Scene = { phone: Pose; mono: Pose; fx: Partial<Record<Fx, number>> };
 export type Key = { from: Scene; to: Scene; screens: string[] };
 
@@ -80,11 +80,11 @@ export const KEYS: Record<string, Key> = {
     to: { mono: away, phone: pose([-0.48, 0.0, 0.2], [0.02, 2 * TAU + 0.2, 0], 0.98), fx: { bars: 1 } },
     screens: ["expenses@cards", "expenses@editorial"],
   },
-  // Ceremonies: the stage is in the copy column, so the phone crosses to the right, leans back a
-  // little like a till slip, and turns slowly while the ceremonies play beside it.
+  // Ceremonies: the stage is in the copy column, so the phone crosses to the right, sits a little
+  // low and turns slowly while a thermal receipt prints up out of its top edge and arcs over it.
   ceremony: {
-    from: { mono: away, phone: pose([0.56, -0.08, -0.2], [-0.08, 2 * TAU + 0.3, 0.06], 0.86), fx: {} },
-    to: { mono: away, phone: pose([0.52, -0.02, 0], [-0.14, 2 * TAU + 0.5, 0.03], 0.9), fx: {} },
+    from: { mono: away, phone: pose([0.56, -0.42, -0.3], [0.02, 2 * TAU + 0.3, 0.05], 0.7), fx: { receipt: 1 } },
+    to: { mono: away, phone: pose([0.52, -0.36, -0.1], [-0.02, 2 * TAU + 0.55, 0.02], 0.74), fx: { receipt: 1 } },
     screens: ["expenses@cards", "expenses@editorial"],
   },
   // Evening: the phone steps aside and back, the wax seal comes out of it and presses the N.
@@ -114,7 +114,40 @@ export const KEYS: Record<string, Key> = {
   },
 };
 
-export const FX: Fx[] = ["chips", "orbit", "gears", "bars", "seal", "motes", "halo"];
+/** The story's clock: the hour each act happens at (the chapter rail's times; 30 is 06:00 tomorrow). */
+const HOURS: Record<string, number> = {
+  hero: 6,
+  open: 6.5,
+  capture: 7.1,
+  views: 8,
+  tour: 9,
+  modules: 9.5,
+  plan: 10.25,
+  focus: 11.5,
+  money: 13.3,
+  ceremony: 19.75,
+  evening: 21.5,
+  nodo: 22,
+  privacy: 23,
+  finale: 30,
+};
+
+/** The hour of the story's day at scroll position t (act index + fraction), 6..30. */
+export function storyHour(acts: string[], t: number) {
+  const i = Math.max(0, Math.min(acts.length - 1, Math.floor(t)));
+  const a = HOURS[acts[i] ?? "hero"] ?? 6;
+  const b = HOURS[acts[Math.min(acts.length - 1, i + 1)] ?? "hero"] ?? a;
+  return a + (b - a) * Math.max(0, Math.min(1, t - i));
+}
+
+/** Where the sun is at an hour: day 0..1 across its arc (05:30 → 19:30), height 0..1, and whether it is up. */
+export function sunAt(hour: number) {
+  const h = hour % 24;
+  const day = Math.max(0, Math.min(1, (h - 5.5) / 14));
+  return { day, up: Math.sin(day * Math.PI), isDay: h >= 5.5 && h <= 19.5 };
+}
+
+export const FX: Fx[] = ["chips", "orbit", "gears", "bars", "seal", "motes", "halo", "receipt"];
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (t: number) => t * t * (3 - 2 * t);

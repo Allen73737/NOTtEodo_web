@@ -401,10 +401,21 @@ export function Phone() {
     <>
       <Shadow />
       <group ref={g} visible={false}>
-        {/* the metal band, bevelled where it meets the glass */}
+        {/* the metal band, bevelled where it meets the glass: brushed along its length, so the
+            highlights stretch into long streaks the way machined aluminium catches light */}
         <mesh geometry={geo.band}>
-          <meshPhysicalMaterial color={rim} metalness={1} roughness={0.26} clearcoat={0.6} clearcoatRoughness={0.2} envMapIntensity={1.3} />
+          <meshPhysicalMaterial
+            color={rim}
+            metalness={1}
+            roughness={0.3}
+            anisotropy={0.75}
+            anisotropyRotation={Math.PI / 2}
+            clearcoat={0.5}
+            clearcoatRoughness={0.12}
+            envMapIntensity={1.4}
+          />
         </mesh>
+        <EdgeDetails rim={rim} body={body} />
         {/* front glass with the display beneath it */}
         <mesh geometry={geo.front} position={[0, 0, PD / 2 + 0.0012]} material={screen} />
         {/* frosted glass back in the body's ink */}
@@ -426,20 +437,20 @@ export function Phone() {
             [-0.095, 0.095],
             [0.095, -0.095],
           ].map(([x, y], i) => (
-            <group key={i} position={[x!, y!, 0.03]}>
-              <mesh rotation={[Math.PI / 2, 0, 0]}>
-                <cylinderGeometry args={[0.078, 0.078, 0.03, 48]} />
-                <meshStandardMaterial color={rim} metalness={1} roughness={0.15} />
-              </mesh>
-              <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.012]}>
-                <cylinderGeometry args={[0.06, 0.06, 0.012, 48]} />
-                <meshPhysicalMaterial color={colors.dark.canvas} metalness={0.1} roughness={0.02} clearcoat={1} />
-              </mesh>
-            </group>
+            <Lens key={i} position={[x!, y!, 0.03]} rim={rim} />
           ))}
-          <mesh position={[0.095, 0.095, 0.03]}>
-            <circleGeometry args={[0.024, 24]} />
-            <meshBasicMaterial color={colors.light.linen} />
+          {/* the flash: a frosted diffuser in a thin bezel, and a small sensor dot */}
+          <mesh position={[0.095, 0.095, 0.031]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.03, 0.03, 0.004, 32]} />
+            <meshStandardMaterial color={rim} metalness={1} roughness={0.2} />
+          </mesh>
+          <mesh position={[0.095, 0.095, 0.0335]}>
+            <circleGeometry args={[0.024, 32]} />
+            <meshPhysicalMaterial color={colors.light.linen} roughness={0.55} clearcoat={1} clearcoatRoughness={0.05} emissive={colors.light.linen} emissiveIntensity={0.08} />
+          </mesh>
+          <mesh position={[-0.095, -0.095, 0.031]}>
+            <circleGeometry args={[0.012, 20]} />
+            <meshPhysicalMaterial color={colors.dark.canvas} roughness={0.05} clearcoat={1} />
           </mesh>
         </group>
         {/* side keys */}
@@ -454,6 +465,104 @@ export function Phone() {
   );
 }
 
+/**
+ * One camera lens, built the way a real module is stacked: a machined ring with a polished
+ * chamfer, the sapphire cover, a dark inner barrel, the coated front element and the pupil. The
+ * coating catches the room as a faint oxblood sheen rather than the usual blue-green.
+ */
+function Lens({ position, rim }: { position: [number, number, number]; rim: string }) {
+  const { c } = usePalette();
+  return (
+    <group position={position}>
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.078, 0.078, 0.03, 64]} />
+        <meshPhysicalMaterial color={rim} metalness={1} roughness={0.22} anisotropy={0.6} clearcoat={0.4} />
+      </mesh>
+      <mesh position={[0, 0, 0.0145]}>
+        <torusGeometry args={[0.068, 0.006, 16, 64]} />
+        <meshStandardMaterial color={rim} metalness={1} roughness={0.08} />
+      </mesh>
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.012]}>
+        <cylinderGeometry args={[0.062, 0.062, 0.012, 64]} />
+        <meshPhysicalMaterial color={colors.dark.canvas} metalness={0.1} roughness={0.02} clearcoat={1} clearcoatRoughness={0} envMapIntensity={1.6} />
+      </mesh>
+      <mesh position={[0, 0, 0.0185]}>
+        <torusGeometry args={[0.042, 0.005, 12, 48]} />
+        <meshStandardMaterial color={colors.dark["ink-container"]} metalness={0.7} roughness={0.35} />
+      </mesh>
+      <mesh position={[0, 0, 0.0186]}>
+        <circleGeometry args={[0.036, 48]} />
+        <meshPhysicalMaterial
+          color={colors.dark.canvas}
+          metalness={0.5}
+          roughness={0.08}
+          clearcoat={1}
+          sheen={1}
+          sheenRoughness={0.3}
+          sheenColor={c.noir}
+          envMapIntensity={2}
+        />
+      </mesh>
+      <mesh position={[0, 0, 0.0188]}>
+        <circleGeometry args={[0.013, 32]} />
+        <meshBasicMaterial color={colors.dark.canvas} />
+      </mesh>
+    </group>
+  );
+}
+
+const HOLE = new THREE.CylinderGeometry(0.0075, 0.0075, 0.014, 16);
+const SPEAKER_X = [0.16, 0.192, 0.224, 0.256, 0.288, 0.32];
+
+/**
+ * What makes a slab read as a real phone up close: the antenna breaks across the band, the USB-C
+ * port and its tongue, speaker and microphone holes, and the SIM tray's seam on the left.
+ */
+function EdgeDetails({ rim, body }: { rim: string; body: string }) {
+  const mats = useMemo(
+    () => ({
+      line: new THREE.MeshStandardMaterial({ color: body, roughness: 0.65, metalness: 0 }),
+      hole: new THREE.MeshBasicMaterial({ color: colors.dark.canvas }),
+      tongue: new THREE.MeshStandardMaterial({ color: colors.dark["ink-container"], roughness: 0.5 }),
+      tray: new THREE.MeshStandardMaterial({ color: rim, metalness: 1, roughness: 0.45 }),
+    }),
+    [rim, body],
+  );
+  useEffect(() => () => Object.values(mats).forEach((m) => m.dispose()), [mats]);
+  const side = PW / 2 + 0.0004;
+  const end = PH / 2 + 0.0004;
+  const depth = PD * 0.72;
+  return (
+    <group>
+      {[-1, 1].flatMap((sx) =>
+        [-1, 1].map((sy) => (
+          <mesh key={`s${sx}${sy}`} position={[sx * side, sy * 0.98, 0]} material={mats.line}>
+            <boxGeometry args={[0.003, 0.012, depth]} />
+          </mesh>
+        )),
+      )}
+      {[-1, 1].flatMap((sx) =>
+        [-1, 1].map((sy) => (
+          <mesh key={`e${sx}${sy}`} position={[sx * 0.38, sy * end, 0]} material={mats.line}>
+            <boxGeometry args={[0.012, 0.003, depth]} />
+          </mesh>
+        )),
+      )}
+      {/* USB-C */}
+      <RoundedBox args={[0.12, 0.012, 0.038]} radius={0.005} smoothness={3} position={[0, -PH / 2, 0]} material={mats.hole} />
+      <mesh position={[0, -PH / 2 - 0.0005, 0]} material={mats.tongue}>
+        <boxGeometry args={[0.075, 0.012, 0.008]} />
+      </mesh>
+      {/* speaker grille and microphones */}
+      {SPEAKER_X.flatMap((x) => [-1, 1].map((s) => <mesh key={`h${x}${s}`} geometry={HOLE} material={mats.hole} position={[s * x, -PH / 2, 0]} />))}
+      <mesh geometry={HOLE} material={mats.hole} position={[-0.2, PH / 2, 0]} />
+      {/* SIM tray seam and its eject pinhole */}
+      <RoundedBox args={[0.004, 0.2, 0.046]} radius={0.0015} smoothness={2} position={[-side, -0.34, 0]} material={mats.tray} />
+      <mesh geometry={HOLE} material={mats.hole} position={[-side, -0.46, 0]} rotation={[0, 0, Math.PI / 2]} scale={0.6} />
+    </group>
+  );
+}
+
 /** A soft contact shadow that follows the phone across the stage, fading as it lifts or leaves. */
 function Shadow() {
   const ref = useRef<THREE.Mesh>(null);
@@ -461,9 +570,12 @@ function Shadow() {
     const cv = document.createElement("canvas");
     cv.width = cv.height = 128;
     const ctx = cv.getContext("2d")!;
+    // A real contact shadow has a dense core right under the object and a long, soft penumbra.
     const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-    g.addColorStop(0, "rgba(0,0,0,0.55)");
-    g.addColorStop(0.55, "rgba(0,0,0,0.18)");
+    g.addColorStop(0, "rgba(0,0,0,0.62)");
+    g.addColorStop(0.22, "rgba(0,0,0,0.4)");
+    g.addColorStop(0.5, "rgba(0,0,0,0.14)");
+    g.addColorStop(0.78, "rgba(0,0,0,0.04)");
     g.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 128, 128);
@@ -750,22 +862,6 @@ export function Orbit() {
 
 /* ================================================================ focus watchmaker dial */
 
-const ARC_SEGMENTS = 120;
-const ARC_RADIAL = 10;
-
-/** The dial's chapter track as a path: a circle in the dial's plane, clockwise from 12 o'clock. */
-class DialTrack extends THREE.Curve<THREE.Vector3> {
-  r: number;
-  constructor(r: number) {
-    super();
-    this.r = r;
-  }
-  override getPoint(t: number, out = new THREE.Vector3()) {
-    const a = t * TAU;
-    return out.set(Math.sin(a) * this.r, Math.cos(a) * this.r, 0);
-  }
-}
-
 /**
  * Authentic 3D Watchmaker Focus Dial: directly matches the Breguet watch dial inside the app.
  * Features authentic Breguet pomme hands (moon-eye needles), 60 Swiss railroad chapter ticks
@@ -798,9 +894,7 @@ export function Movement() {
       innerRingGeo: new THREE.TorusGeometry(0.52, 0.005, 8, 64),
       majorTickGeo: new THREE.BoxGeometry(0.024, 0.095, 0.015),
       minorTickGeo: new THREE.BoxGeometry(0.012, 0.048, 0.01),
-      // A tube along the chapter track, clockwise from 12. Its indices run along the path, so the
-      // draw range sweeps the arc (scaling a torus only shrinks its radius).
-      progressArcGeo: new THREE.TubeGeometry(new DialTrack(0.88), ARC_SEGMENTS, 0.022, ARC_RADIAL, false),
+      progressArcGeo: new THREE.TorusGeometry(0.88, 0.022, 16, 64, Math.PI * 1.5),
 
       // Breguet Minute Hand geometries (shaft, pomme circle, pointer tip, counterweight)
       minShaftGeo: new THREE.BoxGeometry(0.022, 0.52, 0.012),
@@ -916,25 +1010,14 @@ export function Movement() {
     }
 
     if (arcMesh.current) {
-      // The session fills clockwise as the act scrolls, from a quarter to a full turn.
-      const fill = THREE.MathUtils.clamp(0.25 + p * 0.75, 0.02, 1);
-      arcMesh.current.geometry.setDrawRange(0, Math.round(fill * ARC_SEGMENTS) * ARC_RADIAL * 6);
+      const targetArc = THREE.MathUtils.clamp(0.25 + p * 0.75, 0.1, 1.0);
+      arcMesh.current.scale.set(targetArc, targetArc, 1);
     }
   });
 
   const metal = dark ? c.text : c.bronze;
   const dialColor = dark ? c["ink-container"] : c.surface;
   const trackColor = dark ? c["text-muted"] : c["text-soft"];
-  // Three materials shared by all 60 indices, instead of one each.
-  const tickMats = useMemo(() => {
-    const m = {
-      accent: new THREE.MeshStandardMaterial({ color: c.accent, metalness: 0.85, roughness: 0.25, emissive: c.accent, emissiveIntensity: 0.4 }),
-      major: new THREE.MeshStandardMaterial({ color: metal, metalness: 0.85, roughness: 0.25 }),
-      minor: new THREE.MeshStandardMaterial({ color: trackColor, metalness: 0.5, roughness: 0.25 }),
-    };
-    return m;
-  }, [c.accent, metal, trackColor]);
-  useEffect(() => () => Object.values(tickMats).forEach((m) => m.dispose()), [tickMats]);
 
   return (
     <group
@@ -985,10 +1068,17 @@ export function Movement() {
           <mesh
             key={i}
             geometry={major ? geos.majorTickGeo : geos.minorTickGeo}
-            material={accent ? tickMats.accent : major ? tickMats.major : tickMats.minor}
             position={[x, y, 0.03]}
             rotation={[0, 0, -angle]}
-          />
+          >
+            <meshStandardMaterial
+              color={accent ? c.accent : major ? metal : trackColor}
+              metalness={major ? 0.85 : 0.5}
+              roughness={0.25}
+              emissive={accent ? c.accent : undefined}
+              emissiveIntensity={accent ? 0.4 : 0}
+            />
+          </mesh>
         );
       })}
 
@@ -1075,18 +1165,16 @@ export function Movement() {
 
       {/* Domed Sapphire Crystal Glass Lens */}
       <mesh geometry={geos.crystalGeo} position={[0, 0, 0.092]} rotation={[Math.PI / 2, 0, 0]}>
-        {/* A clear-coated film, not transmission: transmission renders the whole scene a second
-            time every frame the watch is on screen. The glint comes from the environment. */}
         <meshPhysicalMaterial
           color={dark ? c.text : c.linen}
-          transparent
-          opacity={dark ? 0.06 : 0.1}
-          depthWrite={false}
+          transmission={0.94}
+          opacity={1}
+          transparent={true}
           roughness={0.04}
-          metalness={0}
-          clearcoat={1}
+          ior={1.52}
+          thickness={0.2}
+          clearcoat={1.0}
           clearcoatRoughness={0.03}
-          envMapIntensity={1.4}
         />
       </mesh>
     </group>
@@ -1195,33 +1283,206 @@ export function Seal() {
   const waxColor = c.noir;
   return (
     <group ref={g} visible={false}>
+      {/* Sealing wax is not plastic: a soft sheen across the top, a wet clear-coat where it pooled,
+          and light that seems to sink in a little (a faint oxblood glow from inside). */}
       <mesh ref={wax} geometry={waxGeo}>
-        <meshPhysicalMaterial color={waxColor} roughness={0.42} clearcoat={0.5} sheen={0.4} sheenColor={c.oxblood} />
+        <meshPhysicalMaterial
+          color={waxColor}
+          roughness={0.34}
+          clearcoat={0.7}
+          clearcoatRoughness={0.22}
+          sheen={0.8}
+          sheenRoughness={0.45}
+          sheenColor={c.blush}
+          emissive={c.oxblood}
+          emissiveIntensity={0.12}
+        />
       </mesh>
       {/* the impression: the N in the same wax, standing in relief */}
       <group ref={mark} position={[0, 0.08, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[1.05, -1.05, 1.05]}>
         <mesh geometry={mono}>
-          <meshPhysicalMaterial color={waxColor} roughness={0.3} clearcoat={0.8} />
+          <meshPhysicalMaterial color={waxColor} roughness={0.26} clearcoat={0.9} sheen={0.6} sheenColor={c.blush} emissive={c.oxblood} emissiveIntensity={0.1} />
         </mesh>
       </group>
+      {/* the signet: a turned ebony handle with a brass collar, and a brushed brass die */}
       <group ref={stamp} position={[0, 2.6, 0]}>
         <mesh position={[0, 0.5, 0]}>
-          <cylinderGeometry args={[0.13, 0.22, 0.85, 48]} />
-          <meshStandardMaterial color={c["ink-container"]} metalness={0.5} roughness={0.3} />
+          <cylinderGeometry args={[0.13, 0.22, 0.85, 64]} />
+          <meshPhysicalMaterial color={c["ink-container"]} metalness={0.1} roughness={0.35} clearcoat={1} clearcoatRoughness={0.18} />
         </mesh>
         <mesh position={[0, 0.98, 0]}>
-          <sphereGeometry args={[0.19, 32, 24]} />
-          <meshStandardMaterial color={c["ink-container"]} metalness={0.5} roughness={0.3} />
+          <sphereGeometry args={[0.19, 48, 32]} />
+          <meshPhysicalMaterial color={c["ink-container"]} metalness={0.1} roughness={0.35} clearcoat={1} clearcoatRoughness={0.18} />
+        </mesh>
+        <mesh position={[0, 0.16, 0]}>
+          <torusGeometry args={[0.2, 0.025, 16, 64]} />
+          <meshPhysicalMaterial color={c.bronze} metalness={1} roughness={0.16} clearcoat={0.6} />
         </mesh>
         <mesh position={[0, 0.09, 0]}>
-          <cylinderGeometry args={[0.34, 0.6, 0.12, 64]} />
-          <meshStandardMaterial color={c.bronze} metalness={0.85} roughness={0.25} />
+          <cylinderGeometry args={[0.34, 0.6, 0.12, 96]} />
+          <meshPhysicalMaterial color={c.bronze} metalness={1} roughness={0.28} anisotropy={0.8} clearcoat={0.3} />
         </mesh>
         <mesh>
-          <cylinderGeometry args={[0.62, 0.62, 0.06, 64]} />
-          <meshStandardMaterial color={c.bronze} metalness={0.85} roughness={0.25} />
+          <cylinderGeometry args={[0.62, 0.62, 0.06, 96]} />
+          <meshPhysicalMaterial color={c.bronze} metalness={1} roughness={0.2} anisotropy={0.5} clearcoat={0.5} clearcoatRoughness={0.1} />
         </mesh>
       </group>
+    </group>
+  );
+}
+
+/* ============================================================== receipt */
+
+const R_SEGS = 56;
+const R_W = 0.74;
+const R_MAX = 2.2;
+
+/** The receipt's print: thermal ink on white paper, drawn once into a tall canvas. */
+function receiptTexture() {
+  const W = 256;
+  const H = 900;
+  const cv = document.createElement("canvas");
+  cv.width = W;
+  cv.height = H;
+  const x = cv.getContext("2d")!;
+  const ink = colors.light.ink;
+  const soft = colors.light["text-soft"];
+  x.fillStyle = "#FFFFFF";
+  x.fillRect(0, 0, W, H);
+  // faint thermal banding
+  x.fillStyle = "rgba(0,0,0,0.018)";
+  for (let y = 0; y < H; y += 3) x.fillRect(0, y, W, 1);
+  x.textAlign = "center";
+  x.fillStyle = ink;
+  x.font = "700 30px 'Bodoni Moda', Didot, Georgia, serif";
+  x.fillText("NOTtEodo", W / 2, 58);
+  x.font = "12px 'Courier New', ui-monospace, monospace";
+  x.fillStyle = soft;
+  x.fillText("SPLIT BILL · NO. 4F2A9C", W / 2, 80);
+  const rule = (y: number) => {
+    x.fillStyle = soft;
+    for (let i = 18; i < W - 18; i += 8) x.fillRect(i, y, 4, 1.5);
+  };
+  rule(98);
+  x.textAlign = "left";
+  const row = (y: number, l: string, r: string, color: string = ink, size = 14, weight = 400) => {
+    x.fillStyle = color;
+    x.font = `${weight} ${size}px 'Courier New', ui-monospace, monospace`;
+    x.fillText(l, 20, y);
+    x.textAlign = "right";
+    x.fillText(r, W - 20, y);
+    x.textAlign = "left";
+  };
+  row(126, "BILL", "THALI DINNER", ink, 13);
+  row(146, "DATE", "03 DEC · 19:42", ink, 13);
+  row(166, "PAID BY", "YOU", ink, 13);
+  rule(186);
+  row(214, "2x Veg thali", "₹640");
+  row(238, "1x Filter coffee", "₹120");
+  row(262, "2x Gulab jamun", "₹160");
+  rule(284);
+  row(310, "SUBTOTAL", "₹920", soft, 13);
+  row(330, "TAX / GST", "₹46", soft, 13);
+  rule(348);
+  rule(352);
+  row(384, "TOTAL", "₹966", colors.light.oxblood, 20, 700);
+  rule(406);
+  row(434, "You", "PAID   ₹322", ink, 13, 700);
+  row(456, "Asha", "OWES   ₹322", colors.light.oxblood, 13, 700);
+  row(478, "Rohan", "SETTLED ₹322", ink, 13, 700);
+  rule(500);
+  // barcode
+  x.fillStyle = ink;
+  let r = 0x4f2a9c;
+  for (let bx = 24; bx < W - 24; ) {
+    r = (r * 1664525 + 1013904223) >>> 0;
+    const w = 1 + (r % 3);
+    if ((r >> 3) % 3 !== 0) x.fillRect(bx, 520, w, 54);
+    bx += w + 1 + ((r >> 5) % 2);
+  }
+  x.textAlign = "center";
+  x.fillStyle = soft;
+  x.font = "11px 'Courier New', ui-monospace, monospace";
+  x.fillText("THANK YOU · PRIVATE VERIFIED RECEIPT", W / 2, 598);
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+/**
+ * A thermal receipt printing out of the phone's top edge as the Ceremonies act plays: it feeds in
+ * small steps (the printer's stepper), rises, arcs back over the phone under its own weight and
+ * flutters a little, its tip carrying the bill's header. Paper is bent along its length only, the
+ * way a real strip bends, and lit like matte paper with a faint sheen.
+ */
+export function Receipt3D() {
+  const g = useRef<THREE.Group>(null);
+  const mesh = useRef<THREE.Mesh>(null);
+  const tex = useMemo(() => (typeof document === "undefined" ? null : receiptTexture()), []);
+  const geo = useMemo(() => new THREE.PlaneGeometry(R_W, 1, 1, R_SEGS), []);
+  useEffect(
+    () => () => {
+      geo.dispose();
+      tex?.dispose();
+    },
+    [geo, tex],
+  );
+  useFrame((s) => {
+    if (live.sleeping) return;
+    const el = g.current;
+    const m = mesh.current;
+    if (!el || !m) return;
+    const k = ease(live.fx.receipt);
+    el.visible = k > 0.02 && live.phone.v > 0.3;
+    if (!el.visible) return;
+    const b = live.body;
+    el.position.copy(b.pos);
+    el.quaternion.copy(b.quat);
+    el.scale.setScalar(b.size);
+    // Feed: stepped like a stepper motor, driven by how far through the act you are.
+    const p = clamp01((lpOf("ceremony") - 0.04) / 0.62);
+    const feed = p - Math.sin(p * 40 * Math.PI) * 0.004;
+    const L = Math.max(0.001, feed * R_MAX * k);
+    const t = s.clock.elapsedTime;
+    const pos = geo.attributes.position!;
+    const uv = geo.attributes.uv!;
+    // Walk along the strip from the slot: it leaves straight up, then bends back (toward -z) more
+    // and more as its own weight takes it, with a soft travelling flutter.
+    let y = PH / 2 + 0.004;
+    let z = 0.0;
+    const du = L / R_SEGS;
+    for (let j = 0; j <= R_SEGS; j++) {
+      const u = j * du;
+      const q = u / R_MAX;
+      const phi = Math.min(1.85, q * q * 3.2 + q * 0.45) + Math.sin(t * 1.4 - u * 3) * 0.04 * q;
+      if (j > 0) {
+        y += Math.cos(phi) * du;
+        z -= Math.sin(phi) * du;
+      }
+      // PlaneGeometry rows run top (row 0) to bottom; row j is the tip end when j = 0.
+      const row = R_SEGS - j;
+      const v = 1 - (L - u) / R_MAX;
+      for (let c = 0; c < 2; c++) {
+        const i = row * 2 + c;
+        pos.setXYZ(i, (c === 0 ? -1 : 1) * (R_W / 2) * (1 - 0.015 * Math.sin(u * 7)), y, z + 0.0);
+        uv.setXY(i, c, v);
+      }
+    }
+    pos.needsUpdate = true;
+    uv.needsUpdate = true;
+    geo.computeVertexNormals();
+    geo.computeBoundingSphere();
+  });
+  return (
+    <group ref={g} visible={false}>
+      <mesh ref={mesh} geometry={geo} frustumCulled={false}>
+        <meshPhysicalMaterial map={tex} side={THREE.FrontSide} roughness={0.78} sheen={0.4} sheenRoughness={0.6} sheenColor={colors.light.linen} />
+      </mesh>
+      {/* thermal paper is printed on one side only: the back is plain, slightly duller paper */}
+      <mesh geometry={geo} frustumCulled={false}>
+        <meshStandardMaterial color={colors.light["surface-lowest"]} side={THREE.BackSide} roughness={0.9} />
+      </mesh>
     </group>
   );
 }

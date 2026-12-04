@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
+import { storyHour, sunAt } from "@/three/journey/timeline";
 
 /**
  * Picks one of three designed rendering paths:
@@ -158,6 +159,16 @@ export function FilmProvider({ children }: { children: ReactNode }) {
         if (r.top <= 0 && (r.bottom > 0 || i === acts.length - 1)) t = i + Math.max(0, Math.min(1, -r.top / r.height));
       }
       journey.t = t;
+      // The sky keeps the story's time with the 3D sun: where the glow sits on its arc, how high,
+      // how warm (low sun is warm), and whether it is up at all.
+      {
+        const { day, up, isDay } = sunAt(storyHour(journey.acts, t));
+        const root = document.documentElement;
+        setVar(root, "--sun-x", `${(8 + day * 84).toFixed(1)}%`);
+        setVar(root, "--sun-y", `${(70 - up * 62).toFixed(1)}%`);
+        setVar(root, "--sun", isDay ? Math.min(1, up * 3).toFixed(3) : "0");
+        setVar(root, "--warm", isDay ? (1 - up).toFixed(3) : "0");
+      }
       // Pages: pack the lines into pages that fit the band, then show the page for this point in
       // the act. One page fades out before the next fades in, so two never overlap.
       if (paged) {

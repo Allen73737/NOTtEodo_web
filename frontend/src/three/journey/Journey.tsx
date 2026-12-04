@@ -2,14 +2,14 @@
 
 import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { journey } from "@/components/film/FilmProvider";
 import { colors } from "@/content/generated/tokens";
 import { useTheme } from "@/lib/prefs";
 import { live, place } from "./live";
-import { Bars, Chips, Dust, Halo, Monogram3D, Motes, Movement, Orbit, Phone, Seal } from "./objects";
-import { FX, sample, type Pose } from "./timeline";
+import { Bars, Chips, Dust, Halo, Monogram3D, Motes, Movement, Orbit, Phone, Receipt3D, Seal } from "./objects";
+import { FX, sample, storyHour, sunAt, type Pose } from "./timeline";
 
 const TAU = Math.PI * 2;
 
@@ -63,6 +63,7 @@ export default function Journey() {
         <Movement />
         <Bars />
         <Seal />
+        <Receipt3D />
         <Motes />
       </Suspense>
     </Canvas>
@@ -128,6 +129,54 @@ function Director() {
   return null;
 }
 
+/**
+ * The sun keeps the story's time. As you scroll through the day it rises low and warm on the
+ * left, stands high and white at noon, sets warm on the right, and gives way to a dim moon from
+ * above at night; at the finale it rises again. The phone's metal and glass read the hour.
+ */
+function SunLight({ dark, noon, low, moon }: { dark: boolean; noon: string; low: string; moon: string }) {
+  const ref = useRef<THREE.DirectionalLight>(null);
+  const tones = useMemo(() => ({ noon: new THREE.Color(noon), low: new THREE.Color(low), moon: new THREE.Color(moon), mix: new THREE.Color() }), [noon, low, moon]);
+  const hour = useRef(6);
+  useFrame((_, delta) => {
+    const l = ref.current;
+    if (!l || live.sleeping) return;
+    const dt = Math.min(delta, 1 / 20);
+    hour.current = THREE.MathUtils.damp(hour.current, storyHour(journey.acts, journey.t), 2.5, dt);
+    // Day: 05:30 → 19:30 maps to the sun's arc; outside it, the moon.
+    const { day, up, isDay } = sunAt(hour.current);
+    if (isDay) {
+      const ang = day * Math.PI;
+      l.position.set(-Math.cos(ang) * 6, 0.6 + up * 5, 4.5);
+      tones.mix.copy(tones.low).lerp(tones.noon, Math.min(1, up * 1.4));
+      l.intensity = (dark ? 0.9 : 2.3) * (0.55 + 0.45 * up);
+    } else {
+      l.position.set(-2.5, 5, 3.5);
+      tones.mix.copy(tones.moon).lerp(tones.low, 0.25);
+      l.intensity = dark ? 0.55 : 1.2;
+    }
+    l.color.lerp(tones.mix, 1 - Math.exp(-dt * 3));
+  });
+  return <directionalLight ref={ref} position={[-3, 4, 5]} intensity={dark ? 0.9 : 2.2} color={noon} />;
+}
+
+/**
+ * A jeweller's lamp held by the reader: a small warm light just in front of the stage that
+ * follows the pointer (or the phone's tilt), so glints slide along the brushed band, across the
+ * lenses and over the polished N as you move. It drifts a little behind the pointer, like a hand.
+ */
+function PointerLamp({ dark, color }: { dark: boolean; color: string }) {
+  const ref = useRef<THREE.PointLight>(null);
+  useFrame((_, delta) => {
+    const l = ref.current;
+    if (!l || live.sleeping) return;
+    const dt = Math.min(delta, 1 / 20);
+    l.position.x = THREE.MathUtils.damp(l.position.x, journey.pointer.x * 4.2, 3, dt);
+    l.position.y = THREE.MathUtils.damp(l.position.y, -journey.pointer.y * 2.8 + 0.6, 3, dt);
+  });
+  return <pointLight ref={ref} position={[0, 0.6, 3.2]} intensity={dark ? 9 : 5} color={color} distance={9} decay={2} />;
+}
+
 /** Ivory: a daylight atelier. OLED: a void with an oxblood rim light. */
 function Rig() {
   const dark = useTheme() === "dark";
@@ -135,9 +184,10 @@ function Rig() {
   return (
     <>
       <ambientLight intensity={dark ? 0.08 : 0.6} color={c.linen} />
-      <directionalLight position={[-3, 4, 5]} intensity={dark ? 0.9 : 2.2} color={dark ? c.text : c.canvas} />
+      <SunLight dark={dark} noon={dark ? c.text : c.canvas} low={dark ? c.blush : c.rosewood} moon={c.linen} />
       <pointLight position={[3.5, 1.5, -2.5]} intensity={dark ? 45 : 8} color={dark ? c.blush : c.rosewood} distance={14} />
       <pointLight position={[-3, -2, 3]} intensity={dark ? 4 : 2} color={c.linen} distance={10} />
+      <PointerLamp dark={dark} color={dark ? c.blush : c.linen} />
       <Environment resolution={128} frames={1}>
         <Lightformer form="rect" intensity={dark ? 0.7 : 2.6} color={dark ? c.text : c.canvas} position={[-4, 4, 3]} scale={[6, 3, 1]} />
         <Lightformer form="rect" intensity={dark ? 0.4 : 1.2} color={c.linen} position={[4, -2, 4]} scale={[4, 2, 1]} />
