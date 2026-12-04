@@ -2,13 +2,17 @@
  * Renders the animated SVG scenes the GitHub README shows, in light and dark:
  *   .github/readme/{hero,day,rituals,views,rule}-{light,dark}.svg
  * Everything comes from the site's own sources: the traced monogram and wordmark, the colour
- * tokens, and the bundled fonts (embedded as data URIs, since an SVG shown as an image may not
- * fetch anything). Animations are CSS keyframes and SMIL, which GitHub plays inside <img>. With
- * prefers-reduced-motion every scene shows its finished frame.
+ * tokens and the bundled fonts. Animations are CSS keyframes and SMIL, which GitHub plays inside
+ * <img>. With prefers-reduced-motion every scene shows its finished frame.
  *
- *   pnpm readme:art
+ * All text is drawn as outlines (scripts/text_paths.py), not set in a font: GitHub serves SVGs
+ * with `Content-Security-Policy: default-src 'none'`, which blocks embedded fonts, so live text
+ * would fall back to whatever serif each viewer's device has and break the layout.
+ *
+ *   pnpm readme:art        (needs Python 3 with fonttools and brotli)
  */
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { LOGO_MONOGRAM, LOGO_WORDMARK } from "../src/components/brand/logo-paths";
 import { WORDMARK_LETTERS } from "../src/components/brand/pen-paths";
@@ -47,24 +51,63 @@ function palette(t: Theme) {
   };
 }
 
-/* ------------------------------------------------------------------ fonts */
+/* ------------------------------------------------------------------- type */
 
-const fontFace = (file: string, family: string, style: string, weight: number) =>
-  `@font-face{font-family:'${family}';src:url(data:font/woff2;base64,${readFileSync(join(FONTS, file)).toString("base64")}) format('woff2');font-style:${style};font-weight:${weight}}`;
+const FACE = {
+  serif: "BodoniModa-Regular.woff2",
+  serifSemi: "BodoniModa-SemiBold.woff2",
+  italic: "BodoniModa-Italic.woff2",
+  sans: "DMSans-Medium.woff2",
+  sansBold: "DMSans-Bold.woff2",
+  mono: "SpaceGrotesk-Medium.woff2",
+  monoBold: "SpaceGrotesk-Bold.woff2",
+} as const;
+type Face = keyof typeof FACE;
+type Run = { face: Face; size: number; text: string; ls?: number; cls?: string };
+type Anchor = "start" | "middle" | "end";
 
-const FONT = {
-  bodoni: () => fontFace("BodoniModa-Regular.woff2", "Bodoni", "normal", 400),
-  bodoniBold: () => fontFace("BodoniModa-SemiBold.woff2", "Bodoni", "normal", 600),
-  bodoniItalic: () => fontFace("BodoniModa-Italic.woff2", "Bodoni", "italic", 400),
-  dm: () => fontFace("DMSans-Medium.woff2", "DM", "normal", 500),
-  dmBold: () => fontFace("DMSans-Bold.woff2", "DM", "normal", 700),
-  grotesk: () => fontFace("SpaceGrotesk-Medium.woff2", "Grotesk", "normal", 500),
-};
+/** Every text run in every scene, outlined in one batch once the scenes are written. */
+const runs: { font: string; size: number; text: string; ls: number; anchor: Anchor; x: number; after: number[] }[] = [];
 
-const SERIF = "font-family:Bodoni,'Bodoni Moda',Didot,'Bodoni 72',Georgia,serif";
-const SANS = "font-family:DM,'DM Sans',system-ui,sans-serif";
-const MONO = "font-family:Grotesk,'Space Grotesk',ui-monospace,monospace";
-const TYPE = "font-family:'Courier Prime','Courier New',ui-monospace,monospace";
+/**
+ * A line of text as outlines: one path per run, each placed after the runs before it, inside a
+ * group that carries `cls` (so CSS colour and animation apply to the group, not the paths' own
+ * placement). Positions and shapes are placeholders until `outlineAll` fills them in.
+ */
+function T(cls: string, x: number, y: number, line: Run | Run[], anchor: Anchor = "start", attrs = "") {
+  const list = Array.isArray(line) ? line : [line];
+  if (list.length > 1 && anchor !== "start") throw new Error("multi-run text must start-anchor");
+  const ids: number[] = [];
+  const paths = list.map((r) => {
+    const id = runs.length;
+    runs.push({ font: join(FONTS, FACE[r.face]), size: r.size, text: r.text, ls: r.ls ?? 0, anchor, x, after: [...ids] });
+    ids.push(id);
+    return `<path${r.cls ? ` class="${r.cls}"` : ""} transform="translate(@@X${id}@@ ${y})" d="@@D${id}@@"/>`;
+  });
+  return `<g class="${cls}"${attrs ? ` ${attrs}` : ""}>${paths.join("")}</g>`;
+}
+
+/** Outlines every queued run (one Python call) and fills the placeholders in each scene. */
+function outlineAll(svgs: string[]) {
+  const res = spawnSync("python", [join(import.meta.dirname, "text_paths.py")], {
+    input: JSON.stringify(runs.map(({ font, size, text, ls, anchor }) => ({ font, size, text, ls, anchor }))),
+    encoding: "utf8",
+    maxBuffer: 256 * 1024 * 1024,
+  });
+  if (res.status !== 0) throw new Error(`text_paths.py failed: ${res.stderr || res.error}`);
+  if (res.stderr) process.stderr.write(res.stderr);
+  const out = JSON.parse(res.stdout) as { d: string; w: number }[];
+  const xAt = (id: number) => runs[id]!.x + runs[id]!.after.reduce((s, a) => s + out[a]!.w, 0);
+  return svgs.map((s) =>
+    s.replace(/@@([XD])(\d+)@@/g, (_, k: string, n: string) => (k === "D" ? out[Number(n)]!.d : xAt(Number(n)).toFixed(2))),
+  );
+}
+
+// The CSS keeps its type rules readable, but the text is outlined, so no font is ever requested.
+const SERIF = "";
+const SANS = "";
+const MONO = "";
+const TYPE = "";
 
 const esc = (s: string) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
@@ -79,10 +122,10 @@ function loop(name: string, a: number, b: number, hidden: string, shown: string,
   return `@keyframes ${name}{0%,${p(a)}{${hidden}}${p(b)},${p(o1)}{${shown}}${p(o2)},100%{${hidden}}}`;
 }
 
-function svg(w: number, h: number, title: string, fonts: string[], css: string, body: string) {
+function svg(w: number, h: number, title: string, css: string, body: string) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(title)}">
 <title>${esc(title)}</title>
-<style>${fonts.join("")}
+<style>
 ${css}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
@@ -121,7 +164,7 @@ function hero(P: Pal) {
       ["18", -1, 0],
     ] as const
   )
-    .map(([h, dx, dy]) => `<text x="${cx + dx * r}" y="${cy + dy * r + 5}" class="hr">${h}</text>`)
+    .map(([h, dx, dy]) => T("hr", cx + dx * r, cy + dy * r + 5, { face: "mono", size: 13, ls: 1, text: h }, "middle"))
     .join("");
   const letters = WORDMARK_LETTERS.map((d, i) => `<path d="${d}" fill-rule="evenodd" class="ltr" style="animation-name:ltr${i}"/>`).join("");
   const letterKf = WORDMARK_LETTERS.map((_, i) => loop(`ltr${i}`, 9 + i * 1.6, 17 + i * 1.6, "opacity:0;transform:translateY(46px)", "opacity:1;transform:none")).join("");
@@ -145,7 +188,7 @@ ${letterKf}
 .kick{${SANS};font-weight:700;font-size:14px;letter-spacing:4.5px;fill:${P.accent};animation:k1 ${D}s ${SILK} infinite both}
 ${loop("k1", 6, 14, "opacity:0;transform:translateX(-14px)", "opacity:1;transform:none")}
 .tag{${SERIF};font-size:56px;fill:${P.ink};animation:k2 ${D}s ${SILK} infinite both}
-.tag tspan.it{font-style:italic;fill:${P.accent}}
+.tag .it{fill:${P.accent}}
 ${loop("k2", 24, 34, "opacity:0;clip-path:inset(0 100% 0 0)", "opacity:1;clip-path:inset(0 0 0 0)")}
 .sub{${SANS};font-weight:500;font-size:18px;fill:${P.muted};animation:k3 ${D}s ${SILK} infinite both}
 ${loop("k3", 32, 40, "opacity:0;transform:translateY(10px)", "opacity:1;transform:none")}
@@ -181,16 +224,19 @@ ${hours}
   </g>
   <circle cx="${cx}" cy="${cy}" r="4" fill="${P.accent}"/>
 </g>
-<text class="kick" x="560" y="150">NOTES · TASKS · LIFE</text>
+${T("kick", 560, 150, { face: "sansBold", size: 14, ls: 4.5, text: "NOTES · TASKS · LIFE" })}
 <g class="wm" transform="translate(560 178) scale(${ws.toFixed(4)})">${letters}</g>
-<text class="tag" x="556" y="${178 + wm.h * ws + 84}">Curate your <tspan class="it">everyday.</tspan></text>
-<text class="sub" x="560" y="${178 + wm.h * ws + 128}">Notes, tasks, plans, habits, money, wardrobe, travel and journal.</text>
-<text class="sub" x="560" y="${178 + wm.h * ws + 154}">One calm, private app for Android. This is its website.</text>
+${T("tag", 556, 178 + wm.h * ws + 84, [
+  { face: "serif", size: 56, text: "Curate your " },
+  { face: "italic", size: 56, text: "everyday.", cls: "it" },
+])}
+${T("sub", 560, 178 + wm.h * ws + 128, { face: "sans", size: 18, text: "Notes, tasks, plans, habits, money, wardrobe, travel and journal." })}
+${T("sub", 560, 178 + wm.h * ws + 154, { face: "sans", size: 18, text: "One calm, private app for Android. This is its website." })}
 <line class="rule" x1="560" y1="${H - 70}" x2="${W - 64}" y2="${H - 70}" pathLength="1"/>
 <circle class="edot" cx="566" cy="${H - 45}" r="3.5"/>
-<text class="ed" x="580" y="${H - 41}">THE WEBSITE · ISSUE NO. 001 · VOL. II · DAWN EDITION</text>
+${T("ed", 580, H - 41, { face: "sansBold", size: 11, ls: 2.6, text: "THE WEBSITE · ISSUE NO. 001 · VOL. II · DAWN EDITION" })}
 `;
-  return svg(W, H, "NOTtEodo: Curate your everyday.", [FONT.bodoni(), FONT.bodoniItalic(), FONT.dm(), FONT.dmBold(), FONT.grotesk()], css, body);
+  return svg(W, H, "NOTtEodo: Curate your everyday.", css, body);
 }
 
 /* =================================================================== day */
@@ -236,8 +282,8 @@ function day(P: Pal) {
     return `<g class="act" style="animation-name:a${i}">
   <line x1="${tx}" y1="${HY - 7}" x2="${tx}" y2="${HY + 7}" class="atick"/>
   <path d="M ${tx} ${HY + 7} C ${tx} ${HY + 20}, ${lx} ${ty - 30}, ${lx} ${ty - 16}" class="lead"/>
-  <text x="${lx}" y="${ty}" class="time">${time}</text>
-  <text x="${lx}" y="${ty + 16}" class="aname">${esc(name)}</text>
+  ${T("time", lx, ty, { face: "mono", size: 13, text: time }, "middle")}
+  ${T("aname", lx, ty + 16, { face: "sansBold", size: 10.5, ls: 1.6, text: name.toUpperCase() }, "middle")}
 </g>
 <style>${loop(`a${i}`, at - 0.5, at + 1.5, "opacity:.38", "opacity:1", 97, 99.5)}</style>`;
   }).join("");
@@ -249,7 +295,7 @@ function day(P: Pal) {
   const css = `
 .bg{fill:${P.bg}}
 .title{${SERIF};font-style:italic;font-size:34px;fill:${P.ink}}
-.title tspan{fill:${P.accent}}
+.title .it{fill:${P.accent}}
 .subt{${SANS};font-weight:500;font-size:15px;fill:${P.soft}}
 .horizon{stroke:${P.ink};stroke-opacity:.25;stroke-width:1}
 .arc{fill:none;stroke:${P.soft};stroke-opacity:.35;stroke-width:1;stroke-dasharray:2 6}
@@ -282,8 +328,11 @@ function day(P: Pal) {
 <rect class="sky" x="0" y="0" width="${W}" height="${HY}" fill="url(#dawn)"/>
 <rect class="night" x="${x(19.6)}" y="0" width="${moonB - x(19.6)}" height="${HY}" fill="url(#nightg)"/>
 <g class="night">${stars}</g>
-<text class="title" x="${X0}" y="58">One day, <tspan>dawn to dawn.</tspan></text>
-<text class="subt" x="${X0}" y="84">The homepage is a single day in fourteen acts. Scroll, and a sun keeps its time.</text>
+${T("title", X0, 58, [
+  { face: "italic", size: 34, text: "One day, " },
+  { face: "italic", size: 34, text: "dawn to dawn.", cls: "it" },
+])}
+${T("subt", X0, 84, { face: "sans", size: 15, text: "The homepage is a single day in fourteen acts. Scroll, and a sun keeps its time." })}
 <use href="#sunpath" class="arc"/>
 <use href="#moonpath" class="arc"/>
 <line class="horizon" x1="${X0 - 20}" y1="${HY}" x2="${X1 + 20}" y2="${HY}"/>
@@ -303,7 +352,7 @@ ${labels}
   <animate attributeName="x2" from="${X0}" to="${X1}" dur="${D}s" repeatCount="indefinite"/>
 </line>
 `;
-  return svg(W, H, "One day, dawn to dawn: the homepage's fourteen acts", [FONT.bodoniItalic(), FONT.dmBold(), FONT.dm(), FONT.grotesk()], css, body);
+  return svg(W, H, "One day, dawn to dawn: the homepage's fourteen acts", css, body);
 }
 
 /* =============================================================== rituals */
@@ -338,13 +387,13 @@ function rituals(P: Pal) {
   const receiptBody = `<g class="paper">
     <rect x="${px}" y="0" width="${paperW}" height="240" fill="${P.paper}" stroke="${P.hair}" stroke-width="1"/>
     <polygon points="${px},236 ${zig} ${px + paperW},236 ${px + paperW},236" fill="${P.paper}"/>
-    <text x="${px + paperW / 2}" y="30" class="rbrand">NOTtEodo</text>
-    <text x="${px + paperW / 2}" y="46" class="rsub">SPLIT BILL · NO. 4F2A9C</text>
+    ${T("rbrand", px + paperW / 2, 30, { face: "serifSemi", size: 19, text: "NOTtEodo" }, "middle")}
+    ${T("rsub", px + paperW / 2, 46, { face: "mono", size: 9, ls: 1, text: "SPLIT BILL · NO. 4F2A9C" }, "middle")}
     <line x1="${px + 14}" y1="58" x2="${px + paperW - 14}" y2="58" class="perf"/>
     ${lines.map(([w, a], i) => `<rect x="${a === "c" ? px + (paperW - (w as number) * (paperW - 40)) / 2 : px + 20}" y="${70 + i * 13}" width="${((w as number) * (paperW - 40)).toFixed(1)}" height="4" rx="1" fill="${P.paperSoft}" opacity=".55"/>`).join("")}
     <line x1="${px + 14}" y1="178" x2="${px + paperW - 14}" y2="178" class="perf"/>
-    <text x="${px + 20}" y="198" class="rtot">TOTAL</text>
-    <text x="${px + paperW - 20}" y="198" class="rtot rr">₹966</text>
+    ${T("rtot", px + 20, 198, { face: "monoBold", size: 14, text: "TOTAL" })}
+    ${T("rtot rr", px + paperW - 20, 198, { face: "monoBold", size: 14, text: "₹966" }, "end")}
     ${Array.from({ length: 40 }, (_, i) => `<rect x="${px + 26 + i * 4.2}" y="208" width="${1 + (i * 7) % 3}" height="20" fill="${P.paperInk}"/>`).join("")}
   </g>`;
   // 2. wax seal
@@ -359,7 +408,9 @@ function rituals(P: Pal) {
   }).join("");
 
   const caption = (x: number, k: string, t: string) =>
-    `<text x="${x + PW / 2}" y="${PY + PH + 44}" class="cap">${esc(t)}</text><text x="${x + PW / 2}" y="${PY + PH + 66}" class="capk">${esc(k)}</text>`;
+    T("cap", x + PW / 2, PY + PH + 44, { face: "italic", size: 24, text: t }, "middle") +
+    T("capk", x + PW / 2, PY + PH + 66, { face: "sansBold", size: 11, ls: 2.4, text: k }, "middle");
+  const where = (x: number, text: string) => T("where", x + 24, PY + 32, { face: "sans", size: 12, ls: 1.6, text });
 
   const css = `
 .bg{fill:${P.bg}}
@@ -415,18 +466,18 @@ function rituals(P: Pal) {
 <rect class="bg" width="${W}" height="${H}" rx="28"/>
 ${card(X[0]!)}${card(X[1]!)}${card(X[2]!)}
 
-<text x="${X[0]! + 24}" y="${PY + 32}" class="where">EXPENSES · SPLIT A BILL</text>
+${where(X[0]!, "EXPENSES · SPLIT A BILL")}
 <g clip-path="url(#feedclip)"><g transform="translate(0 ${slotY - 4})">${receiptBody}</g></g>
 <rect x="${rx + 50}" y="${PY + 46}" width="${PW - 100}" height="38" rx="10" class="housing" filter="url(#soft)"/>
 <circle cx="${rx + 68}" cy="${PY + 60}" r="3.5" class="led"/>
-<text x="${rx + 80}" y="${PY + 64}" class="status">THERMAL PRINT</text>
+${T("status", rx + 80, PY + 64, { face: "sansBold", size: 10, ls: 2, text: "THERMAL PRINT" })}
 <rect x="${rx + 64}" y="${PY + 72}" width="${PW - 128}" height="5" rx="2.5" class="slot"/>
 <rect x="${rx + 72}" y="${PY + 73}" width="${PW - 144}" height="3" rx="1.5" class="laser"/>
 <g class="sent"><circle cx="${rx + PW / 2}" cy="${PY + 210}" r="30" fill="${P.fill}"/><path d="M ${rx + PW / 2 - 12} ${PY + 211} l 8 8 l 16 -17" fill="none" stroke="${P.t === "light" ? P.paper : P.ink}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></g>
 
-<text x="${X[1]! + 24}" y="${PY + 32}" class="where">JOURNAL · THE PRIVATE VAULT</text>
+${where(X[1]!, "JOURNAL · THE PRIVATE VAULT")}
 <g class="wax" filter="url(#soft)"><path transform="translate(${sx - 62} ${sy - 62}) scale(1.24)" d="M50 3c9 0 13 6 21 8s16 2 20 10-1 14 2 22 7 14 3 22-12 8-17 14-7 16-17 17-15-6-23-7-17 3-23-4-2-15-6-22S-3 50 3 42s9-9 12-16 4-15 13-18 13-5 22-5z" fill="url(#waxg)"/></g>
-<g class="imp"><circle cx="${sx}" cy="${sy}" r="38" fill="none" stroke="${P.linen}" stroke-opacity=".55" stroke-width="1.6"/><text x="${sx}" y="${sy + 15}" class="wn">N</text></g>
+<g class="imp"><circle cx="${sx}" cy="${sy}" r="38" fill="none" stroke="${P.linen}" stroke-opacity=".55" stroke-width="1.6"/>${T("wn", sx, sy + 15, { face: "italic", size: 44, text: "N" }, "middle")}</g>
 <g clip-path="url(#card2)"><g class="signet">
   <rect x="${sx - 20}" y="${sy - 150}" width="40" height="96" rx="20" fill="${P.housing}"/>
   <rect x="${sx - 28}" y="${sy - 62}" width="56" height="12" rx="6" fill="url(#brass)"/>
@@ -434,15 +485,15 @@ ${card(X[0]!)}${card(X[1]!)}${card(X[2]!)}
   <rect x="${sx - 54}" y="${sy - 30}" width="108" height="9" rx="2" fill="url(#brass)"/>
 </g></g>
 
-<text x="${X[2]! + 24}" y="${PY + 32}" class="where">TRAVEL · A NEW TRIP</text>
+${where(X[2]!, "TRAVEL · A NEW TRIP")}
 <g class="paperlift">
   ${splats}
   <g class="mark">
     <rect x="${tx - 112}" y="${ty - 40}" width="224" height="80" rx="12" class="stamptint"/>
     <rect x="${tx - 112}" y="${ty - 40}" width="224" height="80" rx="12" class="stampbox"/>
     <rect x="${tx - 104}" y="${ty - 32}" width="208" height="64" rx="8" class="stampbox" stroke-width="1" opacity=".5"/>
-    <text x="${tx}" y="${ty - 8}" class="sk">NOTtEodo · APPROVED</text>
-    <text x="${tx}" y="${ty + 20}" class="sd">GOA · DEC 2026</text>
+    ${T("sk", tx, ty - 8, { face: "monoBold", size: 11, ls: 2, text: "NOTtEodo · APPROVED" }, "middle")}
+    ${T("sd", tx, ty + 20, { face: "serifSemi", size: 22, ls: 2, text: "GOA · DEC 2026" }, "middle")}
   </g>
 </g>
 
@@ -450,7 +501,7 @@ ${caption(X[0]!, "PRINTED, LINE BY LINE", "The receipt")}
 ${caption(X[1]!, "PRESSED INTO OXBLOOD WAX", "The seal")}
 ${caption(X[2]!, "SLAMMED, INK AND ALL", "The stamp")}
 `;
-  return svg(W, H, "Three of the app's ceremonies: a printed receipt, a wax seal and a passport stamp", [FONT.bodoniItalic(), FONT.bodoniBold(), FONT.dm(), FONT.dmBold()], css, body);
+  return svg(W, H, "Three of the app's ceremonies: a printed receipt, a wax seal and a passport stamp", css, body);
 }
 
 /* ================================================================= views */
@@ -500,22 +551,22 @@ function views(P: Pal) {
   const edG = rows
     .map((i) => {
       const y = 112 + i * 62;
-      return `<text x="${cx - 196}" y="${y}" class="num">${["I", "II", "III"][i]}</text>
-<text x="${cx - 150}" y="${y}" class="big">${["Call the bank about the card", "Submit the lab report", "Book a train to Pune"][i]}</text>
+      return `${T("num", cx - 196, y, { face: "italic", size: 20, text: ["I", "II", "III"][i]! })}
+${T("big", cx - 150, y, { face: "serif", size: 20, text: ["Call the bank about the card", "Submit the lab report", "Book a train to Pune"][i]! })}
 <line x1="${cx - 200}" y1="${y + 22}" x2="${cx + 200}" y2="${y + 22}" class="hl" pathLength="1"/>`;
     })
     .join("");
   const body = `
 <defs><filter id="sh" x="-10%" y="-30%" width="120%" height="180%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="${P.t === "light" ? P.ink : P.noir}" flood-opacity="${P.t === "light" ? 0.1 : 0.5}"/></filter></defs>
 <rect class="bg" width="${W}" height="${H}" rx="28"/>
-<g class="sw1"><text x="120" y="160" class="lbl">Cards</text><text x="120" y="186" class="k">TACTILE · ALIVE</text></g>
-<g class="sw2"><text x="${W - 120}" y="160" class="lbl it" text-anchor="end">Editorial</text><text x="${W - 120}" y="186" class="k" text-anchor="end">WORDS ON PAPER</text></g>
+<g class="sw1">${T("lbl", 120, 160, { face: "serif", size: 30, text: "Cards" })}${T("k", 120, 186, { face: "sansBold", size: 11, ls: 2.4, text: "TACTILE · ALIVE" })}</g>
+<g class="sw2">${T("lbl it", W - 120, 160, { face: "italic", size: 30, text: "Editorial" }, "end")}${T("k", W - 120, 186, { face: "sansBold", size: 11, ls: 2.4, text: "WORDS ON PAPER" }, "end")}</g>
 <g class="cards">${cardsG}</g>
 <g class="ed">${edG}</g>
 <g transform="translate(${cx} 170)"><circle r="16" class="finger f1"/><circle r="16" class="finger f2"/></g>
-<text x="${cx}" y="${H - 26}" class="k" text-anchor="middle">PINCH TO FLATTEN · SPREAD TO LIFT · THE WHOLE SITE FOLLOWS</text>
+${T("k", cx, H - 26, { face: "sansBold", size: 11, ls: 2.4, text: "PINCH TO FLATTEN · SPREAD TO LIFT · THE WHOLE SITE FOLLOWS" }, "middle")}
 `;
-  return svg(W, H, "Two views of every screen: Cards and Editorial", [FONT.bodoni(), FONT.bodoniItalic(), FONT.dmBold()], css, body);
+  return svg(W, H, "Two views of every screen: Cards and Editorial", css, body);
 }
 
 /* ================================================================== rule */
@@ -530,22 +581,29 @@ function rule(P: Pal) {
 `;
   const body = `
 <line class="l" x1="0" y1="18" x2="${W / 2 - 22}" y2="18"/><line class="l" x1="${W / 2 + 22}" y1="18" x2="${W}" y2="18"/>
-<text class="n" x="${W / 2}" y="25">§</text>
+${T("n", W / 2, 25, { face: "italic", size: 20, text: "§" }, "middle")}
 <circle class="d" r="3.2" cy="18"><animate attributeName="cx" values="0;${W / 2 - 30};${W / 2 - 30}" keyTimes="0;.9;1" dur="5s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.85;1" dur="5s" repeatCount="indefinite"/></circle>
 <circle class="d" r="3.2" cy="18"><animate attributeName="cx" values="${W};${W / 2 + 30};${W / 2 + 30}" keyTimes="0;.9;1" dur="5s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.85;1" dur="5s" repeatCount="indefinite"/></circle>
 `;
-  return svg(W, H, "Section rule", [FONT.bodoniItalic()], css, body);
+  return svg(W, H, "Section rule", css, body);
 }
 
 /* ================================================================== main */
 
 mkdirSync(OUT, { recursive: true });
 const scenes = { hero, day, rituals, views, rule };
+const files: string[] = [];
+const drafts: string[] = [];
 for (const t of ["light", "dark"] as const) {
   const P = palette(t);
   for (const [name, fn] of Object.entries(scenes)) {
-    const file = join(OUT, `${name}-${t}.svg`);
-    writeFileSync(file, fn(P));
-    console.log(`✓ .github/readme/${name}-${t}.svg`);
+    files.push(`${name}-${t}.svg`);
+    drafts.push(fn(P));
   }
 }
+const finals = outlineAll(drafts);
+files.forEach((f, i) => {
+  if (/<text[\s>]|@@/.test(finals[i]!)) throw new Error(`${f}: live text or an unfilled placeholder is left`);
+  writeFileSync(join(OUT, f), finals[i]!);
+  console.log(`✓ .github/readme/${f}  ${(finals[i]!.length / 1024).toFixed(0)} KB`);
+});
