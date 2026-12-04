@@ -1,201 +1,307 @@
-# NOTtEodo: Web Platform & Backend
+<div align="center">
 
-The official website, interactive 3D product showcase, in-browser simulator, admin portal, and backend service infrastructure for **NOTtEodo**, the mindful Android productivity & reflection app (`com.notteodo.notteodo`).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/hero-dark.svg">
+  <img alt="NOTtEodo: Curate your everyday. The ribbon N drawn on a 24-hour dial." src=".github/readme/hero-light.svg" width="100%">
+</picture>
 
-Built with **Next.js 16 (App Router & Turbopack)**, **React 19**, **TypeScript**, **Tailwind CSS v4**, **Three.js / React Three Fiber**, and **Supabase (PostgreSQL with RLS)** in a structured **pnpm monorepo**.
+<br>
 
-> **Single Source of Truth**: The mobile app (`com.notteodo.notteodo`) dictates the design language, motion physics, brand color tokens, typography, screenshots, and help content. Automated sync engines pull and verify these assets from the app repository to ensure zero drift.
+<a href="#i--one-day-dawn-to-dawn"><img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-7A1F2B?style=flat-square&labelColor=1A1614"></a>
+<a href="#i--one-day-dawn-to-dawn"><img alt="React 19" src="https://img.shields.io/badge/React-19-7A1F2B?style=flat-square&labelColor=1A1614"></a>
+<a href="#iv--whats-inside"><img alt="Three.js" src="https://img.shields.io/badge/Three.js-R3F-7A1F2B?style=flat-square&labelColor=1A1614"></a>
+<a href="#ix--database"><img alt="Supabase" src="https://img.shields.io/badge/Supabase-RLS-7A1F2B?style=flat-square&labelColor=1A1614"></a>
+<a href="#vi--quick-start"><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-7A1F2B?style=flat-square&labelColor=1A1614"></a>
+<a href="#vi--quick-start"><img alt="pnpm workspace" src="https://img.shields.io/badge/pnpm-workspace-7A1F2B?style=flat-square&labelColor=1A1614"></a>
 
----
+<br><br>
 
-## Architecture Overview
+**The website, 3D story, in-browser simulator, admin portal and backend for _NOTtEodo_,**<br>
+**a calm, private Android app for notes, tasks, plans, habits, money, wardrobe, travel and journal.**
 
-The repository is organized as a pnpm workspace split cleanly into frontend application logic and backend database assets:
+<sub>
+
+[The story](#i--one-day-dawn-to-dawn) &nbsp;·&nbsp; [Two views](#ii--two-views-of-every-screen) &nbsp;·&nbsp; [Ceremonies](#iii--every-entry-a-small-ceremony) &nbsp;·&nbsp; [Inside](#iv--whats-inside) &nbsp;·&nbsp; [Architecture](#v--architecture) &nbsp;·&nbsp; [Quick start](#vi--quick-start) &nbsp;·&nbsp; [Scripts](#viii--scripts) &nbsp;·&nbsp; [Docs](#xi--the-library)
+
+</sub>
+
+</div>
+
+> [!NOTE]
+> **The app is the single source of truth.** The Android app (`com.notteodo.notteodo`) decides the design language, motion physics, colour tokens, typography, screenshots and help content. Sync scripts pull them from the app and `pnpm check:drift` fails CI the moment the two disagree.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/rule-dark.svg">
+  <img alt="" src=".github/readme/rule-light.svg" width="100%">
+</picture>
+
+## I · One day, dawn to dawn
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/day-dark.svg">
+  <img alt="A timeline of the homepage's fourteen acts from 06:00 to 06:00 the next day, with a sun crossing the sky and a moon at night." src=".github/readme/day-light.svg" width="100%">
+</picture>
+
+The homepage is not a page of sections. It is **one day in fourteen pinned acts**, from 06:00 to the next dawn. A single persistent 3D stage travels with the reader: the ribbon **N** turns in ink at dawn, settles into the back of a phone, and the phone carries the story from act to act.
+
+- **A sun that keeps the story's time.** The 3D key light follows the story clock as you scroll. It rises low and warm at dawn, stands high and white at noon and sets warm at dusk, then a dim moon takes over. A matching glow travels the same arc behind the page.
+- **A jeweller's lamp** follows your pointer, or the phone's tilt, so highlights slide along the brushed aluminium band, across the lenses and over the polished N.
+- **Real screenshots under real glass.** Each act's screen is the app's own screenshot, changed with the app's transitions (push, tap, zoom) under a glass layer that catches the light.
+
+<details>
+<summary><b>The fourteen acts</b></summary>
+<br>
+
+| | Time | Act | What happens |
+|---|---|---|---|
+| — | 06:00 | **Dawn** | The ribbon N turns in ink; tap it and it spins |
+| I | 06:30 | **One app** | The phone rises with its back to you; the N seats into it |
+| II | 07:05 | **Capture** | One line becomes a task, a note, an expense, an event |
+| III | 08:00 | **Two views** | The phone melts from Cards to Editorial as you scroll |
+| IV | 09:00 | **The tour** | Eleven worlds of the app, one screen at a time |
+| V | 09:30 | **Every part** | Fourteen modules in orbit around a smaller phone |
+| VI | 10:15 | **Plan** | Tick a task and an ink line strikes through it |
+| VII | 11:30 | **Focus** | A watchmaker's dial; a session dims the world to oxblood |
+| VIII | 13:20 | **Money** | A ledger of the week rises behind the phone |
+| IX | 19:45 | **Ceremonies** | A thermal receipt prints out of the phone, in 3D |
+| X | 21:30 | **Ritual** | Hold, wax pools, the monogram signet strikes |
+| XI | 22:00 | **Nodo** | Memories orbit, and are forgotten on request |
+| XII | 23:00 | **Privacy** | The phone steps back into the dark |
+| XIII | 06:00 | **Tomorrow** | One slow turn, and the N lifts out again |
+
+</details>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/rule-dark.svg">
+  <img alt="" src=".github/readme/rule-light.svg" width="100%">
+</picture>
+
+## II · Two views of every screen
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/views-dark.svg">
+  <img alt="Three cards pinched together flatten into an editorial list of tasks, then lift back into cards." src=".github/readme/views-light.svg" width="100%">
+</picture>
+
+Like the app, the whole site has two faces. **Cards** is tactile and alive: rounded pods, soft depth, chips. **Editorial** is words on paper: no boxes, no shadows, hairlines and typography only, with roman numerals hanging in the margin. Pinch the cards and they melt flat; spread the page and they lift back. Every page, every ceremony and the 3D phone's own screen follow the switch. Each face also has an **Ivory** day theme and a true **OLED black** night theme.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/rule-dark.svg">
+  <img alt="" src=".github/readme/rule-light.svg" width="100%">
+</picture>
+
+## III · Every entry, a small ceremony
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/rituals-dark.svg">
+  <img alt="Three animated ceremonies: a thermal receipt printing, a brass signet pressing an oxblood wax seal, and a passport stamp slamming down." src=".github/readme/rituals-light.svg" width="100%">
+</picture>
+
+The app marks moments with small physical rituals, and the site lets you perform them, with the app's own timings, curves and synthesised sounds:
+
+| Ceremony | In the app | On the site |
+|---|---|---|
+| **The receipt** | Split a bill | A thermal printer feeds the slip line by line (stepper pauses, print-head glow, cutter bounce), then *Share* sends it off |
+| **The ledger** | Log an expense | A coin flips, drops and bounces into the ledger slot |
+| **The stamp** | Start a trip | A customs stamp slams down; ink splatters and fades |
+| **The seal** | Seal a private page | Molten wax pools and a brass signet presses the N |
+| **The tag** | Curate a find | A hang-tag drops and swings to rest on a damped pendulum |
+| **The scanner** | Scan a bill | A beam reads the bill on-device and pulls out the total |
+
+Sound is **off until you turn it on**, and even then it is restraint itself: short, soft, low cues on real events only. No loops, no drones and nothing on hover.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/rule-dark.svg">
+  <img alt="" src=".github/readme/rule-light.svg" width="100%">
+</picture>
+
+## IV · What's inside
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### ◐ The 3D stage
+One persistent **Three.js / React Three Fiber** canvas behind the whole story, with a hand-built phone: a brushed anisotropic band, antenna breaks, USB-C, speaker grille, SIM tray and layered camera lenses. It is lit by a procedural studio environment, the story sun and the pointer lamp. Pixel density follows the frame rate; GPU tiering (`detect-gpu`) picks a **full**, **lite** or **reduced** path; everything sleeps off-screen.
+
+</td>
+<td width="50%" valign="top">
+
+### ◑ The simulator · `/try`
+A zero-install, in-browser recreation of the app: its gestures, typography and card transitions, guided tours and quick presets, playable with a mouse, a finger or a keyboard.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### ◒ The admin portal · `/admin`
+Thirteen operational tabs: **Releases** (APK uploads, SHA-256, rollout, changelogs), **Feedback**, **CMS & Legal**, **Database & Cloud**, **Users & AI** and more. Every request is gated by Supabase SSR auth and the PostgreSQL `public.is_app_admin()` function.
+
+</td>
+<td valign="top">
+
+### ◓ Zero drift
+`frontend/scripts/` reads colour tokens, motion curves, help content, screenshots and the logo straight from the app. `pnpm check:drift` fails when the site falls behind; `pnpm lint:colors` rejects any colour that is not a brand token.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### ◔ Offline first
+Without Supabase credentials the site still runs, on build-time data and graceful offline states, with no uncaught errors.
+
+</td>
+<td valign="top">
+
+### ◕ Accessible by default
+No-JavaScript fallbacks, `prefers-reduced-motion` honoured everywhere (even in the animations on this page), keyboard paths through every demo, and axe-core checks in Playwright.
+
+</td>
+</tr>
+</table>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/rule-dark.svg">
+  <img alt="" src=".github/readme/rule-light.svg" width="100%">
+</picture>
+
+## V · Architecture
 
 ```
 NOTtEodo_Web/
-├── frontend/                        # Next.js 16 App Router web application
+├── frontend/                        Next.js 16 (App Router, Turbopack)
 │   ├── src/
 │   │   ├── app/
-│   │   │   ├── (site)/              # Public experience: interactive film (/), features,
-│   │   │   │                        # simulator (try), legal, guides, help, download, brand...
-│   │   │   ├── admin/               # 13-tab gated Admin Portal (is_app_admin() RLS enforced)
-│   │   │   ├── api/                 # Endpoints: download telemetry, feedback, health, revalidation
-│   │   │   └── .well-known/         # AssetLinks and Android app verification
-│   │   ├── components/              # Editorial layouts, site chrome, film chapters, UI primitives
-│   │   ├── motion/                  # Motion tokens ported from the mobile app's spring physics
-│   │   ├── three/                   # 3D canvas: interactive journey, ink field (WebGL2), shaders
-│   │   ├── simulator/               # Complete in-browser interactive Android app simulator
-│   │   ├── lib/                     # Supabase SSR clients, cached platform data, search indexer
-│   │   └── styles/                  # Tailwind CSS v4 & custom editorial typography stylesheets
-│   ├── poster-studio/               # Headless poster renderer generating SVG & high-res posters
-│   ├── scripts/                     # Drift verification, token syncer, screenshot optimizer, font builder
-│   └── tests/                       # Unit tests, Playwright E2E suites, and PGlite RLS database tests
-├── backend/                         # Database platform & Supabase migrations
-│   ├── supabase/
-│   │   ├── migrations/              # Production PostgreSQL migration scripts
-│   │   └── tests/                   # In-memory PGlite test fixtures & mobile app schema parity
-│   └── README.md                    # Backend & database documentation
-├── docs/                            # Deep architecture, creative direction, audit, and runbook docs
-├── app-handoff/                     # Dart / Kotlin / manifest integration patches for the mobile app
-└── package.json                     # Root workspace orchestration scripts
+│   │   │   ├── (site)/              The film (/), features, simulator (/try), guides, help,
+│   │   │   │                        download, brand, legal…
+│   │   │   ├── admin/               13-tab admin portal, gated by is_app_admin()
+│   │   │   ├── api/                 Download telemetry, feedback, health, revalidation
+│   │   │   └── .well-known/         Android App Links verification
+│   │   ├── components/film/         The story's acts, demos and ceremonies
+│   │   ├── three/                   The 3D journey (timeline, objects, lights) and the ink field
+│   │   ├── motion/                  Motion primitives ported from the app's physics
+│   │   ├── simulator/               The in-browser app simulator
+│   │   ├── lib/                     Supabase SSR clients, platform data, sound, search
+│   │   └── styles/                  Tokens, editorial typography, film, rituals
+│   ├── poster-studio/               Headless renderer for 69 marketing posters
+│   ├── scripts/                     Token / content / screenshot sync, drift checks, README art
+│   └── tests/                       Vitest, Playwright E2E, PGlite RLS tests
+├── backend/supabase/                Migrations and in-memory database fixtures
+├── docs/                            Audit, creative direction, motion, contracts, runbooks
+├── app-handoff/                     Dart / Kotlin patches handed back to the app
+└── .github/readme/                  The animated art on this page (generated)
 ```
 
----
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/rule-dark.svg">
+  <img alt="" src=".github/readme/rule-light.svg" width="100%">
+</picture>
 
-## Core Features & Subsystems
+## VI · Quick start
 
-### 1. Interactive 3D Journey & WebGL2 Ink Field
-- **Procedural Canvas**: Persistent WebGL2 Three.js canvas featuring custom GLSL ink shaders, particle fields, and procedural lighting.
-- **Timeline-Synchronized Storyboard**: Camera choreography and 3D asset states orchestrated in tandem with viewport scroll position using Lenis smooth scrolling.
-- **Adaptive Performance**: Automatic GPU tier detection (`detect-gpu`) with graceful degradation for low-powered or battery-saving devices.
+**You need:** Node.js `>= 22`, pnpm `>= 10`. Python 3 with `fonttools` and `brotli` is optional, and only for rebuilding font subsets.
 
-### 2. In-Browser App Simulator (`/try`)
-- Interactive, zero-install preview of the mobile app experience right within the desktop or mobile browser.
-- High-fidelity recreation of the app's touch gestures, reflection loops, typography, and card transitions.
-
-### 3. Gated Admin Portal (`/admin`)
-- Comprehensive administrative cockpit containing 13 operational modules:
-  - **Releases**: Manage APK artifacts, checksum verification (SHA-256), rollout staging, and changelogs.
-  - **Feedback**: Moderation and analysis of in-app and website "Was this helpful?" reader feedback.
-  - **CMS & Legal**: Live management of platform announcements, guides, FAQs, and privacy policies.
-  - **Database & Cloud**: Supabase telemetry, edge functions status, storage bucket metrics, and active alerts.
-  - **Users & AI**: Role management, audit logs, and AI moderation configurations.
-- **Security**: Strictly gated on every server request via Supabase SSR authentication and the PostgreSQL `public.is_app_admin()` database security function.
-
-### 4. Continuous Asset Synchronization & Drift Prevention
-- Scripts in `frontend/scripts/` extract color tokens, typography, markdown help docs, and screenshots directly from the local Android app repository.
-- `pnpm check:drift` runs in continuous integration to prevent visual or schema regressions between the mobile app and website.
-- `pnpm lint:colors` guarantees no hardcoded hex/RGB values violate the brand's validated color tokens.
-
-### 5. Resilient Offline-First Architecture
-- Full **Offline Mode**: If Supabase credentials are not provided in the environment, the website automatically falls back to build-time mock data, cached fallbacks, and descriptive offline states without throwing uncaught exceptions.
-
----
-
-## Quick Start
-
-### Prerequisites
-- **Node.js**: `>= 22.0.0`
-- **pnpm**: `>= 10.0.0`
-- **Python 3** *(optional, for rebuilding font subsets)*: `fonttools` + `brotli`
-
-### 1. Clone & Install Dependencies
 ```bash
 git clone https://github.com/Allen73737/NOTtEodo_web.git
 cd NOTtEodo_web
 pnpm install
+cp frontend/.env.example frontend/.env.local   # leave it empty for Offline Preview Mode
+pnpm dev                                       # http://localhost:3000
 ```
 
-### 2. Configure Environment Variables
-Copy the sample environment file into `frontend/.env.local`:
-```bash
-cp frontend/.env.example frontend/.env.local
-```
+## VII · Configuration
 
-Fill in your configuration as needed. For local previewing without a live Supabase backend, you can leave variables empty — the site will gracefully run in **Offline Preview Mode**.
+<details>
+<summary><b>Environment variables</b></summary>
+<br>
 
-### 3. Start Development Server
-```bash
-pnpm dev
-```
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
----
-
-## Environment Variables Reference
-
-| Variable | Scope | Description |
+| Variable | Scope | Purpose |
 |---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | Public | Canonical URL of the website (e.g. `https://notteodo.com`) |
-| `NEXT_PUBLIC_SUPABASE_URL` | Public | Supabase project API gateway endpoint |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public | Supabase anonymous public client key |
-| `NEXT_PUBLIC_PLAY_STORE_URL` | Public | Google Play Store listing URL |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server | Supabase elevated admin key (used for server-side operations) |
-| `SUPPORT_EMAIL` | Server | Inbound support email routing address |
-| `REVALIDATE_SECRET` | Server | Secret bearer token for on-demand ISR cache revalidation |
-| `DOWNLOAD_HASH_SALT` | Server | Cryptographic salt used for secure APK download telemetry links |
-| `RESEND_API_KEY` | Server | Resend email API key for transactional newsletters & verification |
-| `RESEND_FROM` | Server | Verified sender address for outbound emails |
-| `ANDROID_CERT_SHA256_APP_SIGNING` | Server | App signing certificate SHA-256 for Android AssetLinks |
-| `ANDROID_CERT_SHA256_UPLOAD` | Server | Upload key certificate SHA-256 for Android AssetLinks |
+| `NEXT_PUBLIC_SITE_URL` | Public | Canonical URL of the website |
+| `NEXT_PUBLIC_SUPABASE_URL` | Public | Supabase project API endpoint |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public | Supabase anonymous client key |
+| `NEXT_PUBLIC_PLAY_STORE_URL` | Public | Google Play listing URL |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server | Elevated key for server-side operations |
+| `SUPPORT_EMAIL` | Server | Where support messages are routed |
+| `REVALIDATE_SECRET` | Server | Bearer token for on-demand ISR revalidation |
+| `DOWNLOAD_HASH_SALT` | Server | Salt for private APK download telemetry |
+| `RESEND_API_KEY` | Server | Resend key for transactional email |
+| `RESEND_FROM` | Server | Verified sender address |
+| `ANDROID_CERT_SHA256_APP_SIGNING` | Server | App signing certificate fingerprint for App Links |
+| `ANDROID_CERT_SHA256_UPLOAD` | Server | Upload key certificate fingerprint for App Links |
 
----
+</details>
 
-## Workspace Scripts
+## VIII · Scripts
 
-All workspace scripts can be run from the root directory or inside `frontend/`:
+Run from the root or from `frontend/`.
 
-| Script | Command | Purpose |
-|---|---|---|
-| `pnpm dev` | `next dev` | Start development server with Turbopack |
-| `pnpm build` | `next build` | Compile optimized production build (runs `pnpm sync:all` first) |
-| `pnpm start` | `next start` | Start production HTTP server |
-| `pnpm typecheck` | `tsc --noEmit` | Strict TypeScript typecheck across all modules |
-| `pnpm lint` | `eslint . && lint:colors` | Run ESLint and check for non-token brand colors |
-| `pnpm test` | `vitest run` | Run unit tests and in-memory PGlite RLS database tests |
-| `pnpm test:e2e` | `playwright test` | Run Playwright end-to-end accessibility, admin, and browser suites |
-| `pnpm sync:all` | `tsx scripts/...` | Synchronize tokens, content, screenshots, and theme CSP hashes |
-| `pnpm check:drift` | `tsx scripts/... --check` | Verify that committed generated assets match the mobile app |
-| `pnpm posters` | `tsx poster-studio/...` | Generate SVG and raster marketing poster templates |
-| `pnpm check:server-only` | `tsx scripts/...` | Ensure server-only secrets are never imported into client components |
+| Script | What it does |
+|---|---|
+| `pnpm dev` | Development server (Turbopack) |
+| `pnpm build` · `pnpm start` | Production build (runs `sync:all` first) and server |
+| `pnpm typecheck` | Strict TypeScript across the workspace |
+| `pnpm lint` | ESLint plus `lint:colors`, which rejects any non-token colour |
+| `pnpm test` | Vitest unit tests and in-memory PGlite RLS tests |
+| `pnpm test:e2e` | Playwright: accessibility, admin gating, simulator, themes |
+| `pnpm sync:all` | Pull tokens, content, screenshots and theme hashes from the app |
+| `pnpm check:drift` | Fail if anything generated no longer matches the app |
+| `pnpm posters` | Render the poster studio |
+| `pnpm readme:art` | Regenerate the animated SVGs on this page from the brand sources |
+| `pnpm check:server-only` | Make sure server secrets never reach client code |
 
----
+## IX · Database
 
-## Database & Supabase Platform
+`backend/supabase/migrations/`:
 
-The backend database lives in `backend/supabase/`:
+- **`20261121000000_website_platform.sql`**: `platform_config` (flags, maintenance, minimum versions), `releases` (APKs, notes, download stats), `announcements`, and `admin_users` with `public.is_app_admin()` for RLS.
+- **`20261122000000_page_feedback.sql`**: `page_feedback` ("Was this helpful?", ratings, comments) with scheduled pruning.
 
-- **`migrations/20261121000000_website_platform.sql`**:
-  - `platform_config`: Dynamic key-value site flags, maintenance modes, and minimum client versions.
-  - `releases`: Binary APK releases, release notes, architecture tags, and download statistics.
-  - `announcements`: Broadcast notifications and dismissible banner alerts.
-  - `admin_users` & `public.is_app_admin()`: Role-based access control and RLS policy verification.
-- **`migrations/20261122000000_page_feedback.sql`**:
-  - `page_feedback`: Feedback telemetry ("Was this helpful?", ratings, comments, metadata).
-  - Automated pruning routines with scheduled cleanup jobs.
-- **In-Memory Testing Harness (`frontend/tests/db/`)**:
-  - Leverages `@electric-sql/pglite` to execute true PostgreSQL migrations and RLS assertions directly inside Vitest without needing a live network connection or local Docker daemon.
+The tests run the real migrations and RLS policies inside Vitest with [`@electric-sql/pglite`](https://github.com/electric-sql/pglite), with no Docker and no network. To apply to a live project: `supabase db push`.
 
-To apply migrations to your live Supabase project:
+## X · Quality
+
 ```bash
-# Using Supabase CLI:
-supabase db push
-# Or apply directly via Supabase SQL Editor / Migration pipeline
+pnpm typecheck && pnpm lint    # types, lint, brand colours
+pnpm test                      # unit + database RLS
+pnpm test:e2e                  # no-JS fallbacks, axe, keyboard paths, admin gating, themes
 ```
 
----
+## XI · The library
 
-## Testing & Quality Assurance
+| | |
+|---|---|
+| [APP_AUDIT.md](docs/APP_AUDIT.md) | The app, audited: tokens, motion curves, data flows, constraints |
+| [CREATIVE_DIRECTION.md](docs/CREATIVE_DIRECTION.md) | The visual narrative, the storyboard, the aesthetic pillars |
+| [MOTION_SYSTEM.md](docs/MOTION_SYSTEM.md) | Springs, timings and gesture mechanics |
+| [PLATFORM_CONTRACT.md](docs/PLATFORM_CONTRACT.md) | Shared APIs, schemas and deep links |
+| [POSTER_STUDIO.md](docs/POSTER_STUDIO.md) | The programmatic poster pipeline |
+| [RUNBOOKS.md](docs/RUNBOOKS.md) | Operations, incidents, releases and database care |
+| [CHANGELOG.md](CHANGELOG.md) | What changed, and when |
 
-1. **Type Checking & Linting**:
-   ```bash
-   pnpm typecheck
-   pnpm lint
-   ```
-2. **Database & Unit Tests**:
-   ```bash
-   pnpm test
-   ```
-3. **End-to-End & Accessibility Tests**:
-   ```bash
-   pnpm test:e2e
-   ```
-   Validates no-JavaScript fallbacks, screen reader compatibility (`@axe-core/playwright`), keyboard navigation in the simulator, admin route gating, and theme persistence.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/rule-dark.svg">
+  <img alt="" src=".github/readme/rule-light.svg" width="100%">
+</picture>
 
----
+<div align="center">
 
-## Documentation Index
+### Colophon
 
-- [APP_AUDIT.md](file:///C:/My_Project/NOTtEodo_Web/docs/APP_AUDIT.md) — Comprehensive mobile app audit: design tokens, motion curves, data flows, and constraints.
-- [CREATIVE_DIRECTION.md](file:///C:/My_Project/NOTtEodo_Web/docs/CREATIVE_DIRECTION.md) — Visual narrative, film chapter storyboard, and aesthetic pillars.
-- [PLATFORM_CONTRACT.md](file:///C:/My_Project/NOTtEodo_Web/docs/PLATFORM_CONTRACT.md) — Shared API specifications, database schemas, and deep-link schemes.
-- [MOTION_SYSTEM.md](file:///C:/My_Project/NOTtEodo_Web/docs/MOTION_SYSTEM.md) — Spring physics parameters, transition timing, and gesture mechanics.
-- [POSTER_STUDIO.md](file:///C:/My_Project/NOTtEodo_Web/docs/POSTER_STUDIO.md) — Programmatic poster generation pipeline.
-- [RUNBOOKS.md](file:///C:/My_Project/NOTtEodo_Web/docs/RUNBOOKS.md) — Production operations, incident response, release publishing, and database maintenance.
+<img alt="Oxblood #7A1F2B" src="https://img.shields.io/badge/Oxblood-7A1F2B-7A1F2B?style=flat-square&labelColor=7A1F2B">
+<img alt="Blush #D0485A" src="https://img.shields.io/badge/Blush-D0485A-D0485A?style=flat-square&labelColor=D0485A">
+<img alt="Rosewood #B5505E" src="https://img.shields.io/badge/Rosewood-B5505E-B5505E?style=flat-square&labelColor=B5505E">
+<img alt="Ivory #F7F3EE" src="https://img.shields.io/badge/Ivory-F7F3EE-F7F3EE?style=flat-square&labelColor=1A1614">
+<img alt="Obsidian #1A1614" src="https://img.shields.io/badge/Obsidian-1A1614-1A1614?style=flat-square&labelColor=1A1614">
+<img alt="OLED #000000" src="https://img.shields.io/badge/OLED-000000-000000?style=flat-square&labelColor=000000">
 
----
+<sub>Set in <b>Bodoni Moda</b> and <b>DM Sans</b>, with <b>Space Grotesk</b> for figures. No blue, teal, green, gold or neon, anywhere.<br>
+The art on this page is generated from the brand's own sources by <code>pnpm readme:art</code>, plays in light and dark,<br>and holds still for anyone who prefers reduced motion.</sub>
 
-## License
+<br><br>
 
-All rights reserved. Proprietary software of NOTtEodo.
+<sub>All rights reserved. Proprietary software of NOTtEodo.</sub>
+
+</div>
