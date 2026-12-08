@@ -12,10 +12,10 @@ const DEFAULT_ITEMS = [
   { id: "def-1", title: "Android 15 Edge-to-Edge Predictive Back", body: "Fluid system back-gesture previews matching the app's gesture system.", status: "building" },
   { id: "def-2", title: "Offline Speech-to-Text Quick Capture", body: "Voice note transcription using local on-device neural models without internet.", status: "building" },
   { id: "def-3", title: "Daily Reflection PDF Export", body: "Export journal entries and daily reflections as high-res printable folio documents.", status: "planned" },
-  { id: "def-4", title: "Custom Accent Palette Designer", body: "Pick individual brand ink tones and personalize cards.", status: "planned" },
+  { id: "def-4", title: "Ceremony Finish & Craft Gallery", body: "Toggle Paper press or Sculpted cards finishes and preview 31 craft animations inside Look & feel.", status: "shipped" },
   { id: "def-5", title: "Wear OS Companion Tile", body: "Quick glance at daily tasks, timer status, and one-tap voice capture from the wrist.", status: "exploring" },
   { id: "def-6", title: "Local WebDAV & Folder Sync", body: "Self-hosted sync fallback for private NAS, Nextcloud, or local storage without accounts.", status: "exploring" },
-  { id: "def-7", title: "Sanctuary Architecture & E2EE Vault", body: "Client-side encrypted notes and local SQLite storage.", status: "shipped" },
+  { id: "def-7", title: "On-Device Encrypted Storage & E2EE Vault", body: "Client-side encrypted notes and local SQLite storage with hardware Keystore protection.", status: "shipped" },
   { id: "def-8", title: "Focus Dial & Tactile Escapement", body: "Rotary timer with tick audio feedback and session logging.", status: "shipped" },
 ];
 

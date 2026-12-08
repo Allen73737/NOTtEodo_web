@@ -73,7 +73,11 @@ export default async function FeaturePage({ params }: { params: Promise<{ slug: 
               </li>
             ))}
           </Reveal>
-          {SIM[m.slug] && (
+          {m.slug === "customization" ? (
+            <Link className="btn btn-ghost" href="/customize" data-cursor="Open">
+              Explore Settings &amp; Look &amp; feel studio
+            </Link>
+          ) : SIM[m.slug] && (
             <Link className="btn btn-ghost" href="/try" data-cursor="Play">
               {SIM[m.slug]} in the simulator
             </Link>

@@ -25,7 +25,7 @@ export async function sendFeedback(_prev: FeedbackState, fd: FormData): Promise<
   const ua = (await headers()).get("user-agent")?.slice(0, 200) ?? "";
   const { error } = await sb.from("user_feedback").insert({
     user_id: user.id,
-    user_identifier: (user.user_metadata?.display_name as string | undefined)?.slice(0, 120) ?? "Curator",
+    user_identifier: (user.user_metadata?.display_name as string | undefined)?.slice(0, 120) ?? "Friend",
     user_email: user.email,
     type: parsed.data.type,
     title: parsed.data.title,

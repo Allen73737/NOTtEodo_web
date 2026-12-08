@@ -19,10 +19,10 @@ export default function PressPage() {
         <div className="legal__section">
           <h2 className="t-h3">Boilerplate</h2>
           <p>
-            NOTtEodo is a private, offline-first daily organiser for Android. It brings notes, tasks, a planner, habits, a focus dial,
-            expenses, wardrobe, travel, a journal with voice memos, moodboards and shopping lists into one calm app with two views, Cards and
-            Editorial, and a companion called Nodo. Everything is encrypted on the phone; an account is optional. It is free to use, with no ads
-            or trackers, and made in India.
+            NOTtEodo is a private, offline-first daily organiser for Android. It brings notes in launcher-style folders, tasks, a planner, habits,
+            a focus dial, expenses with receipt scanning and squads, wardrobe, travel, a journal with voice memos, moodboards and shopping lists into
+            one calm app with two views (Cards and Editorial), deep customization in Settings, 31 opt-in craft animations and a companion called Nodo.
+            Everything is encrypted on the phone; an account is optional. It is free to use, with no ads or trackers, and made in India.
           </p>
         </div>
         <div className="legal__section">

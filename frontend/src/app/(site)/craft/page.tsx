@@ -5,19 +5,19 @@ import { PageHeader } from "@/components/site/PageHeader";
 
 export const metadata: Metadata = {
   title: "Behind the craft",
-  description: "The watchmaking-inspired details in NOTtEodo: the check-in seal, ink strikes, the Breguet focus dial, paper tears and ceremonies.",
+  description: "The tactile details in NOTtEodo: 31 opt-in craft animations, paper tears, ink strikes, Breguet dials, launcher folders and customizable ceremonies.",
   alternates: { canonical: "/craft" },
 };
 
 /** Only details normal users actually see in the app are described as "in the app". */
 const IN_APP = [
-  ["The wax seal", "Home → Check-in: press and hold the seal and the ribbon N is pressed into the wax. Tasks has a stamp to celebrate the day's work.", "wax_melt_compression_ritual"],
-  ["Breguet hands", "The Focus Dial and the Home focus card use watchmaker's hands with hollow crescents.", "breguet_hands_tracker"],
-  ["The paper tear", "Deleting a note tears it away like deckled paper; it waits in the Bin.", "deckled_paper_tear"],
-  ["The ink strike", "Finishing a task draws a hand-inked line through it, rising a touch as it goes.", "ink_strike"],
-  ["The theme wash", "Switching light and dark blooms a disc of the new colour from your fingertip.", "theme_wash"],
-  ["Ceremonies", "Badges and streak milestones arrive with a small ceremony: medal finishes in Cards view, an engraved seal in Editorial view.", "rewards"],
-  ["Touch sheen", "In Cards view a card catches the light where you touch it. Nothing tilts.", "touch_sheen"],
+  ["The wax seal", "Home → Check-in: press and hold the seal and the ribbon N is pressed into the wax. Tasks has a DONE stamp to celebrate finishing the day.", "wax_melt_compression_ritual"],
+  ["Breguet hands", "The Focus Dial and the Home focus card use watchmaker's hands with hollow crescents and a sweeping luminous arc.", "breguet_hands_tracker"],
+  ["31 opt-in craft animations", "In Settings → Look & feel, enable Craft animations (off by default) for growing habit plants, developing Polaroids, coin jars, receipt shredders, crumpled paper and synthesized foley.", "craft_host"],
+  ["Paper press or Sculpted cards", "Ceremonies adapt automatically to Cards or Editorial views—or pin Paper press (ink impressions) or Sculpted cards (pitch-black/ivory pods) in Look & feel.", "ceremonyFinish"],
+  ["Launcher-style note folders", "Grouped notes render as launcher folders with four mini note previews and dedicated folder tabs you can open cleanly without dragging.", "notes_screen"],
+  ["The ink strike & paper tear", "Finishing a task draws a hand-inked line through it; deleting a note tears it away like deckled paper before resting in the Bin.", "ink_strike · deckled_paper_tear"],
+  ["The theme wash & touch sheen", "Switching light and dark blooms a disc of pitch-black OLED or warm ivory from your fingertip; cards catch light where you touch without tilting.", "theme_wash · touch_sheen"],
 ];
 
 export default function CraftPage() {

@@ -32,7 +32,7 @@ export type Module = {
   benefits: [string, string, string];
   shot?: ShotScreen;
   /** Recreated illustration shown when no real screenshot exists. */
-  illustration?: "widgets" | "vault" | "shopping" | "wardrobe" | "capture" | "rewards" | "notifications" | "sync";
+  illustration?: "customization" | "widgets" | "vault" | "shopping" | "wardrobe" | "capture" | "rewards" | "notifications" | "sync";
   related: string[];
   personas: Partial<Record<Persona, number>>;
   set: "workspace" | "life" | "system";
@@ -46,10 +46,10 @@ export const modules: Module[] = [
     icon: "NotebookPen",
     line: "Your thoughts, connected.",
     summary:
-      "A notebook that links itself. Pin what matters, see your notes as a map, and ask them questions. Answers point back to the note they came from.",
+      "A notebook that links itself. Organise notes in launcher-style folders with mini previews and folder tabs, map your links, and ask your notes questions.",
     benefits: [
-      "Map of notes draws the links between your ideas.",
-      "Ask your notes: answers come with the notes they came from.",
+      "Launcher-style folders with 4-note previews, dedicated tabs, and group menus.",
+      "Ask your notes: answers point straight back to the note they came from.",
       "Deleting a note tears it away like paper, and it waits in the Bin.",
     ],
     shot: "notes",
@@ -200,8 +200,8 @@ export const modules: Module[] = [
     icon: "LayoutGrid",
     line: "Collect what moves you.",
     summary:
-      "Polaroid-style cards that flip to show a handwritten note on the back. Add images in the app or share photos in from any other app.",
-    benefits: ["Polaroid cards with a note on the back.", "Share photos in from any app.", "Pin an image link with a note."],
+      "Polaroid-style cards that flip to show a handwritten note on the back. Organise pins into boards from the card menu or board tabs, and share photos in from any app.",
+    benefits: ["Polaroid cards with a note on the back.", "Board tabs and one-tap board assignment in both views.", "Share photos or links in from any app."],
     shot: "moodboard",
     related: ["wardrobe", "journal", "capture"],
     personas: { creatives: 3, travellers: 1 },
@@ -316,11 +316,29 @@ export const modules: Module[] = [
     icon: "RefreshCcw",
     line: "Yours on every phone, or only this one.",
     summary:
-      "Use NOTtEodo with no account and everything stays on your phone. Sign in to sync between devices, add a passphrase so synced data is encrypted before it leaves, and make an encrypted backup file whenever you like.",
-    benefits: ["No account needed.", "Optional end-to-end encryption passphrase.", "Encrypted backup file, CSV and .ics export."],
+      "Use NOTtEodo with no account and everything stays on your phone with automated 7-day local snapshots. Sign in with the native Google picker to sync, add an E2EE passphrase, or export encrypted backups, CSV, Markdown, .ics and printable HTML/PDF dossiers.",
+    benefits: ["No account needed, plus 7-day automatic local backup.", "Native Google account picker and optional E2EE passphrase.", "Export encrypted JSON, CSV, Markdown, .ics and printable dossiers."],
     illustration: "sync",
     related: ["vault", "nodo", "notes"],
     personas: { professionals: 2, travellers: 1 },
+    set: "system",
+  },
+  {
+    slug: "customization",
+    name: "Settings & look & feel",
+    guide: "views",
+    icon: "Sliders",
+    line: "Tuned to how you think.",
+    summary:
+      "Make NOTtEodo yours in Settings: Cards or Editorial views, 5 accent inks, 9 typefaces per module, 5 text scales, 31 opt-in craft animations, custom audio files, configurable dock & home screen cards, 4 Nodo personas, and granular security locks.",
+    benefits: [
+      "5 accents, 9 fonts per module, 5 text scales (0.95×–1.42×) and 3 densities.",
+      "Custom bottom dock order, minimalist homescreen toggles and 31 craft animations.",
+      "Custom notification, alarm & focus audio uploads, plus 4 haptic intensities.",
+    ],
+    illustration: "customization",
+    related: ["widgets", "vault", "nodo"],
+    personas: { creatives: 2, professionals: 2, students: 1, travellers: 1 },
     set: "system",
   },
 ];
@@ -373,6 +391,7 @@ export const footerGroups: { title: string; links: { href: string; label: string
     title: "Product",
     links: [
       { href: "/features", label: "All features" },
+      { href: "/customize", label: "Customization & Settings" },
       { href: "/try", label: "Try it in the browser" },
       { href: "/why", label: "Why NOTtEodo" },
       { href: "/download", label: "Download" },

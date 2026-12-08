@@ -47,7 +47,12 @@ export default function FeaturesPage() {
         eyebrow="Features"
         title="One app, every part of life."
         italic={["every"]}
-        lede="Each part is complete on its own and better together. Every line here is something the app does today."
+        lede={
+          <>
+            Each part is complete on its own, deeply customizable in{" "}
+            <Link href="/customize">Settings &amp; Look &amp; feel</Link>, and private on your device. Every line here is something the app does today.
+          </>
+        }
         aside={<PosterFan slugs={["notes", "expenses", "focus-dial"]} />}
         word="Features"
       />

@@ -20,6 +20,7 @@ const CORE: { q: string; a: string; help?: string }[] = [
   { q: "Does NOTtEodo track me or show ads?", a: "No. The app contains no analytics, advertising or tracking code, and this website sets no tracking cookies." },
   { q: "What does Nodo send to the cloud?", a: "Only when you're signed in and cloud AI is on: your question and the items that match it go to our server and an AI provider to write the answer. Without that, Nodo answers on the device.", help: "nodo" },
   { q: "How do I move to a new phone?", a: "Sign in on the new phone to sync, or make an encrypted backup in Settings → Backup & export and restore it there.", help: "backup" },
+  { q: "How customizable is NOTtEodo?", a: "Deeply customizable: in Settings → Look & feel, Display, Sounds, and Assistant you can switch between Cards and Editorial views, choose 5 accent colours, 9 typefaces per module, 5 text scales (0.95× to 1.42×), 3 spacing densities, dock and menu order, minimalist homescreen toggles, 31 opt-in craft animations, custom notification/alarm/focus audio uploads, 4 haptic strengths, and 4 Nodo personas.", help: "views" },
   { q: "How do I delete my account?", a: "In the app: Settings → Account & sync → Delete my account. On the web: /delete-account. Deletion is immediate.", help: "backup" },
   { q: "Is it on Google Play?", a: "Not yet: it's coming soon. Until then you can install the signed APK from the download page and verify its checksum." },
   { q: "Is there an iPhone version?", a: "NOTtEodo is for Android." },

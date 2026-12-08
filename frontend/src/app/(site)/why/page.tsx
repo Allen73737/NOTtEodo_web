@@ -42,8 +42,10 @@ export default function WhyPage() {
           {[
             ["Private first", "Your day belongs to you. It lives encrypted on your phone; the cloud is optional and you can encrypt that too."],
             ["Calm by design", "Two views for two moods: Cards when you want things tactile, Editorial when you want quiet."],
+            ["Deeply customizable", "Tune accents, 9 fonts per module, text scale, dock slots, custom sounds, home card visibility, 31 craft animations and Nodo's voice in Settings."],
+            ["Offline & smooth", "120Hz layer-isolated motion that stays silky at full frame rates and keeps working with zero signal."],
             ["Honest by default", "No ads, no trackers, no dark patterns, no invented testimonials. If something isn't true, it isn't on this site."],
-            ["Made with care", "Watchmaker details where they help: a seal for the day's check-in, an ink line for a finished task, a dial for focus."],
+            ["Made with care", "Details where they help: a seal for the day's check-in, an ink line for a finished task, a dial for focus."],
           ].map(([h, b]) => (
             <div key={h} className="card pad">
               <p className="t-eyebrow">{h}</p>

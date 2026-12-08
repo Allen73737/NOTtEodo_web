@@ -48,8 +48,11 @@ export default function DesignPage() {
 
       <section className="section wrap" aria-labelledby="type">
         <h2 id="type" className="t-h2">
-          Three faces, <span className="it">one voice</span>
+          Three faces, <span className="it">and nine more to choose</span>
         </h2>
+        <p className="t-lede" style={{ marginBottom: 24 }}>
+          Bodoni Moda, DM Sans and Space Grotesk form NOTtEodo&rsquo;s native voice—and inside Settings → Look &amp; feel &amp; Display, you can pick from 9 typefaces per module, 5 accent inks, 5 text scales, and 3 spacing densities.
+        </p>
         <div className="grid-auto" style={{ marginTop: 32 }}>
           <div className="card pad stack">
             <p className="t-label">Bodoni Moda · display</p>

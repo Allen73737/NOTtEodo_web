@@ -12,6 +12,7 @@ import { AskNodo, CaptureDemo, ChapterRail, Deal, HeroInk, PersonaPicker, Streak
 import { FocusDial, HoldSeal, Memories, SpendSlider, SpinPad, TaskTicker, ViewSwitch } from "@/components/film/story";
 import { Screenshot } from "@/components/shots/Screenshot";
 import { DownloadCta } from "@/components/site/DownloadCta";
+import { CustomizationStudio } from "@/components/site/CustomizationStudio";
 import { JsonLd } from "@/components/site/JsonLd";
 import { colors } from "@/content/generated/tokens";
 import { modules } from "@/content/site";
@@ -47,7 +48,7 @@ const ACTS = [
 /** The tour's screens, in the order the 3D phone shows them (keep in step with KEYS.tour.screens). */
 const TOUR = [
   ["Home", "Your day at a glance: brief, focus, run and the next thing."],
-  ["Notes", "A notebook that links itself, and answers back."],
+  ["Notes", "Launcher-style folders that link themselves, and answer back."],
   ["Tasks", "Plain words in, an ink line through when done."],
   ["Planner", "Events and dated tasks on one timeline."],
   ["Habits", "Small things, done often, with runs and freezes."],
@@ -200,7 +201,7 @@ export default async function Home() {
       <Act id="views" n="III" word="Aa" title="Two ways to see the same day." italic={["same", "day."]} visual={<Screenshot screen="home" />}>
         <p className="t-lede">
           Keep scrolling and watch the phone change from <strong>Cards</strong>, tactile and alive, to <strong>Editorial</strong>,
-          a quiet magazine page. Pinch the cards and they melt flat; spread the page and they lift back. This whole site follows.
+          a quiet magazine page. Pinch cards flat to read, or open <em>Settings → Look &amp; feel</em> to tune accent inks, 9 fonts per module, spacing, dock order, and home card visibility.
         </p>
         <ViewSwitch />
         <SpinPad />
@@ -292,7 +293,7 @@ export default async function Home() {
       >
         <p className="t-lede">
           Split dinner and a receipt prints, line by line, with who owes whom. A trip gets its passport stamp, a private page
-          its wax seal, a bill is read by your phone&rsquo;s own camera. Try them:
+          its wax seal, and <strong>31 opt-in craft animations</strong> bring synthesized foley to everyday actions in <em>Look &amp; feel</em>. Try them:
         </p>
         <Ceremonies qr={receiptQr} />
       </Act>
@@ -357,16 +358,34 @@ export default async function Home() {
         </section>
       )}
 
+      <section className="section wrap why-wrap" id="customize" aria-labelledby="custom-home-title">
+        <div className="row" style={{ justifyContent: "space-between", alignItems: "baseline", marginBottom: 18 }}>
+          <div>
+            <p className="t-eyebrow" style={{ margin: "0 0 6px" }}>Settings · Highly customizable</p>
+            <h2 id="custom-home-title" className="t-h2" style={{ margin: 0 }}>
+              Make every part <span className="it">yours.</span>
+            </h2>
+          </div>
+          <Link href="/customize" className="btn btn-ghost">
+            Full customization studio →
+          </Link>
+        </div>
+        <p className="t-lede" style={{ maxWidth: "60ch", marginBottom: 24 }}>
+          From 5 accent inks, 9 typefaces assigned per module, and customizable bottom dock order to 31 opt-in craft animations, custom notification/focus audio uploads, and strict security locks—Settings adapts the whole app immediately.
+        </p>
+        <CustomizationStudio compact />
+      </section>
+
       <section className="section wrap why-wrap" aria-labelledby="why-title">
         <h2 id="why-title" className="t-h2">Why people switch</h2>
         <div className="why">
           {[
-            ["Private", "No account needed. Everything is encrypted on your phone; we never see it unless you sync."],
+            ["Private", "No account needed. Everything is encrypted on your phone; we never see it unless you sync via native Google picker or passphrase."],
+            ["Customizable", "Tune 5 accents, 9 fonts per module, 5 text scales, dock slots, custom audio uploads, home card clutter and 31 opt-in craft animations."],
+            ["Fluid & pitch-black", "Layer-isolated 120Hz animations that pause off-screen, pure OLED black dark mode, and Android split APKs."],
             ["No ads", "No ads and no trackers, in the app or on this site."],
-            ["Offline", "Everything works without a connection. Sync catches up later."],
-            ["Battery", "Animations pause off-screen; reminders use Android's own alarm system."],
-            ["Portable", "Encrypted backups, CSV and .ics export, and a JSON copy of synced data on the web."],
-            ["Easy to leave", "Delete your account and its cloud data in the app or on the web, instantly."],
+            ["Offline", "Everything works without a connection. Sync catches up later, or auto-backs up locally every 7 days."],
+            ["Portable & easy to leave", "Encrypted JSON backups, CSV, Markdown and .ics exports—plus instant account deletion in the app or on the web."],
           ].map(([h, b], i) => (
             <div key={h} className="why__card card pad" style={{ ["--i" as string]: i }}>
               <p className="why__n t-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</p>

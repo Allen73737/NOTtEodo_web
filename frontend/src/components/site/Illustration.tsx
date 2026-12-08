@@ -6,6 +6,13 @@ import type { Module } from "@/content/site";
  */
 export function Illustration({ kind }: { kind: NonNullable<Module["illustration"]> }) {
   const body: Record<string, React.ReactNode> = {
+    customization: (
+      <div className="illo-grid">
+        {["5 accent inks", "9 module fonts", "Text scale 0.95×–1.42×", "31 craft animations", "Custom audio & loops", "4-slot dock & widgets"].map((w) => (
+          <span key={w} className="illo-tile">{w}</span>
+        ))}
+      </div>
+    ),
     widgets: (
       <div className="illo-grid">
         {["Sticky memo", "Daily checklist", "Polaroid pin", "Outfit of the day", "Budget meter", "Voice memo", "Boarding pass", "Focus clock"].map((w) => (
@@ -43,7 +50,7 @@ export function Illustration({ kind }: { kind: NonNullable<Module["illustration"
     rewards: (
       <div className="illo-center">
         <p className="t-display" style={{ margin: 0 }}>12</p>
-        <p className="t-label">day streak · Level 4 · Curator</p>
+        <p className="t-label">day streak · Level 4 · Organiser</p>
       </div>
     ),
     notifications: (

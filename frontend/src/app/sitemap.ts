@@ -7,7 +7,7 @@ import { siteUrl } from "@/lib/env";
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
   const paths = [
-    "", "/features", "/try", "/why", "/design", "/craft", "/security", "/nodo", "/gallery", "/download", "/changelog",
+    "", "/features", "/customize", "/try", "/why", "/design", "/craft", "/security", "/nodo", "/gallery", "/download", "/changelog",
     "/help", "/faq", "/guides", "/status", "/support", "/press", "/brand",
     "/privacy", "/terms", "/delete-account", "/data-safety", "/child-safety", "/cookies", "/accessibility", "/licenses",
     ...modules.map((m) => `/features/${m.slug}`),

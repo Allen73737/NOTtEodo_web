@@ -20,6 +20,12 @@ const items: Item[] = [
     keywords: (s as { keywords?: string[] }).keywords?.join(" "),
   })),
   { label: "Poster gallery", href: "/gallery", group: "Posters" },
+  {
+    label: "Customization & Settings studio",
+    href: "/customize",
+    group: "Features",
+    keywords: "settings look and feel accent fonts craft animations audio studio dock haptics privacy shield backup",
+  },
 ];
 
 /** ⌘K / Ctrl+K: the site's version of the app's Universal Spotlight. */
