@@ -1,0 +1,1369 @@
+/*
+ * The Settings studio (CustomizationStudio.tsx). A settings column that answers on a live phone.
+ * Every change animates the way the app does it: an accent washes across like ink, headlines
+ * re-set letter by letter, density and text size spring, the dock reshuffles (FLIP), Cards fold
+ * into Editorial, craft animations play, alerts drop in, Nodo types, locks close. Colours are
+ * tokens only; the phone's accent is --pa.
+ */
+
+.cstudio {
+  --pa: var(--c-accent);
+  display: grid;
+  gap: 22px;
+}
+
+/* ---------- arrival: tabs deal in, the phone rises ---------- */
+.cstudio__tabs > button,
+.cstudio__details,
+.cstudio__stage {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity 700ms var(--e-silk),
+    transform 900ms var(--e-silk);
+}
+.cstudio.is-in .cstudio__tabs > button {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--i, 0) * 45ms);
+}
+.cstudio.is-in .cstudio__details {
+  opacity: 1;
+  transform: none;
+  transition-delay: 220ms;
+}
+.cstudio.is-in .cstudio__stage {
+  opacity: 1;
+  transform: none;
+  transition-delay: 340ms;
+}
+html.no-js .cstudio__tabs > button,
+html.no-js .cstudio__details,
+html.no-js .cstudio__stage {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- tabs with a sliding ink indicator ---------- */
+.cstudio__tabs {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 26px;
+  background: var(--c-field);
+  border: 1px solid var(--c-hairline);
+  width: fit-content;
+  max-width: 100%;
+}
+.cstudio__ind {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 999px;
+  background: var(--c-accent-fill);
+  box-shadow: 0 6px 18px -8px color-mix(in oklab, var(--c-accent) 70%, transparent);
+  transition:
+    transform 560ms var(--e-silk),
+    width 560ms var(--e-silk),
+    height 560ms var(--e-silk),
+    opacity 300ms;
+  pointer-events: none;
+}
+.cstudio__tabs button {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 15px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--c-text-muted);
+  font: 600 0.86rem/1 var(--font-sans);
+  cursor: pointer;
+  transition:
+    color 320ms var(--e-silk),
+    opacity 700ms var(--e-silk),
+    transform 900ms var(--e-silk);
+}
+.cstudio__tabs button:hover {
+  color: var(--c-text);
+}
+.cstudio__tabs button[aria-selected="true"] {
+  color: var(--c-on-accent);
+}
+.cstudio__tabs button svg {
+  transition: transform 520ms var(--e-settle);
+}
+.cstudio__tabs button[aria-selected="true"] svg {
+  transform: rotate(-12deg) scale(1.12);
+}
+:root[data-view="editorial"] .cstudio__tabs {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--c-divider);
+  border-radius: 0;
+  padding: 0;
+  width: 100%;
+}
+:root[data-view="editorial"] .cstudio__ind {
+  border-radius: 0;
+  background: transparent;
+  box-shadow: inset 0 -2px 0 var(--c-accent);
+}
+:root[data-view="editorial"] .cstudio__tabs button {
+  border-radius: 0;
+  padding-inline: 8px;
+}
+:root[data-view="editorial"] .cstudio__tabs button[aria-selected="true"] {
+  color: var(--c-accent);
+}
+
+/* ---------- layout ---------- */
+.cstudio__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.9fr);
+  gap: clamp(18px, 3vw, 40px);
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .cstudio__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.cstudio__details {
+  padding: clamp(20px, 3vw, 32px);
+  overflow: hidden;
+  min-height: 520px;
+}
+
+/* ---------- the panel: its parts slide in from the side you moved toward ---------- */
+.cstudio__panel {
+  display: grid;
+  gap: 20px;
+}
+.cstudio__panel > * {
+  animation: cs-panel-in 620ms var(--e-silk) both;
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+.cstudio__panel[data-dir="-1"] > * {
+  animation-name: cs-panel-in-back;
+}
+@keyframes cs-panel-in {
+  from {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0);
+  }
+}
+@keyframes cs-panel-in-back {
+  from {
+    opacity: 0;
+    transform: translate3d(-28px, 0, 0);
+  }
+}
+.cstudio__where {
+  margin: 0;
+  color: var(--c-accent);
+}
+.cstudio__crumb {
+  display: inline-block;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  padding-bottom: 3px;
+  animation: cs-underline 900ms var(--e-ink-strike) 200ms forwards;
+}
+@keyframes cs-underline {
+  to {
+    background-size: 100% 1px;
+  }
+}
+.cstudio__h {
+  margin: 0 0 8px;
+}
+.cstudio__p {
+  margin: 0;
+  max-width: 62ch;
+}
+.cstudio__group {
+  display: grid;
+  gap: 10px;
+}
+.cstudio__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 18px;
+}
+.cstudio__pills,
+.cstudio__swatches,
+.cstudio__personas,
+.cstudio__acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.cstudio__pills .chip-btn {
+  transition:
+    background-color 260ms var(--e-silk),
+    color 260ms var(--e-silk),
+    transform 420ms var(--e-settle);
+}
+.cstudio__pills .chip-btn:active {
+  transform: scale(0.94);
+}
+.cstudio__pills .chip-btn.is-on {
+  background: var(--c-accent-fill);
+  color: var(--c-on-accent);
+}
+.cstudio__note {
+  margin: 0;
+  font-size: 0.92rem;
+}
+.cstudio__act {
+  gap: 8px;
+}
+.cstudio__act:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* swatches: the dot swells and a ring draws round it when chosen */
+.cstudio__swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 14px 7px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--c-hairline);
+  background: var(--c-field);
+  color: var(--c-text);
+  font: 500 0.85rem/1 var(--font-sans);
+  cursor: pointer;
+  transition:
+    border-color 260ms,
+    background-color 260ms,
+    transform 420ms var(--e-settle);
+}
+.cstudio__swatch:hover {
+  transform: translateY(-2px);
+}
+.cstudio__dot {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--sw);
+  transition: transform 520ms var(--e-settle);
+}
+.cstudio__dot::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  border: 1.5px solid var(--sw);
+  transform: scale(0.6);
+  opacity: 0;
+  transition:
+    transform 520ms var(--e-settle),
+    opacity 260ms;
+}
+.cstudio__swatch.is-on {
+  border-color: var(--sw);
+  background: color-mix(in oklab, var(--sw) 8%, var(--c-field));
+}
+.cstudio__swatch.is-on .cstudio__dot {
+  transform: scale(1.1);
+}
+.cstudio__swatch.is-on .cstudio__dot::after {
+  transform: scale(1);
+  opacity: 1;
+}
+
+/* segmented control with a gliding thumb */
+.cstudio__seg {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  width: min(100%, calc(var(--n) * 130px));
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--c-field);
+  border: 1px solid var(--c-hairline);
+}
+.cstudio__seg-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / var(--n));
+  border-radius: 999px;
+  background: var(--c-surface-lowest);
+  box-shadow: var(--shadow-card, 0 2px 8px color-mix(in oklab, var(--c-ink) 14%, transparent));
+  transform: translate3d(calc(var(--k) * 100%), 0, 0);
+  transition: transform 520ms var(--e-silk);
+}
+:root[data-mode="dark"] .cstudio__seg-thumb {
+  background: var(--c-surface-high);
+}
+.cstudio__seg button {
+  position: relative;
+  z-index: 1;
+  min-height: 36px;
+  border: 0;
+  background: transparent;
+  color: var(--c-text-muted);
+  font: 600 0.84rem/1 var(--font-sans);
+  cursor: pointer;
+  transition: color 300ms;
+}
+.cstudio__seg button[aria-pressed="true"] {
+  color: var(--c-text);
+}
+
+/* switch */
+.cstudio__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: none;
+  color: var(--c-text);
+  font: 500 0.9rem/1.3 var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  padding: 4px 0;
+}
+.cstudio__knob {
+  position: relative;
+  flex: none;
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--c-track);
+  transition: background-color 320ms var(--e-silk);
+}
+.cstudio__knob::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--c-surface-lowest);
+  box-shadow: 0 1px 3px color-mix(in oklab, var(--c-ink) 30%, transparent);
+  transition: transform 460ms var(--e-settle);
+}
+.cstudio__toggle.is-on .cstudio__knob {
+  background: var(--c-accent-fill);
+}
+.cstudio__toggle.is-on .cstudio__knob::after {
+  transform: translateX(18px);
+}
+
+/* fonts: a specimen sheet */
+.cstudio__fonts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 8px;
+}
+.cstudio__font {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--c-hairline);
+  background: var(--c-field);
+  color: var(--c-text-muted);
+  font: 500 0.74rem/1.2 var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  animation: cs-pop 520ms var(--e-settle) both;
+  animation-delay: calc(180ms + var(--j, 0) * 30ms);
+  transition:
+    border-color 260ms,
+    color 260ms,
+    transform 420ms var(--e-settle);
+}
+.cstudio__font:hover {
+  transform: translateY(-2px);
+}
+.cstudio__aa {
+  font-size: 1.7rem;
+  line-height: 1;
+  color: var(--c-text);
+  transition: transform 520ms var(--e-settle);
+}
+.cstudio__font.is-on {
+  border-color: var(--c-accent);
+  color: var(--c-accent);
+}
+.cstudio__font.is-on .cstudio__aa {
+  transform: scale(1.12) rotate(-4deg);
+  color: var(--c-accent);
+}
+@keyframes cs-pop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.92);
+  }
+}
+
+/* craft animation contact sheet */
+.cstudio__crafts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 8px;
+}
+.cstudio__craft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  border: 1px solid var(--c-hairline);
+  background: var(--c-field);
+  color: var(--c-text);
+  font: 500 0.8rem/1.15 var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  text-decoration: none;
+  animation: cs-pop 480ms var(--e-settle) both;
+  animation-delay: calc(160ms + var(--j, 0) * 22ms);
+  transition:
+    border-color 260ms,
+    background-color 260ms,
+    transform 420ms var(--e-settle);
+}
+.cstudio__craft:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in oklab, var(--c-accent) 40%, var(--c-hairline));
+}
+.cstudio__craft.is-on {
+  border-color: var(--c-accent);
+  background: color-mix(in oklab, var(--c-accent) 9%, var(--c-field));
+}
+.cstudio__craft--more {
+  justify-content: center;
+  color: var(--c-accent);
+  font-weight: 600;
+}
+.cstudio__glyph {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--c-accent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cstudio__craft.is-on .cstudio__glyph {
+  animation: cs-wiggle 620ms var(--e-settle);
+}
+@keyframes cs-wiggle {
+  30% {
+    transform: rotate(-14deg) scale(1.2);
+  }
+  60% {
+    transform: rotate(8deg) scale(1.05);
+  }
+}
+
+/* audio mixer: tracks with a live equaliser */
+.cstudio__mixer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cstudio__track {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  padding: 8px 14px 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--c-hairline);
+  background: var(--c-field);
+  color: var(--c-text-muted);
+  font: 500 0.85rem/1 var(--font-sans);
+  cursor: pointer;
+  animation: cs-pop 480ms var(--e-settle) both;
+  animation-delay: calc(160ms + var(--j, 0) * 40ms);
+  transition:
+    border-color 260ms,
+    color 260ms,
+    background-color 260ms;
+}
+.cstudio__track.is-on {
+  color: var(--c-text);
+  border-color: var(--c-accent);
+  background: color-mix(in oklab, var(--c-accent) 8%, var(--c-field));
+}
+.cstudio__track--upload {
+  border-style: dashed;
+  cursor: default;
+}
+.cstudio__eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+.cstudio__eq i {
+  width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--c-text-soft);
+  transform: scaleY(0.25);
+  transform-origin: 50% 100%;
+  transition: background-color 260ms;
+}
+.cstudio__track.is-on .cstudio__eq i {
+  background: var(--c-accent);
+  animation: cs-eq 900ms var(--e-ease-in-out-sine) infinite alternate;
+  animation-delay: calc(var(--b) * -230ms);
+}
+@keyframes cs-eq {
+  0% {
+    transform: scaleY(0.2);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+  100% {
+    transform: scaleY(0.45);
+  }
+}
+
+/* personas */
+.cstudio__persona {
+  padding: 9px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--c-hairline);
+  background: var(--c-field);
+  color: var(--c-text);
+  font: italic 400 0.98rem/1.1 var(--font-display);
+  cursor: pointer;
+  transition:
+    border-color 260ms,
+    background-color 260ms,
+    transform 420ms var(--e-settle);
+}
+.cstudio__persona:hover {
+  transform: translateY(-2px);
+}
+.cstudio__persona.is-on {
+  border-color: var(--c-accent);
+  background: color-mix(in oklab, var(--c-accent) 8%, var(--c-field));
+  color: var(--c-accent);
+}
+
+.cstudio__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--c-divider);
+}
+.cstudio__facts .t-label {
+  margin: 0;
+}
+.cstudio__fact {
+  margin: 4px 0 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+/* ================================================================ the live phone */
+.cstudio__stage {
+  position: sticky;
+  top: 96px;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  perspective: 1200px;
+}
+@media (max-width: 900px) {
+  .cstudio__stage {
+    position: relative;
+    top: 0;
+  }
+}
+.cstudio__phone {
+  --rx: 0deg;
+  --ry: 0deg;
+  --pad: 13px;
+  --fs: 1;
+  position: relative;
+  width: min(100%, 320px);
+  aspect-ratio: 9 / 18.5;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  overflow: hidden;
+  border-radius: 44px;
+  padding: 10px;
+  background: var(--c-canvas);
+  border: 1px solid var(--c-hairline);
+  box-shadow:
+    0 0 0 7px var(--c-ink),
+    0 0 0 8px color-mix(in oklab, var(--c-bronze) 60%, var(--c-ink)),
+    0 40px 70px -30px color-mix(in oklab, var(--c-ink) 55%, transparent),
+    0 18px 30px -18px color-mix(in oklab, var(--c-ink) 40%, transparent);
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+  transition:
+    transform 700ms var(--e-silk),
+    filter 500ms var(--e-silk);
+  font-size: calc(15px * var(--fs));
+  isolation: isolate;
+}
+:root[data-mode="dark"] .cstudio__phone {
+  box-shadow:
+    0 0 0 7px var(--c-ink-container),
+    0 0 0 8px var(--c-hairline),
+    0 40px 70px -30px color-mix(in oklab, var(--c-oxblood) 30%, transparent);
+}
+.cstudio__glare {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(60% 40% at var(--gx, 30%) var(--gy, 10%), color-mix(in oklab, #FFFFFF 22%, transparent), transparent 70%);
+  opacity: 0.6;
+  transition: opacity 400ms;
+}
+:root[data-mode="dark"] .cstudio__glare {
+  opacity: 0.18;
+}
+
+/* the accent wash: new ink spreads from the top corner and soaks away */
+.cstudio__wash {
+  position: absolute;
+  z-index: 8;
+  top: -20%;
+  right: -20%;
+  width: 180%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--pa) 55%, transparent), color-mix(in oklab, var(--pa) 18%, transparent) 70%, transparent);
+  transform: scale(0);
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 85% 15%;
+}
+.cstudio__wash.is-go {
+  animation: cs-wash 1100ms var(--e-silk) forwards;
+}
+@keyframes cs-wash {
+  0% {
+    transform: scale(0);
+    opacity: 0.95;
+  }
+  60% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+.cstudio__status {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 4px 16px 8px;
+  font: 600 11px/1 var(--font-sans);
+  color: var(--c-text);
+}
+.cstudio__sig {
+  justify-self: end;
+  letter-spacing: -1px;
+  font-size: 8px;
+  color: var(--c-text-muted);
+}
+.cstudio__punch {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--c-ink);
+}
+:root[data-mode="dark"] .cstudio__punch {
+  background: var(--c-hairline);
+}
+
+.cstudio__screen {
+  display: grid;
+  align-content: start;
+  gap: calc(var(--pad) * 0.7);
+  padding: 4px var(--pad);
+  overflow: hidden;
+  transition:
+    gap 520ms var(--e-settle),
+    padding 520ms var(--e-settle),
+    filter 500ms var(--e-silk),
+    opacity 500ms;
+}
+.cstudio__mast {
+  display: grid;
+  gap: 2px;
+  padding-bottom: 6px;
+}
+.cstudio__date {
+  margin: 0;
+  font: 600 0.62em/1 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pa);
+  transition: color 600ms var(--e-silk);
+}
+.cstudio__title {
+  margin: 0;
+  font-size: 1.85em;
+  line-height: 1.05;
+  color: var(--c-text);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.cstudio__title span {
+  display: inline-block;
+  animation: cs-letter 620ms var(--e-settle) both;
+  animation-delay: calc(var(--l) * 26ms);
+}
+@keyframes cs-letter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.5em, 0) rotate(6deg);
+  }
+}
+
+.cstudio__brief,
+.cstudio__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: calc(var(--pad) * 0.85) var(--pad);
+  border-radius: 18px;
+  border: 1px solid var(--c-hairline);
+  background: var(--c-surface-lowest);
+  color: var(--c-text);
+  font-size: 0.86em;
+  text-align: left;
+  box-shadow: 0 6px 16px -12px color-mix(in oklab, var(--c-ink) 45%, transparent);
+  transition:
+    padding 520ms var(--e-settle),
+    border-radius 520ms var(--e-silk),
+    background-color 520ms var(--e-silk),
+    box-shadow 520ms var(--e-silk),
+    border-color 520ms var(--e-silk),
+    max-height 520ms var(--e-silk),
+    opacity 400ms,
+    margin 520ms var(--e-silk);
+}
+:root[data-mode="dark"] .cstudio__brief,
+:root[data-mode="dark"] .cstudio__item {
+  background: var(--c-sheet);
+}
+.cstudio__brief {
+  display: grid;
+  gap: 4px;
+  max-height: 120px;
+  background: color-mix(in oklab, var(--pa) 7%, var(--c-surface-lowest));
+  border-color: color-mix(in oklab, var(--pa) 22%, var(--c-hairline));
+}
+.cstudio__brief p {
+  margin: 0;
+}
+.cstudio__brief b {
+  color: var(--pa);
+  transition: color 600ms var(--e-silk);
+}
+.cstudio__brief .t-label {
+  color: var(--pa);
+  transition: color 600ms var(--e-silk);
+}
+.cstudio__phone.is-minimal .cstudio__brief {
+  max-height: 0;
+  padding-block: 0;
+  margin-bottom: calc(var(--pad) * -0.7);
+  opacity: 0;
+  border-width: 0;
+}
+button.cstudio__item {
+  cursor: pointer;
+  font-family: inherit;
+}
+.cstudio__bullet {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--pa);
+  transition: background-color 600ms var(--e-silk);
+}
+.cstudio__check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  border: 1.5px solid var(--pa);
+  transition:
+    background-color 320ms var(--e-silk),
+    border-color 600ms var(--e-silk);
+}
+.cstudio__check svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: var(--c-on-accent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 16;
+  stroke-dashoffset: 16;
+  transition: stroke-dashoffset 380ms var(--e-ink-strike) 80ms;
+}
+.cstudio__item.is-done .cstudio__check {
+  background: var(--pa);
+}
+.cstudio__item.is-done .cstudio__check svg {
+  stroke-dashoffset: 0;
+}
+.cstudio__label {
+  transition: color 400ms;
+}
+.cstudio__item.is-done .cstudio__label {
+  color: var(--c-text-soft);
+}
+.cstudio__strike {
+  position: absolute;
+  left: calc(var(--pad) + 28px);
+  right: calc(var(--pad) + 6px);
+  top: 50%;
+  height: 1.6px;
+  background: var(--pa);
+  transform: scaleX(0) rotate(-1deg);
+  transform-origin: 0 50%;
+  transition: transform 460ms var(--e-ink-strike);
+}
+.cstudio__item.is-done .cstudio__strike {
+  transform: scaleX(1) rotate(-1deg);
+}
+.cstudio__item--money {
+  justify-content: flex-start;
+}
+.cstudio__amt {
+  margin-left: auto;
+  animation: cs-pop 520ms var(--e-settle);
+}
+
+/* Editorial: the cards fold flat into ruled lines on paper */
+.cstudio__phone.is-editorial .cstudio__brief,
+.cstudio__phone.is-editorial .cstudio__item {
+  border-radius: 0;
+  border-color: transparent;
+  border-bottom-color: var(--c-divider);
+  background: transparent;
+  box-shadow: none;
+  padding-inline: 2px;
+}
+.cstudio__phone.is-editorial .cstudio__brief {
+  border-top: 1.5px solid var(--c-text);
+}
+.cstudio__phone.is-editorial .cstudio__title {
+  font-style: italic;
+}
+.cstudio__phone.is-editorial .cstudio__bullet {
+  width: 14px;
+  height: 1.5px;
+  border-radius: 0;
+}
+
+/* dock */
+.cstudio__dock {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin: 6px 4px 2px;
+  padding: 8px;
+  border-radius: 26px;
+  background: var(--c-field);
+  border: 1px solid var(--c-hairline);
+  transition:
+    border-radius 520ms var(--e-silk),
+    background-color 520ms;
+}
+.cstudio__phone.is-editorial .cstudio__dock {
+  border-radius: 0;
+  background: transparent;
+  border-width: 1px 0 0;
+}
+.cstudio__dockitem {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  font: 600 0.55em/1 var(--font-sans);
+  color: var(--c-text-muted);
+}
+.cstudio__dockitem i {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  font: italic 500 0.95rem/1 var(--font-display);
+  color: var(--c-on-accent);
+  background: var(--pa);
+  transition:
+    background-color 600ms var(--e-silk),
+    border-radius 520ms;
+}
+.cstudio__phone.is-editorial .cstudio__dockitem i {
+  background: transparent;
+  color: var(--pa);
+  border-radius: 0;
+}
+
+/* quiet hours: the phone dims and a moon rises in the status bar */
+.cstudio__phone.is-quiet .cstudio__screen {
+  filter: saturate(0.4);
+  opacity: 0.55;
+}
+
+/* privacy shield: the content clouds over, like the app switcher */
+.cstudio__phone.is-shielded .cstudio__screen,
+.cstudio__phone.is-shielded .cstudio__dock {
+  filter: blur(9px);
+}
+.cstudio__phone.is-shielded::after {
+  content: "Privacy Shield";
+  position: absolute;
+  z-index: 7;
+  inset: auto 0 45% 0;
+  text-align: center;
+  font: italic 400 1.4rem/1 var(--font-display);
+  color: var(--c-text);
+  animation: cs-pop 520ms var(--e-settle) both;
+}
+
+/* app lock */
+.cstudio__lock {
+  position: absolute;
+  z-index: 8;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  background: color-mix(in oklab, var(--c-canvas) 92%, transparent);
+  color: var(--c-text);
+  animation: cs-lock 520ms var(--e-silk) both;
+}
+@keyframes cs-lock {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 40px, 0);
+  }
+}
+.cstudio__pins {
+  display: flex;
+  gap: 12px;
+}
+.cstudio__pins i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid var(--pa);
+  transition:
+    background-color 200ms,
+    transform 380ms var(--e-settle);
+}
+.cstudio__pins i.is-on {
+  background: var(--pa);
+  transform: scale(1.15);
+}
+
+/* alerts drop in from the top */
+.cstudio__alerts {
+  position: absolute;
+  z-index: 8;
+  top: 34px;
+  left: 12px;
+  right: 12px;
+  display: grid;
+  gap: 6px;
+  pointer-events: none;
+}
+.cstudio__alert {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: var(--c-surface-lowest);
+  border: 1px solid var(--c-hairline);
+  box-shadow: 0 14px 28px -16px color-mix(in oklab, var(--c-ink) 60%, transparent);
+  font: 400 0.72em/1.3 var(--font-sans);
+  color: var(--c-text-muted);
+  animation:
+    cs-alert-in 520ms var(--e-settle) both,
+    cs-alert-out 380ms var(--e-exit) 2800ms forwards;
+}
+:root[data-mode="dark"] .cstudio__alert {
+  background: var(--c-sheet);
+}
+.cstudio__alert b {
+  font: 600 0.85em/1 var(--font-mono);
+  letter-spacing: 0.06em;
+  color: var(--pa);
+}
+.cstudio__alert-title {
+  font-weight: 600;
+  color: var(--c-text);
+}
+@keyframes cs-alert-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -110%, 0) scale(0.96);
+  }
+}
+@keyframes cs-alert-out {
+  to {
+    opacity: 0;
+    transform: translate3d(0, -60%, 0) scale(0.98);
+  }
+}
+
+/* audio: a waveform player docked above the dock */
+.cstudio__player {
+  position: absolute;
+  z-index: 6;
+  left: 18px;
+  right: 18px;
+  bottom: 74px;
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--c-surface-lowest);
+  border: 1px solid var(--c-hairline);
+  box-shadow: 0 14px 28px -18px color-mix(in oklab, var(--c-ink) 60%, transparent);
+  animation: cs-lock 520ms var(--e-settle) both;
+}
+:root[data-mode="dark"] .cstudio__player {
+  background: var(--c-sheet);
+}
+.cstudio__player .t-label {
+  font-size: 0.6rem;
+  color: var(--pa);
+}
+.cstudio__wave {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 22px;
+}
+.cstudio__wave i {
+  flex: 1;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--c-text-soft);
+  transform: scaleY(0.12);
+  transition: background-color 300ms;
+}
+.cstudio__wave.is-on i {
+  background: var(--pa);
+  animation: cs-eq 1100ms var(--e-ease-in-out-sine) infinite alternate;
+  animation-delay: calc(var(--b) * -137ms);
+}
+
+/* Nodo replies in a bubble */
+.cstudio__nodo {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 16px 16px 16px 4px;
+  background: color-mix(in oklab, var(--pa) 10%, var(--c-surface-lowest));
+  border: 1px solid color-mix(in oklab, var(--pa) 25%, var(--c-hairline));
+  font-size: 0.8em;
+  animation: cs-pop 520ms var(--e-settle) both;
+}
+.cstudio__nodo .t-label {
+  font-size: 0.75em;
+  color: var(--pa);
+}
+.cstudio__nodo p {
+  margin: 0;
+  font: italic 400 1.05em/1.35 var(--font-display);
+  color: var(--c-text);
+  min-height: 2.7em;
+}
+.cstudio__caret {
+  display: inline-block;
+  width: 1px;
+  height: 1em;
+  margin-left: 1px;
+  vertical-align: -0.12em;
+  background: var(--pa);
+  animation: cs-blink 700ms steps(2) infinite;
+}
+@keyframes cs-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.cstudio__caption {
+  margin: 0;
+  text-align: center;
+  color: var(--c-text-soft);
+}
+
+/* ================================================================ craft scenes on the phone */
+.cstudio__craftstage {
+  position: absolute;
+  z-index: 7;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: color-mix(in oklab, var(--c-canvas) 72%, transparent);
+  animation: cs-stage 2500ms var(--e-silk) both;
+}
+@keyframes cs-stage {
+  0% {
+    opacity: 0;
+  }
+  10%,
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.cstudio__craftname {
+  position: absolute;
+  bottom: 86px;
+  color: var(--pa);
+}
+.cstudio__craftstage span {
+  font-family: var(--font-display);
+}
+
+.cs-tick {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  font-size: 1.1em;
+  color: var(--c-text);
+}
+.cs-tick svg {
+  width: 84px;
+  height: 84px;
+  fill: none;
+  stroke: var(--pa);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cs-tick circle {
+  stroke-dasharray: 151;
+  stroke-dashoffset: 151;
+  animation: cs-draw 700ms var(--e-ink-strike) 120ms forwards;
+}
+.cs-tick path {
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: cs-draw 420ms var(--e-ink-strike) 640ms forwards;
+}
+@keyframes cs-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.cs-stamp span {
+  display: inline-block;
+  padding: 10px 18px;
+  border: 3px double var(--pa);
+  border-radius: 10px;
+  color: var(--pa);
+  font: 700 1.25em/1 var(--font-mono) !important;
+  letter-spacing: 0.14em;
+  animation: cs-stamp 760ms var(--e-settle) 150ms both;
+}
+@keyframes cs-stamp {
+  0% {
+    opacity: 0;
+    transform: scale(2.4) rotate(-22deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.92) rotate(-10deg);
+  }
+  100% {
+    opacity: 0.92;
+    transform: scale(1) rotate(-11deg);
+  }
+}
+.cstudio__craftstage.is-stamp {
+  animation:
+    cs-stage 2500ms var(--e-silk) both,
+    cs-thud 260ms var(--e-exit) 520ms;
+}
+@keyframes cs-thud {
+  50% {
+    transform: translate3d(0, 2px, 0);
+  }
+}
+
+.cs-peel span {
+  display: grid;
+  place-items: center;
+  width: 140px;
+  height: 120px;
+  padding: 12px;
+  background: color-mix(in oklab, var(--pa) 14%, var(--c-surface-lowest));
+  color: var(--c-text);
+  font-size: 1.1em;
+  text-align: center;
+  box-shadow: 0 14px 22px -14px color-mix(in oklab, var(--c-ink) 60%, transparent);
+  transform-origin: 0 0;
+  animation: cs-peel 1900ms var(--e-silk) 200ms both;
+}
+@keyframes cs-peel {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0);
+  }
+  25% {
+    opacity: 1;
+    transform: none;
+  }
+  55% {
+    transform: rotate(4deg) skewY(-3deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(60px, 160px, 0) rotate(38deg);
+  }
+}
+
+.cs-fly span {
+  display: inline-block;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: var(--c-surface-lowest);
+  border: 1px solid var(--c-hairline);
+  box-shadow: 0 14px 24px -16px color-mix(in oklab, var(--c-ink) 60%, transparent);
+  color: var(--c-text);
+  font-size: 1.05em;
+  animation: cs-fly 1700ms var(--e-ease-in-out-cubic) 150ms both;
+}
+@keyframes cs-fly {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.9);
+  }
+  25% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(70px, 210px, 0) scale(0.2) rotate(18deg);
+  }
+}
+
+.cs-type span {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  width: 0;
+  border-right: 2px solid var(--pa);
+  color: var(--c-text);
+  font: 400 1.25em/1.2 var(--font-mono) !important;
+  animation:
+    cs-type 1100ms steps(var(--chars)) 200ms forwards,
+    cs-blink 600ms steps(2) infinite;
+}
+@keyframes cs-type {
+  to {
+    width: calc(var(--chars) * 1ch);
+  }
+}
+
+.cs-bloom {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 120px;
+  height: 150px;
+}
+.cs-bloom i {
+  position: absolute;
+  top: 36px;
+  left: 50%;
+  width: 26px;
+  height: 40px;
+  margin-left: -13px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: color-mix(in oklab, var(--pa) 70%, var(--c-blush));
+  transform-origin: 50% 100%;
+  transform: rotate(calc(var(--p) * 60deg)) scale(0);
+  animation: cs-petal 700ms var(--e-settle) both;
+  animation-delay: calc(240ms + var(--p) * 70ms);
+}
+.cs-bloom b {
+  position: absolute;
+  top: 66px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--c-bronze);
+  animation: cs-pop 500ms var(--e-settle) 160ms both;
+}
+.cs-bloom span {
+  position: absolute;
+  bottom: 0;
+  font-size: 1.05em;
+  color: var(--c-text);
+  animation: cs-pop 500ms var(--e-settle) 800ms both;
+}
+@keyframes cs-petal {
+  to {
+    transform: rotate(calc(var(--p) * 60deg)) translate3d(0, -12px, 0) scale(1);
+  }
+}
+
+/* compact (homepage) */
+.cstudio--compact .cstudio__details {
+  min-height: 560px;
+}
+
+/* ---------- reduced motion: everything lands at once ---------- */
+html.reduced .cstudio *,
+html.reduced .cstudio *::before,
+html.reduced .cstudio *::after {
+  animation-duration: 1ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+  transition-delay: 0ms !important;
+}
+html.reduced .cstudio__tabs > button,
+html.reduced .cstudio__details,
+html.reduced .cstudio__stage {
+  opacity: 1;
+  transform: none;
+}

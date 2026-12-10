@@ -14,6 +14,7 @@ import { Screenshot } from "@/components/shots/Screenshot";
 import { DownloadCta } from "@/components/site/DownloadCta";
 import { CustomizationStudio } from "@/components/site/CustomizationStudio";
 import { JsonLd } from "@/components/site/JsonLd";
+import { SectionHead } from "@/components/site/SectionHead";
 import { colors } from "@/content/generated/tokens";
 import { modules } from "@/content/site";
 import { siteUrl } from "@/lib/env";
@@ -128,7 +129,11 @@ export default async function Home() {
   return (
     <FilmProvider>
       <JsonLd release={release} />
-      <div className="daysky" aria-hidden="true" />
+      <div className="daysky" aria-hidden="true">
+        <i className="daysky__glow" />
+        <i className="daysky__warm" />
+        <i className="daysky__floor" />
+      </div>
       <Intro />
       <ChapterRail chapters={ACTS} />
 
@@ -346,7 +351,8 @@ export default async function Home() {
       </Act>
 
       {testimonials.length > 0 && cfg.flags.testimonials && (
-        <section className="section wrap" aria-label="What people say">
+        <section className="section wrap home-sec" aria-labelledby="voices-title">
+          <SectionHead id="voices-title" n="—" label="In their words" title="What people say." italic={["say."]} />
           <div className="grid-auto">
             {testimonials.map((t) => (
               <figure key={t.id} className="card pad" style={{ margin: 0 }}>
@@ -358,26 +364,26 @@ export default async function Home() {
         </section>
       )}
 
-      <section className="section wrap why-wrap" id="customize" aria-labelledby="custom-home-title">
-        <div className="row" style={{ justifyContent: "space-between", alignItems: "baseline", marginBottom: 18 }}>
-          <div>
-            <p className="t-eyebrow" style={{ margin: "0 0 6px" }}>Settings · Highly customizable</p>
-            <h2 id="custom-home-title" className="t-h2" style={{ margin: 0 }}>
-              Make every part <span className="it">yours.</span>
-            </h2>
-          </div>
-          <Link href="/customize" className="btn btn-ghost">
-            Full customization studio →
-          </Link>
-        </div>
-        <p className="t-lede" style={{ maxWidth: "60ch", marginBottom: 24 }}>
-          From 5 accent inks, 9 typefaces assigned per module, and customizable bottom dock order to 31 opt-in craft animations, custom notification/focus audio uploads, and strict security locks—Settings adapts the whole app immediately.
-        </p>
+      <section className="section wrap home-sec" id="customize" aria-labelledby="custom-home-title">
+        <SectionHead
+          id="custom-home-title"
+          n="XIV"
+          time="Any hour"
+          label="Settings"
+          title="Make every part yours."
+          italic={["yours."]}
+          lede="Five accent inks, four headline faces, nine fonts per module, a dock you arrange, 31 opt-in craft animations, your own sounds and real locks. Every change applies across the app at once. Try them on the phone."
+          action={
+            <Link href="/customize" className="btn btn-ghost">
+              Full customization studio →
+            </Link>
+          }
+        />
         <CustomizationStudio compact />
       </section>
 
-      <section className="section wrap why-wrap" aria-labelledby="why-title">
-        <h2 id="why-title" className="t-h2">Why people switch</h2>
+      <section className="section wrap home-sec why-wrap" aria-labelledby="why-title">
+        <SectionHead id="why-title" n="XV" time="Every day" label="Why people switch" title="Calm, private, and yours to leave." italic={["yours"]} />
         <div className="why">
           {[
             ["Private", "No account needed. Everything is encrypted on your phone; we never see it unless you sync via native Google picker or passphrase."],

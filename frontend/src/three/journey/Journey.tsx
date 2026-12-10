@@ -1,14 +1,16 @@
 "use client";
 
 import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { journey } from "@/components/film/FilmProvider";
 import { colors } from "@/content/generated/tokens";
 import { useTheme } from "@/lib/prefs";
+import { uploadQueue } from "./assets";
 import { live, place } from "./live";
-import { Bars, Chips, Dust, Halo, Monogram3D, Motes, Movement, Orbit, Phone, Receipt3D, Seal } from "./objects";
+import { Movement } from "./dial";
+import { Bars, Chips, Dust, Halo, Monogram3D, Motes, Orbit, Phone, Receipt3D, Seal } from "./objects";
 import { FX, sample, storyHour, sunAt, type Pose } from "./timeline";
 
 const TAU = Math.PI * 2;
@@ -23,7 +25,9 @@ export default function Journey() {
   // Pixel density follows the frame rate: sharp while it holds 60 fps, softer the moment it drops,
   // so a busy phone or laptop keeps scrolling smoothly instead of stuttering at full resolution.
   // Client only (loaded with ssr: false), so the window is there to read.
-  const [ceil] = useState(() => Math.min(devicePixelRatio, innerWidth < 760 ? 1.5 : 1.75));
+  // Integrated graphics (most laptops) get a lower ceiling: they are fill-rate bound, and the
+  // difference between 1.25 and 1.75 is hard to see on a moving scene but costs twice the pixels.
+  const [ceil] = useState(() => Math.min(devicePixelRatio, innerWidth < 760 ? 1.5 : integratedGpu() ? 1.25 : 1.75));
   const [dpr, setDpr] = useState(() => Math.min(ceil, 1.5));
   useEffect(() => setSource(document.body), []);
   if (!source) return null;
@@ -51,6 +55,8 @@ export default function Journey() {
         onDecline={() => setDpr(1)}
         onFallback={() => setDpr(1)}
       />
+      <Sleeper />
+      <Warmup />
       <Director />
       <Rig />
       <Dust />
@@ -68,6 +74,120 @@ export default function Journey() {
       </Suspense>
     </Canvas>
   );
+}
+
+/**
+ * Stops the render loop outright while nothing can be seen: the tab is hidden or the reader has
+ * scrolled past the story. A stopped loop costs no GPU time at all, where an early return in
+ * useFrame still draws the whole scene every frame.
+ */
+function Sleeper() {
+  const setFrameloop = useThree((s) => s.setFrameloop);
+  useEffect(() => {
+    let raf = 0;
+    let asleep = false;
+    const check = () => {
+      const should = document.hidden || journey.out >= 1;
+      if (should !== asleep) {
+        asleep = should;
+        live.sleeping = should;
+        setFrameloop(should ? "never" : "always");
+      }
+    };
+    const tick = () => {
+      check();
+      raf = requestAnimationFrame(tick);
+    };
+    const onVis = check;
+    document.addEventListener("visibilitychange", onVis);
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      document.removeEventListener("visibilitychange", onVis);
+      setFrameloop("always");
+    };
+  }, [setFrameloop]);
+  return null;
+}
+
+/** Whether the GPU is an integrated one (Intel, or a low-power adapter). */
+function integratedGpu() {
+  try {
+    const gl = document.createElement("canvas").getContext("webgl2");
+    const info = gl?.getExtension("WEBGL_debug_renderer_info");
+    const name = info ? String(gl!.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    return /intel|uhd|iris|mali|adreno|powervr|swiftshader|llvmpipe|apple gpu/i.test(name);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Does the GPU's one-off work before the story needs it. Shortly after the stage mounts, every
+ * object is made visible for a single synchronous compile (and hidden again before anything is
+ * drawn), so no act stalls on its shaders the first time it appears. Then every texture in the
+ * scene, and every screenshot as it arrives, is uploaded one per frame in the background.
+ */
+function Warmup() {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
+  const done = useRef(false);
+  useEffect(() => {
+    let alive = true;
+    /** Shows every object, unculled, for the length of fn (which runs synchronously), then restores it. */
+    const exposed = <T,>(fn: () => T): T => {
+      const hidden: THREE.Object3D[] = [];
+      const culled: THREE.Object3D[] = [];
+      scene.traverse((o) => {
+        if (!o.visible) (hidden.push(o), (o.visible = true));
+        if (o.frustumCulled) (culled.push(o), (o.frustumCulled = false));
+      });
+      try {
+        return fn();
+      } finally {
+        for (const o of hidden) o.visible = false;
+        for (const o of culled) o.frustumCulled = true;
+      }
+    };
+    const warm = async () => {
+      // Compile in parallel where the driver allows it (KHR_parallel_shader_compile)...
+      await exposed(() => gl.compileAsync(scene, camera)).catch(() => undefined);
+      if (!alive) return;
+      // ...then draw everything once into a 1 x 1 target: ANGLE on Direct3D finishes its shaders
+      // at the first real draw, so this is what keeps that cost out of the scroll.
+      const rt = new THREE.WebGLRenderTarget(1, 1);
+      const prev = gl.getRenderTarget();
+      exposed(() => {
+        gl.setRenderTarget(rt);
+        gl.render(scene, camera);
+        gl.setRenderTarget(prev);
+      });
+      rt.dispose();
+      const seen = new Set<THREE.Texture>();
+      scene.traverse((o) => {
+        const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+        for (const mat of Array.isArray(m) ? m : m ? [m] : []) {
+          for (const v of Object.values(mat)) if (v instanceof THREE.Texture) seen.add(v);
+        }
+      });
+      uploadQueue.push(...[...seen].filter((t) => !uploadQueue.includes(t)));
+      done.current = true;
+    };
+    // Twice: anything that mounted late (behind Suspense) is caught the second time.
+    const ids = [setTimeout(() => void warm(), 300), setTimeout(() => void warm(), 2200)];
+    return () => {
+      alive = false;
+      ids.forEach(clearTimeout);
+    };
+  }, [gl, scene, camera]);
+  useFrame(() => {
+    if (!done.current) return;
+    const t = uploadQueue.shift();
+    if (t?.image) gl.initTexture(t);
+  });
+  return null;
 }
 
 function dampPose(cur: Pose, to: Pose, lambda: number, dt: number) {
@@ -112,11 +232,8 @@ function Director() {
     live.act = target.act;
     live.screenIndex = target.screenIndex;
     place(live.phone.p, live.phoneWorld, vp.height);
-    // Portrait: the phone has the screen above the copy band to itself. In the finale it makes
-    // room above it for the N that comes out of it.
-    const out = live.portrait && live.act === "finale" ? 1 - live.merge : 0;
-    live.phoneScale = live.phone.s * (live.portrait ? 0.72 * (1 - 0.24 * out) : 1);
-    live.phoneWorld.y -= out * 0.3;
+    // Portrait: the phone has the screen above the copy band to itself.
+    live.phoneScale = live.phone.s * (live.portrait ? 0.72 : 1);
 
     // Drag spin settles to the nearest whole turn when released.
     if (!journey.dragging) journey.spin = THREE.MathUtils.damp(journey.spin, Math.round(journey.spin / TAU) * TAU, 2.4, dt);

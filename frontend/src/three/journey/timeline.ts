@@ -22,8 +22,6 @@ const still = (s: Scene): { from: Scene; to: Scene } => ({ from: s, to: s });
 const away = hidden([0, 0, -0.3]);
 /** The ribbon N at the end of the hero, as it heads for the phone. */
 const heroN = pose([0.48, 0.0, 0.2], [0.05, 0.9, 0], 0.9);
-/** The ribbon N out of the phone at the end, beside it and above, facing you. */
-const finaleN = pose([0.78, 0.7, 0.3], [0.04, -0.3, 0], 0.3);
 
 export const KEYS: Record<string, Key> = {
   // Dawn. The ribbon N turns in ink; scrolling turns it toward its back, where the phone waits.
@@ -104,12 +102,11 @@ export const KEYS: Record<string, Key> = {
     to: { mono: away, phone: pose([-0.46, -0.05, -0.1], [0.06, 3 * TAU + 0.2, 0], 0.8), fx: {} },
     screens: ["home"],
   },
-  // Tomorrow: the phone makes one slow full turn; half-way, with its back to you, the ribbon N
-  // lifts out of the N on its back (see `merge`) and takes its place beside it in its halo, and
-  // the phone comes to rest facing you, beside the download.
+  // Tomorrow: the phone makes one slow full turn, showing the ribbon N seated on its back (it
+  // stays part of the phone to the end), and comes to rest facing you, beside the download.
   finale: {
-    from: { mono: finaleN, phone: pose([0.46, -0.06, 0], [0.02, 4 * TAU - 0.45, 0], 0.94), fx: { halo: 1 } },
-    to: { mono: finaleN, phone: pose([0.42, -0.04, 0.35], [-0.02, 5 * TAU - 0.22, 0], 1.0), fx: { halo: 1 } },
+    from: { mono: away, phone: pose([0.46, -0.06, 0], [0.02, 4 * TAU - 0.45, 0], 0.94), fx: {} },
+    to: { mono: away, phone: pose([0.42, -0.04, 0.35], [-0.02, 5 * TAU - 0.22, 0], 1.0), fx: {} },
     screens: ["home"],
   },
 };
@@ -164,14 +161,12 @@ export type Sample = { phone: Pose; mono: Pose; fx: Record<Fx, number>; screen: 
 
 /**
  * How far the ribbon N is merged into the N on the phone's back. It settles in over the middle of
- * the flight from the hero to the next act, stays there, and lifts back out in the finale while
- * the phone has its back to you (the turn passes its back at about 0.52 of the act).
+ * the flight from the hero to the next act and stays there to the end: the logo never comes
+ * loose from the phone again.
  */
 function mergeAt(list: string[], t: number, hold: number[]) {
   const at = (i: number) => Math.max(0.05, Math.min(0.95, hold[i] ?? 0.7));
   const clamp = (x: number) => Math.max(0, Math.min(1, x));
-  const fi = list.indexOf("finale");
-  if (fi >= 0 && t >= fi) return 1 - smooth(clamp((Math.min(1, (t - fi) / at(fi)) - 0.46) / 0.34));
   const hi = list.indexOf("hero");
   if (hi < 0) return 1;
   const s = t - hi;

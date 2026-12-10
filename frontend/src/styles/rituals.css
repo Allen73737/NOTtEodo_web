@@ -8,33 +8,56 @@
 
 /* ---------- The day's sky ---------- */
 /* The homepage is one day, dawn to dawn. Behind everything, a soft sun glow travels the same arc
-   as the 3D key light (FilmProvider writes --sun-x/--sun-y/--sun/--warm from the story's clock):
-   low and rosewood-warm at dawn and dusk, high and pale at noon, gone at night, when the acts'
-   own ink takes over. A warm haze sits on the horizon while the sun is low. */
+   as the 3D key light: low and rosewood-warm at dawn and dusk, high and pale at noon, gone at
+   night, when the acts' own ink takes over. A warm haze sits on the horizon while the sun is low.
+   FilmProvider writes --sx/--sy (viewport units), --sun and --warm on this element only, and
+   every layer moves by transform and fades by opacity, so the sky never repaints as you scroll. */
 .daysky {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
+  overflow: hidden;
+  contain: strict;
   opacity: var(--sun, 0);
-  background:
-    radial-gradient(
-      48vmax 40vmax at var(--sun-x, 20%) var(--sun-y, 60%),
-      color-mix(in oklab, color-mix(in oklab, var(--c-rosewood) calc(var(--warm, 0.5) * 100%), var(--c-surface-lowest)) 34%, transparent),
-      transparent 70%
-    ),
-    linear-gradient(to top, color-mix(in oklab, var(--c-rosewood) calc(var(--warm, 0) * 13%), transparent), transparent 45%);
   transition: opacity 1.4s var(--e-silk);
+}
+.daysky > i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform, opacity;
+}
+.daysky__glow,
+.daysky__warm {
+  width: 96vmax;
+  height: 80vmax;
+  margin: -40vmax 0 0 -48vmax;
+  transform: translate3d(calc(var(--sx, 20) * 1vw), calc(var(--sy, 60) * 1vh), 0);
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--c-surface-lowest) 34%, transparent), transparent 70%);
+}
+.daysky__warm {
+  opacity: var(--warm, 0);
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--c-rosewood) 34%, transparent), transparent 70%);
+}
+.daysky__floor {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: var(--warm, 0);
+  background: linear-gradient(to top, color-mix(in oklab, var(--c-rosewood) 13%, transparent), transparent 45%);
 }
 :root[data-mode="dark"] .daysky {
   opacity: calc(var(--sun, 0) * 0.7);
-  background:
-    radial-gradient(
-      44vmax 36vmax at var(--sun-x, 20%) var(--sun-y, 60%),
-      color-mix(in oklab, var(--c-oxblood) calc(18% + var(--warm, 0) * 18%), transparent),
-      transparent 70%
-    ),
-    linear-gradient(to top, color-mix(in oklab, var(--c-oxblood) calc(var(--warm, 0) * 16%), transparent), transparent 40%);
+}
+:root[data-mode="dark"] .daysky__glow {
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--c-oxblood) 18%, transparent), transparent 70%);
+}
+:root[data-mode="dark"] .daysky__warm {
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--c-oxblood) 36%, transparent), transparent 70%);
+}
+:root[data-mode="dark"] .daysky__floor {
+  background: linear-gradient(to top, color-mix(in oklab, var(--c-oxblood) 16%, transparent), transparent 40%);
 }
 
 /* ---------- The Daily Edition ---------- */

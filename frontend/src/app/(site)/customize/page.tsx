@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 const HIGHLIGHTS = [
-  ["Look & feel", "Switch Cards ↔ Editorial anywhere, tune 5 accent colours, 5 text scales (0.95× to 1.42×), 4 headline styles, 3 densities, and your 4-slot Editorial dock."],
+  ["Look & feel", "Switch Cards ↔ Editorial anywhere, tune 5 accent inks, 5 text scales (0.95× to 1.42×), 4 headline faces (Bodoni, Playfair, DM Sans, Space Grotesk), 3 densities, and any 4 modules in the dock."],
   ["Module typography", "Choose from 9 bundled and selectable fonts globally or override them separately for Notes, Tasks, Journal, and Expenses."],
   ["Craft & ceremonies", "Toggle 31 opt-in craft animations and choose between Paper press impressions or Sculpted cards, with Calm motion support and on-device synthesized sound."],
   ["Audio & alerts", "Pick 5 notification tones, 5 alarm melodies, and 5 endless focus loops—or upload custom audio. Set check-in cadence (1h–24h) and Quiet Hours."],

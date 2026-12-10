@@ -103,6 +103,7 @@ export function FilmProvider({ children }: { children: ReactNode }) {
     const copies = mode === "full" ? [...document.querySelectorAll<HTMLElement>("[data-act]:not([data-act='tour']) .act__copy")] : [];
     const copyActs = copies.map((el) => el.closest<HTMLElement>("[data-act]")!.dataset.act!);
     const copyLines = copies.map((el) => [...el.children] as HTMLElement[]);
+    const sky = document.querySelector<HTMLElement>(".daysky");
     let raf = 0;
     let last = scrollY;
     // Measure only when something moved: scroll, a resize or a layout change. A still page costs
@@ -161,13 +162,13 @@ export function FilmProvider({ children }: { children: ReactNode }) {
       journey.t = t;
       // The sky keeps the story's time with the 3D sun: where the glow sits on its arc, how high,
       // how warm (low sun is warm), and whether it is up at all.
-      {
+      // Written on the sky alone: a variable changed on the root restyles the whole page.
+      if (sky) {
         const { day, up, isDay } = sunAt(storyHour(journey.acts, t));
-        const root = document.documentElement;
-        setVar(root, "--sun-x", `${(8 + day * 84).toFixed(1)}%`);
-        setVar(root, "--sun-y", `${(70 - up * 62).toFixed(1)}%`);
-        setVar(root, "--sun", isDay ? Math.min(1, up * 3).toFixed(3) : "0");
-        setVar(root, "--warm", isDay ? (1 - up).toFixed(3) : "0");
+        setVar(sky, "--sx", (8 + day * 84).toFixed(1));
+        setVar(sky, "--sy", (70 - up * 62).toFixed(1));
+        setVar(sky, "--sun", isDay ? Math.min(1, up * 3).toFixed(3) : "0");
+        setVar(sky, "--warm", isDay ? (1 - up).toFixed(3) : "0");
       }
       // Pages: pack the lines into pages that fit the band, then show the page for this point in
       // the act. One page fades out before the next fades in, so two never overlap.

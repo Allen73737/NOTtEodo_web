@@ -14,6 +14,7 @@ import "@/styles/film.css";
 import "@/styles/rituals.css";
 import "@/styles/simulator.css";
 import "@/styles/pages.css";
+import "@/styles/studio.css";
 import "@/styles/editorial.css";
 import "@/styles/folio.css";
 

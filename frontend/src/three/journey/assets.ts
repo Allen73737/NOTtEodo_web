@@ -36,8 +36,12 @@ export function monogramGeometry(depth = 0.09): THREE.ExtrudeGeometry {
 /* ------------------------------------------------------------ screens */
 
 type Entry = (typeof shots.entries)[number];
+/**
+ * The 480w screenshots: the phone is never more than about 900 device pixels tall, which a 480 x
+ * 1040 image covers, and each one costs a quarter of the GPU memory and upload time of the 960w.
+ */
 export function screenUrl(screen: string, view: string, theme: string): string {
-  const pick = (e?: Entry) => (e ? e.sources.webp[1]!.split(" ")[0]! : "");
+  const pick = (e?: Entry) => (e ? e.sources.webp[0]!.split(" ")[0]! : "");
   return (
     pick(shots.entries.find((s) => s.screen === screen && s.view === view && s.theme === theme)) ||
     pick(shots.entries.find((s) => s.screen === screen && s.theme === theme)) ||
@@ -47,6 +51,11 @@ export function screenUrl(screen: string, view: string, theme: string): string {
 
 const loader = new THREE.TextureLoader();
 const texCache = new Map<string, THREE.Texture>();
+/**
+ * Textures waiting to be uploaded to the GPU. The stage uploads one per frame ahead of time, so a
+ * screen or an object appearing mid-scroll never stalls a frame on its first upload.
+ */
+export const uploadQueue: THREE.Texture[] = [];
 /** Screenshot textures, cached by URL. Returns immediately; onReady runs once the image has arrived (at once if cached). */
 export function screenTexture(url: string, onReady?: (t: THREE.Texture) => void): THREE.Texture {
   const hit = texCache.get(url);
@@ -56,6 +65,7 @@ export function screenTexture(url: string, onReady?: (t: THREE.Texture) => void)
     return hit;
   }
   const tex = loader.load(url, (t) => {
+    uploadQueue.push(t);
     (t.userData.waiters as ((t: THREE.Texture) => void)[]).forEach((f) => f(t));
     t.userData.waiters = [];
   });

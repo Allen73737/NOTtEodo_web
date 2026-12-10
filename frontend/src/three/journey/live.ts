@@ -31,7 +31,7 @@ export const live = {
   mouth: new THREE.Vector3(),
   /**
    * How far the ribbon N is merged into the logo on the phone's back (1: it is that logo). The
-   * hero's N sinks into it; the finale's N lifts back out of it.
+   * hero's N sinks into it and stays there to the end.
    */
   merge: 0,
   /** How much is passing through the screen this frame (0..1); the screen glows with it. */

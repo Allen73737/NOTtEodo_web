@@ -211,18 +211,18 @@ svg {
 }
 
 /* ---- Paper grain (subtle; animated only in Ivory with motion allowed) ---- */
+/* Normal blending: a blended full-screen layer over the live 3D canvas makes the browser
+   re-composite the whole screen against it every frame. Dark noise at low alpha reads the same. */
 .grain::after {
   content: "";
   position: fixed;
-  inset: -50%;
+  inset: 0;
   pointer-events: none;
   z-index: 60;
   opacity: var(--grain-opacity);
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  mix-blend-mode: multiply;
 }
 :root[data-mode="dark"] .grain::after {
-  mix-blend-mode: screen;
   filter: invert(1);
 }
 /* The grain stays still: a full-screen blended layer repainting several times a second costs every frame. */

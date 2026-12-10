@@ -5,6 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { mergeBufferGeometries } from "three-stdlib";
 import { journey, scrollState } from "@/components/film/FilmProvider";
 import { modules } from "@/content/site";
 import { colors } from "@/content/generated/tokens";
@@ -613,7 +614,7 @@ const monoAt = { pos: new THREE.Vector3(), s: 1 };
  * The ribbon N as a solid in one ink. It tilts toward the pointer and spins when tapped. As it
  * merges (live.merge) it becomes the N on the phone's back: it travels onto it, turns, shrinks
  * and flattens to it, takes on its polished metal, catches a glint as it seats, and hands over to
- * it. In the finale the same happens in reverse, out of the phone.
+ * it, and stays there to the end of the story.
  */
 export function Monogram3D() {
   const { dark, c } = usePalette();
@@ -697,8 +698,8 @@ export function Monogram3D() {
 const monoWorld = new THREE.Vector3();
 function placeMono(): [number, number, number] {
   const p = live.mono.p;
-  // Portrait: over the phone at dawn; at the end, above it (the Director lowers the phone for it).
-  if (live.portrait) monoWorld.set(p[0] * live.half * 0.18, live.act === "finale" ? live.phoneWorld.y + 0.92 : p[1] * 0.45 + 0.87, p[2]);
+  // Portrait: over the phone at dawn.
+  if (live.portrait) monoWorld.set(p[0] * live.half * 0.18, p[1] * 0.45 + 0.87, p[2]);
   else monoWorld.set(p[0] * live.half, p[1], p[2]);
   return [monoWorld.x, monoWorld.y, monoWorld.z];
 }
@@ -732,14 +733,24 @@ export function Halo() {
       <mesh rotation={[0.3, 0.2, 0]} material={mats[1]}>
         <torusGeometry args={[2.25, 0.004, 8, 160]} />
       </mesh>
-      {Array.from({ length: 60 }, (_, i) => (
-        <mesh key={i} material={mats[2]} position={[Math.cos((i / 60) * TAU) * 1.9, Math.sin((i / 60) * TAU) * 1.9, 0]} rotation={[0, 0, (i / 60) * TAU]}>
-          <boxGeometry args={[i % 5 === 0 ? 0.12 : 0.05, 0.008, 0.008]} />
-        </mesh>
-      ))}
+      <mesh geometry={HALO_TICKS} material={mats[2]} />
     </group>
   );
 }
+
+/** The halo's 60 minute ticks as one geometry: one draw call instead of sixty. */
+const HALO_TICKS = (() => {
+  const parts = Array.from({ length: 60 }, (_, i) => {
+    const a = (i / 60) * TAU;
+    const b = new THREE.BoxGeometry(i % 5 === 0 ? 0.12 : 0.05, 0.008, 0.008);
+    b.rotateZ(a);
+    b.translate(Math.cos(a) * 1.9, Math.sin(a) * 1.9, 0);
+    return b;
+  });
+  const merged = mergeBufferGeometries(parts)!;
+  parts.forEach((p) => p.dispose());
+  return merged;
+})();
 
 /* ================================================================ chips */
 
@@ -859,329 +870,6 @@ export function Orbit() {
     </>
   );
 }
-
-/* ================================================================ focus watchmaker dial */
-
-/**
- * Authentic 3D Watchmaker Focus Dial: directly matches the Breguet watch dial inside the app.
- * Features authentic Breguet pomme hands (moon-eye needles), 60 Swiss railroad chapter ticks
- * with oxblood cardinal accents, center arbor collar with ruby pivot jewel, and a curved sapphire lens.
- *
- * Emergence & Shrink:
- * Originates directly from the Watchmaker dial on the phone's focus timer screen, lifts off the glass
- * along an arc into the foreground as Act VII scrolls into view, and shrinks right back into the phone screen.
- */
-export function Movement() {
-  const { dark, c } = usePalette();
-  const root = useRef<THREE.Group>(null);
-  const secHand = useRef<THREE.Group>(null);
-  const minHand = useRef<THREE.Group>(null);
-  const hourHand = useRef<THREE.Group>(null);
-  const arcMesh = useRef<THREE.Mesh>(null);
-
-  const tickSec = useRef(0);
-
-  // Scratch vectors for emergence (no allocations in useFrame)
-  const phoneDialLocal = useMemo(() => new THREE.Vector3(0, 0.38, PD / 2 + 0.015), []);
-  const phoneDialWorld = useMemo(() => new THREE.Vector3(), []);
-  const targetTurn = useMemo(() => new THREE.Quaternion(), []);
-
-  const geos = useMemo(() => {
-    return {
-      dialFaceGeo: new THREE.CylinderGeometry(1.0, 1.0, 0.03, 64),
-      rimGeo: new THREE.TorusGeometry(1.01, 0.018, 16, 64),
-      trackRingGeo: new THREE.TorusGeometry(0.88, 0.006, 8, 64),
-      innerRingGeo: new THREE.TorusGeometry(0.52, 0.005, 8, 64),
-      majorTickGeo: new THREE.BoxGeometry(0.024, 0.095, 0.015),
-      minorTickGeo: new THREE.BoxGeometry(0.012, 0.048, 0.01),
-      progressArcGeo: new THREE.TorusGeometry(0.88, 0.022, 16, 64, Math.PI * 1.5),
-
-      // Breguet Minute Hand geometries (shaft, pomme circle, pointer tip, counterweight)
-      minShaftGeo: new THREE.BoxGeometry(0.022, 0.52, 0.012),
-      minPommeGeo: new THREE.TorusGeometry(0.065, 0.012, 16, 32),
-      minTipGeo: new THREE.BoxGeometry(0.015, 0.22, 0.012),
-      minTailGeo: new THREE.BoxGeometry(0.02, 0.12, 0.01),
-
-      // Breguet Hour/Session Hand geometries
-      hourShaftGeo: new THREE.BoxGeometry(0.022, 0.32, 0.012),
-      hourPommeGeo: new THREE.TorusGeometry(0.055, 0.012, 16, 32),
-      hourTipGeo: new THREE.BoxGeometry(0.015, 0.16, 0.012),
-      hourTailGeo: new THREE.BoxGeometry(0.02, 0.09, 0.01),
-
-      // Fine Seconds Hand geometries
-      secNeedleGeo: new THREE.BoxGeometry(0.012, 0.88, 0.01),
-      secPommeGeo: new THREE.TorusGeometry(0.035, 0.009, 8, 24),
-
-      // Center Arbor and Pivot
-      arborCollarGeo: new THREE.TorusGeometry(0.045, 0.01, 16, 32),
-      centerJewelGeo: new THREE.CylinderGeometry(0.04, 0.04, 0.03, 24),
-      crystalGeo: new THREE.CylinderGeometry(1.02, 1.02, 0.025, 64),
-    };
-  }, []);
-
-  const indices = useMemo(() => {
-    const list: { angle: number; major: boolean; accent: boolean }[] = [];
-    for (let i = 0; i < 60; i++) {
-      const angle = (i / 60) * TAU;
-      const major = i % 5 === 0;
-      const accent = i === 0 || i === 15 || i === 30 || i === 45;
-      list.push({ angle, major, accent });
-    }
-    return list;
-  }, []);
-
-  useFrame((s, dt) => {
-    if (live.sleeping) return;
-    const el = root.current;
-    if (!el) return;
-    const k = ease(live.fx.gears);
-    el.visible = k > 0.005;
-    if (!el.visible) return;
-
-    const p = lpOf("focus");
-
-    // Exact world coordinates of the Watchmaker dial on the phone screen
-    phoneDialWorld
-      .copy(phoneDialLocal)
-      .multiplyScalar(live.body.size)
-      .applyQuaternion(live.body.quat)
-      .add(live.body.pos);
-
-    // Resting showcase position in front of the phone
-    home.set(
-      live.portrait ? 0 : 0.42 * live.half,
-      live.portrait ? 0.62 : 0.05,
-      live.portrait ? 0.1 : 0.12
-    );
-
-    targetTurn.setFromEuler(
-      euler.set(
-        0.24 - journey.pointer.y * 0.15 + Math.sin(s.clock.elapsedTime * 1.2) * 0.015,
-        -0.38 + journey.pointer.x * 0.2,
-        0.04 + band(p, 0, 0.6) * 0.08
-      )
-    );
-
-    // Emerge curve: 0 = on the phone dial, 1 = floating in front
-    const d = 1 - Math.pow(1 - clamp01(k), 2.4);
-
-    // Position: lerp from phone screen dial to home, along a parabolic Z arc
-    at.lerpVectors(phoneDialWorld, home, d);
-    at.z += Math.sin(Math.PI * d) * 0.48 * live.body.size;
-    at.y += Math.sin(s.clock.elapsedTime * 1.5) * 0.03 * d;
-
-    // Rotation: slerp from phone screen orientation to target showcase orientation
-    turn.copy(live.body.quat).slerp(targetTurn, d);
-
-    // Scale: scales from exact dial diameter on phone screen to full showcase size
-    const phoneDialScale = (0.54 * PW / 2.0) * live.body.size;
-    const showcaseScale = live.portrait ? 0.68 : 0.98;
-    const currentScale = THREE.MathUtils.lerp(phoneDialScale, showcaseScale, d);
-
-    el.position.copy(at);
-    el.quaternion.copy(turn);
-    el.scale.setScalar(currentScale);
-
-    // Phone screen portal glow as dial emerges and retracts
-    if (k > 0.001 && k < 0.999) {
-      live.portalNext = Math.max(live.portalNext, Math.sin(Math.PI * Math.min(1, k * 1.5)));
-    }
-
-    // Hands movement: mechanical escapement ticking, coupled with scroll speed
-    const speed = 1.0 + Math.min(5, Math.abs(scrollState.velocity) * 0.08);
-    tickSec.current += dt * speed;
-
-    if (secHand.current) {
-      // 5-beat-per-second escapement tick
-      const discreteSec = Math.floor(tickSec.current * 5) / 5;
-      secHand.current.rotation.z = -((discreteSec * (TAU / 60)) % TAU);
-    }
-
-    if (minHand.current) {
-      // Minute hand progress
-      const sessionP = (p * 0.75 + (tickSec.current / 300) * 0.25) % 1;
-      minHand.current.rotation.z = -(sessionP * TAU);
-    }
-
-    if (hourHand.current) {
-      // Hour / session duration hand (e.g. indicating 25m mark)
-      const hourP = (0.416 + (tickSec.current / 3600) * 0.1) % 1;
-      hourHand.current.rotation.z = -(hourP * TAU);
-    }
-
-    if (arcMesh.current) {
-      const targetArc = THREE.MathUtils.clamp(0.25 + p * 0.75, 0.1, 1.0);
-      arcMesh.current.scale.set(targetArc, targetArc, 1);
-    }
-  });
-
-  const metal = dark ? c.text : c.bronze;
-  const dialColor = dark ? c["ink-container"] : c.surface;
-  const trackColor = dark ? c["text-muted"] : c["text-soft"];
-
-  return (
-    <group
-      ref={root}
-      visible={false}
-      onPointerOver={() => {
-        if (live.fx.gears > 0.3) document.body.style.cursor = "pointer";
-      }}
-      onPointerOut={() => {
-        document.body.style.cursor = "";
-      }}
-      onClick={() => {
-        play("tick");
-      }}
-    >
-      {/* Sleek Watchmaker Dial Disc (matches the app's charcoal dial bed) */}
-      <mesh geometry={geos.dialFaceGeo} rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.01]}>
-        <meshStandardMaterial
-          color={dialColor}
-          metalness={0.15}
-          roughness={0.55}
-        />
-      </mesh>
-
-      {/* Subtle Metallic Perimeter Bezel Rim */}
-      <mesh geometry={geos.rimGeo} position={[0, 0, 0.026]}>
-        <meshStandardMaterial
-          color={metal}
-          metalness={0.88}
-          roughness={0.2}
-        />
-      </mesh>
-
-      {/* Hairline Chapter Tracks */}
-      <mesh geometry={geos.trackRingGeo} position={[0, 0, 0.028]}>
-        <meshStandardMaterial color={trackColor} metalness={0.6} roughness={0.3} />
-      </mesh>
-      <mesh geometry={geos.innerRingGeo} position={[0, 0, 0.028]}>
-        <meshStandardMaterial color={trackColor} metalness={0.6} roughness={0.3} />
-      </mesh>
-
-      {/* 60 Chapter Railroad Indices (matches app: 12 cardinal/5-min + 48 hairlines) */}
-      {indices.map(({ angle, major, accent }, i) => {
-        const rad = 0.88;
-        const x = Math.sin(angle) * rad;
-        const y = Math.cos(angle) * rad;
-        return (
-          <mesh
-            key={i}
-            geometry={major ? geos.majorTickGeo : geos.minorTickGeo}
-            position={[x, y, 0.03]}
-            rotation={[0, 0, -angle]}
-          >
-            <meshStandardMaterial
-              color={accent ? c.accent : major ? metal : trackColor}
-              metalness={major ? 0.85 : 0.5}
-              roughness={0.25}
-              emissive={accent ? c.accent : undefined}
-              emissiveIntensity={accent ? 0.4 : 0}
-            />
-          </mesh>
-        );
-      })}
-
-      {/* Luminous Focus Session Progress Arc */}
-      <mesh ref={arcMesh} geometry={geos.progressArcGeo} position={[0, 0, 0.032]}>
-        <meshStandardMaterial
-          color={c.accent}
-          metalness={0.4}
-          roughness={0.2}
-          emissive={c.accent}
-          emissiveIntensity={0.85}
-        />
-      </mesh>
-
-      {/* Authentic Breguet Hour Hand (with hollow moon-eye pomme) */}
-      <group ref={hourHand} position={[0, 0, 0.042]}>
-        {/* Shaft */}
-        <mesh geometry={geos.hourShaftGeo} position={[0, 0.16, 0]}>
-          <meshStandardMaterial color={metal} metalness={0.92} roughness={0.18} />
-        </mesh>
-        {/* Breguet Moon Pomme Eye */}
-        <mesh geometry={geos.hourPommeGeo} position={[0, 0.38, 0]}>
-          <meshStandardMaterial color={metal} metalness={0.92} roughness={0.18} />
-        </mesh>
-        {/* Pointer Tip */}
-        <mesh geometry={geos.hourTipGeo} position={[0, 0.52, 0]}>
-          <meshStandardMaterial color={metal} metalness={0.92} roughness={0.18} />
-        </mesh>
-        {/* Counterweight Tail */}
-        <mesh geometry={geos.hourTailGeo} position={[0, -0.045, 0]}>
-          <meshStandardMaterial color={metal} metalness={0.9} roughness={0.2} />
-        </mesh>
-      </group>
-
-      {/* Authentic Breguet Minute Hand (longer, with hollow moon-eye pomme) */}
-      <group ref={minHand} position={[0, 0, 0.054]}>
-        {/* Shaft */}
-        <mesh geometry={geos.minShaftGeo} position={[0, 0.26, 0]}>
-          <meshStandardMaterial color={metal} metalness={0.95} roughness={0.15} />
-        </mesh>
-        {/* Breguet Moon Pomme Eye */}
-        <mesh geometry={geos.minPommeGeo} position={[0, 0.58, 0]}>
-          <meshStandardMaterial color={metal} metalness={0.95} roughness={0.15} />
-        </mesh>
-        {/* Pointer Tip */}
-        <mesh geometry={geos.minTipGeo} position={[0, 0.74, 0]}>
-          <meshStandardMaterial color={metal} metalness={0.95} roughness={0.15} />
-        </mesh>
-        {/* Counterweight Tail */}
-        <mesh geometry={geos.minTailGeo} position={[0, -0.06, 0]}>
-          <meshStandardMaterial color={metal} metalness={0.92} roughness={0.18} />
-        </mesh>
-      </group>
-
-      {/* Fine Sweeping Seconds Hand in Oxblood Accent */}
-      <group ref={secHand} position={[0, 0, 0.068]}>
-        <mesh geometry={geos.secNeedleGeo} position={[0, 0.38, 0]}>
-          <meshStandardMaterial
-            color={c.accent}
-            metalness={0.7}
-            roughness={0.2}
-            emissive={c.accent}
-            emissiveIntensity={0.45}
-          />
-        </mesh>
-        <mesh geometry={geos.secPommeGeo} position={[0, -0.14, 0]}>
-          <meshStandardMaterial color={c.accent} metalness={0.75} roughness={0.2} />
-        </mesh>
-      </group>
-
-      {/* Center Arbor Collar Ring and Ruby Pivot Jewel */}
-      <mesh geometry={geos.arborCollarGeo} position={[0, 0, 0.076]}>
-        <meshStandardMaterial color={metal} metalness={0.95} roughness={0.15} />
-      </mesh>
-      <mesh geometry={geos.centerJewelGeo} position={[0, 0, 0.08]} rotation={[Math.PI / 2, 0, 0]}>
-        <meshStandardMaterial
-          color={c.accent}
-          metalness={0.5}
-          roughness={0.1}
-          emissive={c.accent}
-          emissiveIntensity={0.65}
-        />
-      </mesh>
-
-      {/* Domed Sapphire Crystal Glass Lens */}
-      <mesh geometry={geos.crystalGeo} position={[0, 0, 0.092]} rotation={[Math.PI / 2, 0, 0]}>
-        <meshPhysicalMaterial
-          color={dark ? c.text : c.linen}
-          transmission={0.94}
-          opacity={1}
-          transparent={true}
-          roughness={0.04}
-          ior={1.52}
-          thickness={0.2}
-          clearcoat={1.0}
-          clearcoatRoughness={0.03}
-        />
-      </mesh>
-    </group>
-  );
-}
-
-export const FocusDial3D = Movement;
 
 /* ================================================================= bars */
 
