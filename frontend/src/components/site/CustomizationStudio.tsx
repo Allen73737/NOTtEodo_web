@@ -616,7 +616,8 @@ export function CustomizationStudio({ compact = false }: { compact?: boolean }) 
             <div className="cstudio__screen">
               <div className="cstudio__mast">
                 <p className="cstudio__date">Thursday · 10 December</p>
-                <p key={headline.id} className="cstudio__title" style={{ fontFamily: headline.css }} aria-label="Today's desk">
+                <p key={headline.id} className="cstudio__title" style={{ fontFamily: headline.css }}>
+                  <span className="sr-only">Today&rsquo;s desk</span>
                   {"Today's desk".split("").map((ch, i) => (
                     <span key={i} style={{ ["--l" as string]: i }} aria-hidden="true">
                       {ch === " " ? " " : ch}
@@ -668,7 +669,7 @@ export function CustomizationStudio({ compact = false }: { compact?: boolean }) 
               )}
             </div>
 
-            <div ref={dockRef} className="cstudio__dock" aria-label="Dock">
+            <div ref={dockRef} className="cstudio__dock" role="group" aria-label="Dock">
               {dock.map((d) => (
                 <span key={d} data-dock={d} className="cstudio__dockitem">
                   <i aria-hidden="true">{d[0]}</i>
