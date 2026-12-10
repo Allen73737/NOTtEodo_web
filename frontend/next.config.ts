@@ -5,9 +5,12 @@ const config: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,
   reactStrictMode: true,
+  enablePrerenderSourceMaps: false,
   images: { formats: ["image/avif", "image/webp"] },
   experimental: {
     turbopackFileSystemCacheForDev: false,
+    staticGenerationMaxConcurrency: 4,
+    staticGenerationMinPagesPerWorker: 100,
     staleTimes: {
       dynamic: 30,
       static: 180,
