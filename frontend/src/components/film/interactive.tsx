@@ -11,7 +11,7 @@ import { haptic, play } from "@/lib/sound";
 import { InkStrike } from "@/motion/primitives";
 import { switchView, toggleTheme } from "@/motion/theme-wash";
 import { InkField } from "@/three/InkField";
-import { useFilmMode, progress } from "./FilmProvider";
+import { journey, useFilmMode, progress } from "./FilmProvider";
 
 /** Reads this chapter's scroll progress (0..1) every frame. */
 export function useChapterProgress(id: string) {
@@ -75,6 +75,132 @@ export function ChapterRail({ chapters }: { chapters: { id: string; label: strin
           </a>
         ))}
       </nav>
+      <DayNavigator chapters={chapters} active={active} />
+    </>
+  );
+}
+
+/**
+ * The chapter rail for phones. A chip in the corner keeps the story's time and the act's name,
+ * with a ring for how far through the day you are; tapping it opens a sheet of the whole day.
+ * Choosing a time draws a paper veil over the page, jumps there and lifts it again, which is
+ * calmer (and far lighter) than scrolling through every pinned act in between. The sheet closes
+ * with its handle, a swipe down, the backdrop or Escape.
+ */
+function DayNavigator({ chapters, active }: { chapters: { id: string; label: string; time?: string }[]; active: number }) {
+  const [open, setOpen] = useState(false);
+  const [veil, setVeil] = useState(false);
+  const ring = useRef<SVGCircleElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+  const drag = useRef({ y0: 0, dy: 0, on: false });
+  const cur = chapters[Math.max(0, active)];
+
+  // The ring follows the story position without re-rendering.
+  useEffect(() => {
+    let raf = 0;
+    let last = -1;
+    const loop = () => {
+      const n = Math.max(1, journey.acts.length);
+      const v = Math.max(0, Math.min(1, journey.t / n));
+      if (Math.abs(v - last) > 0.001 && ring.current) {
+        last = v;
+        ring.current.style.strokeDashoffset = String(1 - v);
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    addEventListener("keydown", onKey);
+    // Bring the current time into view in the list.
+    sheet.current?.querySelector<HTMLElement>("[aria-current=true]")?.scrollIntoView({ block: "center" });
+    return () => removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const go = (id: string) => {
+    const el = document.getElementById(id);
+    setOpen(false);
+    haptic(10);
+    play("chapter", { index: chapters.findIndex((c) => c.id === id) });
+    if (!el) return;
+    const jump = () => scrollTo({ top: el.getBoundingClientRect().top + scrollY + 2, behavior: "instant" as ScrollBehavior });
+    if (document.documentElement.classList.contains("reduced")) return jump();
+    setVeil(true);
+    setTimeout(() => {
+      jump();
+      setTimeout(() => setVeil(false), 120);
+    }, 260);
+  };
+
+  const onDown = (e: React.PointerEvent) => {
+    drag.current = { y0: e.clientY, dy: 0, on: true };
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  };
+  const onMove = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d.on || !sheet.current) return;
+    d.dy = Math.max(0, e.clientY - d.y0);
+    sheet.current.style.transform = `translate3d(0, ${d.dy}px, 0)`;
+    sheet.current.style.transition = "none";
+  };
+  const onUp = () => {
+    const d = drag.current;
+    d.on = false;
+    if (!sheet.current) return;
+    sheet.current.style.transition = "";
+    sheet.current.style.transform = "";
+    if (d.dy > 70) setOpen(false);
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        className={`daynav no-print${open ? " is-open" : ""}`}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={`Chapters of the day. Now: ${cur?.time ?? ""} ${cur?.label ?? ""}`}
+        onClick={() => {
+          setOpen(true);
+          haptic(8);
+          play("tap");
+        }}
+      >
+        <svg className="daynav__ring" viewBox="0 0 36 36" aria-hidden="true">
+          <circle cx="18" cy="18" r="15" pathLength={1} className="daynav__track" />
+          <circle ref={ring} cx="18" cy="18" r="15" pathLength={1} className="daynav__bar" />
+        </svg>
+        <span className="daynav__text" aria-hidden="true">
+          <b key={cur?.time} className="t-num">{cur?.time}</b>
+          <span key={cur?.label}>{cur?.label}</span>
+        </span>
+      </button>
+
+      <div className={`daysheet no-print${open ? " is-open" : ""}`} aria-hidden={!open}>
+        <button type="button" className="daysheet__scrim" tabIndex={-1} aria-label="Close" onClick={() => setOpen(false)} />
+        <div ref={sheet} className="daysheet__panel" role="dialog" aria-modal="true" aria-label="Chapters of the day">
+          <div className="daysheet__grip" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+            <span aria-hidden="true" />
+            <p className="t-label">The day · 06:00 to 06:00</p>
+          </div>
+          <ol className="daysheet__list">
+            {chapters.map((c, i) => (
+              <li key={c.id} style={{ ["--i" as string]: i }}>
+                <button type="button" aria-current={i === active ? "true" : undefined} tabIndex={open ? 0 : -1} onClick={() => go(c.id)}>
+                  <span className="daysheet__time t-num">{c.time}</span>
+                  <span className="daysheet__label">{c.label}</span>
+                  {i === active && <span className="daysheet__now">Now</span>}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+      <div className={`dayveil${veil ? " is-on" : ""}`} aria-hidden="true" />
     </>
   );
 }

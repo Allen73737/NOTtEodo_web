@@ -1714,7 +1714,8 @@ html.reduced .intro__words .intro__line {
   }
   /* With 3D there is no download pill over the captions. */
   html[data-film="full"] .act--tour .act__pin {
-    padding-bottom: 32px;
+    /* Clear of the day navigator chip in the corner. */
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 80px);
   }
   /* Phone in the top half; heading and the current caption below it. */
   .tour__grid {
@@ -2353,4 +2354,243 @@ html.journey-past .rail {
   opacity: 0;
   transform: translate3d(12px, -50%, 0);
   pointer-events: none;
+}
+
+/* ---------- Day navigator: the chapter rail for phones (DayNavigator in interactive.tsx) ---------- */
+.daynav,
+.daysheet,
+.dayveil {
+  display: none;
+}
+@media (max-width: 1100px) {
+  .daynav {
+    position: fixed;
+    left: 14px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+    z-index: 46;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 48px;
+    padding: 0 16px 0 6px;
+    border: 1px solid var(--c-hairline);
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--c-canvas) 94%, transparent);
+    color: var(--c-text);
+    box-shadow: 0 14px 30px -18px color-mix(in oklab, var(--c-ink) 55%, transparent);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform 420ms var(--e-settle),
+      opacity 420ms var(--e-silk);
+  }
+  .daynav:active {
+    transform: scale(0.95);
+  }
+  .daynav.is-open {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.9);
+    pointer-events: none;
+  }
+  html.journey-past .daynav {
+    opacity: 0;
+    transform: translate3d(-12px, 0, 0);
+    pointer-events: none;
+  }
+  .daynav__ring {
+    width: 36px;
+    height: 36px;
+    transform: rotate(-90deg);
+  }
+  .daynav__track,
+  .daynav__bar {
+    fill: none;
+    stroke-width: 2.5;
+  }
+  .daynav__track {
+    stroke: var(--c-track);
+  }
+  .daynav__bar {
+    stroke: var(--c-accent);
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  .daynav__text {
+    display: grid;
+    line-height: 1.05;
+    text-align: left;
+  }
+  .daynav__text b {
+    font: 600 0.92rem/1 var(--font-mono);
+    letter-spacing: 0.02em;
+    animation: daynav-in 420ms var(--e-settle);
+  }
+  .daynav__text span {
+    font: italic 400 0.86rem/1.1 var(--font-display);
+    color: var(--c-text-soft);
+    animation: daynav-in 520ms var(--e-settle);
+  }
+  @keyframes daynav-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 6px, 0);
+    }
+  }
+  /* The download pill gives way to it while the story runs; the hero and finale carry the button. */
+  html:has(.daynav):not(.journey-past) .pill {
+    display: none;
+  }
+
+  /* The sheet */
+  .daysheet {
+    position: fixed;
+    inset: 0;
+    z-index: 96;
+    display: block;
+    pointer-events: none;
+  }
+  .daysheet.is-open {
+    pointer-events: auto;
+  }
+  .daysheet__scrim {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    background: color-mix(in oklab, var(--c-ink) 38%, transparent);
+    opacity: 0;
+    transition: opacity 360ms var(--e-silk);
+  }
+  .daysheet.is-open .daysheet__scrim {
+    opacity: 1;
+  }
+  .daysheet__panel {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+    max-height: min(78svh, 640px);
+    display: grid;
+    grid-template-rows: auto 1fr;
+    border-radius: 28px;
+    background: var(--c-sheet);
+    border: 1px solid var(--c-hairline);
+    box-shadow: 0 30px 60px -20px color-mix(in oklab, var(--c-ink) 60%, transparent);
+    transform: translate3d(0, calc(100% + 24px), 0);
+    transition: transform 520ms var(--e-silk);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+  .daysheet.is-open .daysheet__panel {
+    transform: translate3d(0, 0, 0);
+  }
+  .daysheet__grip {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 10px 20px 12px;
+    border-bottom: 1px solid var(--c-divider);
+    touch-action: none;
+    cursor: grab;
+  }
+  .daysheet__grip > span {
+    width: 40px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--c-outline-variant);
+  }
+  .daysheet__grip .t-label {
+    margin: 0;
+    color: var(--c-text-soft);
+  }
+  .daysheet__list {
+    list-style: none;
+    margin: 0;
+    padding: 6px 8px 10px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .daysheet__list li {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+    transition:
+      opacity 420ms var(--e-silk),
+      transform 520ms var(--e-silk);
+  }
+  .daysheet.is-open .daysheet__list li {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(80ms + var(--i) * 22ms);
+  }
+  .daysheet__list button {
+    display: grid;
+    grid-template-columns: 64px 1fr auto;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 52px;
+    padding: 6px 14px;
+    border: 0;
+    border-radius: 16px;
+    background: transparent;
+    color: var(--c-text);
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color 200ms,
+      transform 200ms;
+  }
+  .daysheet__list button:active {
+    transform: scale(0.98);
+    background: var(--c-tint);
+  }
+  .daysheet__list button[aria-current="true"] {
+    background: color-mix(in oklab, var(--c-accent) 9%, transparent);
+  }
+  .daysheet__time {
+    font: 500 0.95rem/1 var(--font-mono);
+    color: var(--c-text-soft);
+  }
+  .daysheet__list button[aria-current="true"] .daysheet__time {
+    color: var(--c-accent);
+  }
+  .daysheet__label {
+    font: 400 1.35rem/1.1 var(--font-display);
+  }
+  .daysheet__list button[aria-current="true"] .daysheet__label {
+    font-style: italic;
+    color: var(--c-accent);
+  }
+  .daysheet__now {
+    font: 600 0.68rem/1 var(--font-mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--c-on-accent);
+    background: var(--c-accent-fill);
+    padding: 5px 8px;
+    border-radius: 999px;
+  }
+
+  /* The paper veil for a jump. */
+  .dayveil {
+    position: fixed;
+    inset: 0;
+    z-index: 97;
+    display: block;
+    pointer-events: none;
+    background: var(--c-canvas);
+    opacity: 0;
+    transition: opacity 380ms var(--e-silk);
+  }
+  .dayveil.is-on {
+    opacity: 1;
+    transition-duration: 240ms;
+  }
+}
+html.reduced .daysheet__panel,
+html.reduced .daysheet__list li,
+html.reduced .dayveil {
+  transition: none;
 }

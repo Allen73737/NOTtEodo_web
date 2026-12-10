@@ -204,6 +204,12 @@ export function CustomizationStudio({ compact = false }: { compact?: boolean }) 
     setDir(to > from ? 1 : -1);
     setCat(id);
     tick("tick", 8);
+    // On phones the tabs are one scrolling row: bring the chosen one to the middle.
+    const wrap = tabsRef.current;
+    const btn = wrap?.querySelector<HTMLButtonElement>(`[data-cat="${id}"]`);
+    if (wrap && btn && wrap.scrollWidth > wrap.clientWidth) {
+      wrap.scrollTo({ left: btn.offsetLeft - (wrap.clientWidth - btn.offsetWidth) / 2, behavior: isReduced() ? "auto" : "smooth" });
+    }
   };
 
   /* ---------- dock: FLIP reorder ---------- */

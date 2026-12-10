@@ -641,7 +641,8 @@ export function Monogram3D() {
     own.pos.set(...placeMono());
     own.pos.y += Math.sin(t * 0.7) * 0.06 * vis;
     own.quat.setFromEuler(euler.set(m.r[0] - journey.pointer.y * 0.25, m.r[1] + journey.pointer.x * 0.45 + Math.sin(t * 0.35) * 0.18 + sp.a, m.r[2]));
-    const k = m.s * 1.9 * (live.portrait ? 0.62 : 1) * (0.4 + 0.6 * vis);
+    // Portrait: a little smaller, so on short phones it clears the nav above and the copy below.
+    const k = m.s * 1.9 * (live.portrait ? 0.52 : 1) * (0.4 + 0.6 * vis);
     own.scale.set(k, -k, k);
     if (mg > 0.001) {
       const b = live.body;
@@ -887,9 +888,12 @@ export function Bars() {
     const k = ease(live.fx.bars);
     el.visible = k > 0.01;
     const p = lpOf("money");
-    const sc = live.portrait ? 0.55 : 1;
-    home.set(live.phoneWorld.x + 1.25 * sc, live.phoneWorld.y - 1.05 * sc, live.phoneWorld.z + 0.2);
-    turn.setFromEuler(euler.set(0.08, -0.5 + journey.pointer.x * 0.15, 0));
+    // Portrait: no room beside the phone, so the week's ledger rises behind it, centred and wider
+    // than the phone, its bars standing out on both sides.
+    const sc = live.portrait ? 0.78 : 1;
+    if (live.portrait) home.set(live.phoneWorld.x - 0.9 * sc, live.phoneWorld.y - 0.75, live.phoneWorld.z - 0.55);
+    else home.set(live.phoneWorld.x + 1.25 * sc, live.phoneWorld.y - 1.05 * sc, live.phoneWorld.z + 0.2);
+    turn.setFromEuler(euler.set(0.08, (live.portrait ? 0 : -0.5) + journey.pointer.x * 0.15, 0));
     const out = emerge(home, k, at, turn);
     el.position.copy(at);
     el.quaternion.copy(turn);
@@ -1131,7 +1135,8 @@ export function Receipt3D() {
     // Feed: stepped like a stepper motor, driven by how far through the act you are.
     const p = clamp01((lpOf("ceremony") - 0.04) / 0.62);
     const feed = p - Math.sin(p * 40 * Math.PI) * 0.004;
-    const L = Math.max(0.001, feed * R_MAX * k);
+    // Portrait: a shorter strip, so it arcs over the phone without running off the top.
+    const L = Math.max(0.001, feed * R_MAX * k * (live.portrait ? 0.36 : 1));
     const t = s.clock.elapsedTime;
     const pos = geo.attributes.position!;
     const uv = geo.attributes.uv!;

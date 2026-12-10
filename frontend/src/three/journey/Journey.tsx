@@ -124,10 +124,12 @@ function integratedGpu() {
 }
 
 /**
- * Does the GPU's one-off work before the story needs it. Shortly after the stage mounts, every
- * object is made visible for a single synchronous compile (and hidden again before anything is
- * drawn), so no act stalls on its shaders the first time it appears. Then every texture in the
- * scene, and every screenshot as it arrives, is uploaded one per frame in the background.
+ * Does the GPU's one-off work before the story needs it, a little at a time. Each object the
+ * story has not shown yet has its shaders compiled on its own, a few hundred milliseconds apart
+ * (with the scene's lights, so the programs are the ones it will draw with), so no act stalls on
+ * them when it first appears, and the load never stalls on all of them at once (drivers without
+ * parallel compilation do it in one blocking burst otherwise). Then every texture is uploaded,
+ * one per frame.
  */
 function Warmup() {
   const gl = useThree((s) => s.gl);
@@ -136,35 +138,26 @@ function Warmup() {
   const done = useRef(false);
   useEffect(() => {
     let alive = true;
-    /** Shows every object, unculled, for the length of fn (which runs synchronously), then restores it. */
-    const exposed = <T,>(fn: () => T): T => {
-      const hidden: THREE.Object3D[] = [];
-      const culled: THREE.Object3D[] = [];
-      scene.traverse((o) => {
-        if (!o.visible) (hidden.push(o), (o.visible = true));
-        if (o.frustumCulled) (culled.push(o), (o.frustumCulled = false));
-      });
-      try {
-        return fn();
-      } finally {
-        for (const o of hidden) o.visible = false;
-        for (const o of culled) o.frustumCulled = true;
-      }
-    };
+    const warmed = new WeakSet<THREE.Object3D>();
+    const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
     const warm = async () => {
-      // Compile in parallel where the driver allows it (KHR_parallel_shader_compile)...
-      await exposed(() => gl.compileAsync(scene, camera)).catch(() => undefined);
-      if (!alive) return;
-      // ...then draw everything once into a 1 x 1 target: ANGLE on Direct3D finishes its shaders
-      // at the first real draw, so this is what keeps that cost out of the scroll.
-      const rt = new THREE.WebGLRenderTarget(1, 1);
-      const prev = gl.getRenderTarget();
-      exposed(() => {
-        gl.setRenderTarget(rt);
-        gl.render(scene, camera);
-        gl.setRenderTarget(prev);
-      });
-      rt.dispose();
+      for (const obj of [...scene.children]) {
+        if (!alive) return;
+        if (warmed.has(obj)) continue;
+        warmed.add(obj);
+        const hidden: THREE.Object3D[] = [];
+        obj.traverse((o) => {
+          if (!o.visible) (hidden.push(o), (o.visible = true));
+        });
+        if (hidden.length === 0) continue;
+        try {
+          gl.compile(obj, camera, scene);
+        } finally {
+          for (const o of hidden) o.visible = false;
+        }
+        // Let the GPU finish this one and draw a few frames before the next.
+        await wait(document.hidden ? 1000 : 320);
+      }
       const seen = new Set<THREE.Texture>();
       scene.traverse((o) => {
         const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
@@ -175,8 +168,8 @@ function Warmup() {
       uploadQueue.push(...[...seen].filter((t) => !uploadQueue.includes(t)));
       done.current = true;
     };
-    // Twice: anything that mounted late (behind Suspense) is caught the second time.
-    const ids = [setTimeout(() => void warm(), 300), setTimeout(() => void warm(), 2200)];
+    // After the first frames are up; again later for anything that mounted behind Suspense.
+    const ids = [setTimeout(() => void warm(), 1200), setTimeout(() => void warm(), 6000)];
     return () => {
       alive = false;
       ids.forEach(clearTimeout);
@@ -232,8 +225,16 @@ function Director() {
     live.act = target.act;
     live.screenIndex = target.screenIndex;
     place(live.phone.p, live.phoneWorld, vp.height);
-    // Portrait: the phone has the screen above the copy band to itself.
+    // Portrait: the phone has the screen above the copy band to itself. There is no room beside
+    // it, so when an act's object takes the stage (the watch, the wax seal) the phone shrinks and
+    // withdraws behind it, the object having come out of it, instead of poking out beneath.
     live.phoneScale = live.phone.s * (live.portrait ? 0.72 : 1);
+    if (live.portrait) {
+      const yield_ = Math.max(live.fx.gears, live.fx.seal);
+      live.phoneScale *= 1 - 0.62 * yield_;
+      live.phoneWorld.y = THREE.MathUtils.lerp(live.phoneWorld.y, 0.62, yield_);
+      live.phoneWorld.z -= 0.9 * yield_;
+    }
 
     // Drag spin settles to the nearest whole turn when released.
     if (!journey.dragging) journey.spin = THREE.MathUtils.damp(journey.spin, Math.round(journey.spin / TAU) * TAU, 2.4, dt);

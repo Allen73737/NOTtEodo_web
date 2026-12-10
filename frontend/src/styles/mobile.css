@@ -1,0 +1,230 @@
+/*
+ * Touch and small screens, across the whole site. Loaded last, so it can tune what the other
+ * sheets set for desktop without fighting their specificity.
+ *   - every control is at least 44px to a fingertip, and answers a press at once
+ *   - nothing reads smaller than 11px
+ *   - the fixed chrome along the bottom never collides, and respects the home indicator
+ *   - scrolling stays native and never rubber-bands sideways
+ */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+html,
+body {
+  overflow-x: clip;
+}
+@supports not (overflow-x: clip) {
+  body {
+    overflow-x: hidden;
+  }
+}
+body {
+  overscroll-behavior-x: none;
+}
+
+/* ---------- Touch: instant, honest presses ---------- */
+@media (pointer: coarse) {
+  a,
+  button,
+  [role="button"],
+  [role="tab"],
+  [role="switch"],
+  summary,
+  label,
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  /* A press dips the control a touch, the way the app's buttons do, and springs back. */
+  .btn,
+  .chip-btn,
+  .seg button,
+  .ceremony__tabs button,
+  .cstudio__tabs button,
+  .cstudio__swatch,
+  .cstudio__font,
+  .cstudio__craft,
+  .cstudio__track,
+  .cstudio__persona,
+  .pill__go,
+  .nav__menu,
+  .icon-btn {
+    transition-property: transform, background-color, color, border-color, box-shadow, opacity;
+  }
+  .btn:active,
+  .chip-btn:active,
+  .seg button:active,
+  .ceremony__tabs button:active,
+  .cstudio__tabs button:active,
+  .cstudio__swatch:active,
+  .cstudio__font:active,
+  .cstudio__craft:active,
+  .cstudio__track:active,
+  .cstudio__persona:active,
+  .pill__go:active,
+  .nav__menu:active,
+  .icon-btn:active {
+    transform: scale(0.96);
+    transition-duration: 90ms;
+  }
+  /* Hover lifts make no sense under a finger: they stick after a tap. */
+  .cstudio__swatch:hover,
+  .cstudio__font:hover,
+  .cstudio__craft:hover,
+  .cstudio__persona:hover,
+  .why__card:hover {
+    transform: none;
+  }
+
+  /* 44px targets. */
+  .chip-btn,
+  .seg button,
+  .ceremony__tabs button,
+  .cstudio__swatch,
+  .cstudio__persona,
+  .cstudio__track,
+  .cstudio__craft,
+  .cstudio__seg button,
+  .btn {
+    min-height: 44px;
+  }
+  .cstudio__toggle {
+    min-height: 44px;
+  }
+  .footer__grid a,
+  .endband__try,
+  .footer__bottom a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .footer__grid ul {
+    gap: 0;
+  }
+  .offline-pill__close,
+  .pill__x {
+    width: 44px;
+    height: 44px;
+  }
+  .nav__brand {
+    min-height: 44px;
+  }
+  /* The simulator's phone chrome: its icons keep their drawn size, their hit area grows. */
+  .sim__icon,
+  .sim__aa {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .sim__set {
+    min-height: 40px;
+  }
+  .faq__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* ---------- Nothing smaller than 11px ---------- */
+@media (max-width: 860px) {
+  .edition__cadence,
+  .play-soon small {
+    font-size: 0.6875rem;
+  }
+  .act__label {
+    font-size: 0.72rem;
+  }
+}
+
+/* ---------- The offline notice: one line that fits, under the nav ---------- */
+.offline-pill {
+  max-width: calc(100vw - 24px);
+}
+.offline-pill__body {
+  flex: 1;
+  min-width: 0;
+}
+.offline-pill__body span {
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .offline-pill {
+    top: calc(env(safe-area-inset-top, 0px) + var(--nav-h, 64px) + 22px);
+    bottom: auto;
+    width: max-content;
+    padding: 4px 4px 4px 14px;
+    font-size: 0.8rem;
+  }
+  .offline-pill__body span {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+/* ---------- Fixed chrome along the bottom: clear of the home indicator and of each other ---------- */
+@media (max-width: 640px) {
+  .crown {
+    right: 14px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+    width: 48px;
+    height: 48px;
+  }
+  .pill {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+    /* Centred in the space left of the crown, so the two never touch. */
+    left: calc(50% - 31px);
+  }
+  .nav {
+    top: calc(env(safe-area-inset-top, 0px) + 10px);
+  }
+}
+
+/* ---------- Long words and code never push the page sideways ---------- */
+@media (max-width: 640px) {
+  h1,
+  h2,
+  h3,
+  .t-display,
+  .t-mega,
+  .t-h1,
+  .t-h2 {
+    overflow-wrap: break-word;
+    hyphens: manual;
+  }
+  pre,
+  table {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  img,
+  video,
+  svg,
+  iframe {
+    max-width: 100%;
+  }
+}
+
+/* ---------- The fourteen modules: two to a row on phones, not one long column ---------- */
+@media (max-width: 640px) {
+  .deal {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .deal__card {
+    min-height: 118px;
+    padding: 14px;
+  }
+  .deal__name {
+    font-size: 1.2rem;
+  }
+  .deal__line {
+    font-size: 0.85rem;
+  }
+}
