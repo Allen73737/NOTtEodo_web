@@ -228,3 +228,60 @@ body {
     font-size: 0.85rem;
   }
 }
+
+/* ---------- The menu's download bar: pinned to the bottom of the sheet on phones ---------- */
+.drawer__get {
+  display: none;
+}
+@media (max-width: 900px) {
+  .drawer {
+    /* The bar supplies the bottom inset, so the list scrolls cleanly beneath it. */
+    padding-bottom: 0;
+  }
+  .drawer__get {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: auto -22px 0;
+    padding: 14px 22px max(14px, env(safe-area-inset-bottom, 14px));
+    background: color-mix(in oklab, var(--c-sheet) 82%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    backdrop-filter: blur(14px) saturate(1.2);
+    border-top: 1px solid var(--c-divider);
+    animation: drawer-get-in 520ms var(--e-silk) 180ms both;
+  }
+  .drawer__get .btn {
+    flex: 1;
+    white-space: nowrap;
+  }
+  .drawer__get .t-label {
+    color: var(--c-text-soft);
+    white-space: nowrap;
+  }
+}
+@keyframes drawer-get-in {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+html.reduced .drawer__get {
+  animation: none;
+}
+
+/* ---------- Touch: fields never trigger the browser's focus zoom; sheets keep their own scroll ---------- */
+@media (hover: none) and (pointer: coarse) {
+  /* iOS zooms the page into any field under 16px. Class rules set 15.2px in places, hence !important. */
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]),
+  textarea,
+  select {
+    font-size: max(16px, 1em) !important;
+  }
+}
+.drawer,
+[cmdk-list] {
+  overscroll-behavior: contain;
+}

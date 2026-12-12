@@ -1,7 +1,7 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import { LayoutDashboard, Menu, Search, X } from "lucide-react";
+import { ArrowDownToLine, LayoutDashboard, Menu, Search, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -192,6 +192,14 @@ export function Nav() {
                     <ThemeToggle className="drawer__tool-btn" />
                     <SoundToggle className="drawer__tool-btn" />
                   </div>
+                </div>
+                {/* Phones: the one thing worth doing next stays within thumb reach as the menu scrolls. */}
+                <div className="drawer__get">
+                  <Link href="/download" className="btn" aria-current={path === "/download" ? "page" : undefined}>
+                    <ArrowDownToLine size={17} strokeWidth={2} aria-hidden />
+                    Get NOTtEodo
+                  </Link>
+                  <span className="t-label">Free · no ads</span>
                 </div>
               </Dialog.Content>
             </Dialog.Portal>

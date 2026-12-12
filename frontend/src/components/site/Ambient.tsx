@@ -171,10 +171,18 @@ function DownloadPill({ href, label }: { href: string; label: string }) {
     );
     const update = () => setVisible(scrollY > innerHeight * 0.9 && blockers.size === 0);
     document.querySelectorAll("[data-immersive], .dl-cta").forEach((el) => io.observe(el));
+    // The footer is taller than a phone screen, so it never reaches the 35%
+    // threshold: any part of it on screen hides the pill (the end band has its own CTA).
+    const foot = new IntersectionObserver((entries) => {
+      entries.forEach((en) => (en.isIntersecting ? blockers.add(en.target) : blockers.delete(en.target)));
+      update();
+    });
+    document.querySelectorAll("footer.footer").forEach((el) => foot.observe(el));
     addEventListener("scroll", update, { passive: true });
     update();
     return () => {
       io.disconnect();
+      foot.disconnect();
       removeEventListener("scroll", update);
     };
   }, [path]);

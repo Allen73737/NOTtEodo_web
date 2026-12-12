@@ -7,12 +7,13 @@ import { haptic, play } from "@/lib/sound";
 type Status = "online" | "offline" | "restored";
 
 export function OfflineIndicator() {
-  const [status, setStatus] = useState<Status>(() =>
-    typeof navigator !== "undefined" && !navigator.onLine ? "offline" : "online"
-  );
+  // Always "online" on the server and the first client render: Node 21+ has a
+  // global navigator without onLine, which used to render "offline" for everyone.
+  const [status, setStatus] = useState<Status>("online");
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
+    if (navigator.onLine === false) setStatus("offline");
     const onOffline = () => {
       setStatus("offline");
       setDismissed(false);
@@ -20,14 +21,13 @@ export function OfflineIndicator() {
       play("drop");
     };
 
+    let restore: ReturnType<typeof setTimeout> | undefined;
     const onOnline = () => {
       setStatus("restored");
       haptic(10);
       play("tick");
-      const t = setTimeout(() => {
-        setStatus("online");
-      }, 2600);
-      return () => clearTimeout(t);
+      clearTimeout(restore);
+      restore = setTimeout(() => setStatus("online"), 2600);
     };
 
     window.addEventListener("offline", onOffline);
@@ -36,6 +36,7 @@ export function OfflineIndicator() {
     return () => {
       window.removeEventListener("offline", onOffline);
       window.removeEventListener("online", onOnline);
+      clearTimeout(restore);
     };
   }, []);
 

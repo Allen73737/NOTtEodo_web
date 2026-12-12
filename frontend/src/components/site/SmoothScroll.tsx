@@ -16,6 +16,8 @@ export function SmoothScroll() {
 
   useEffect(() => {
     if (document.documentElement.classList.contains("reduced")) return;
+    // Phones and tablets scroll natively; Lenis would only add a frame loop that burns battery.
+    if (matchMedia("(hover: none) and (pointer: coarse)").matches) return;
     let raf = 0;
     let dead = false;
     void import("lenis").then(({ default: Lenis }) => {
