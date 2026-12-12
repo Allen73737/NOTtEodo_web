@@ -1,5 +1,15 @@
 # Changelog (website)
 
+## 12 Dec 2026: places, automations, and the policies to match
+Brings the app's changes from 8–12 Dec to the site:
+- **New act IX, "Places" (18:10)**: a lacquered 3D map pin drops out of the phone onto a paper map while geofence rings pulse, and an interactive map runs a little day: leave home, arrive at the office, stay ten minutes at the gym or church (the habit ticks itself), arrive at the market (the list is read aloud). Each fires the notification and spoken line the phone would show. Later acts renumbered X–XIV.
+- **Automations** in the Plan act: carry-over, tasks from notes, planned free time and restock switch themselves on, then a rule of your own.
+- **New feature pages**: /features/places and /features/automations, with illustrations recreated from the app.
+- Notes (Ask AI makes tasks or a summary note), Tasks (drafts are kept; finished tasks leave Home after a day) and Reminders updated. Store listing gains a Places and automations paragraph.
+- **Privacy policy 1.1 and data safety 1.1**: place reminders (location, also in the background, used on the phone only; address search through the phone's geocoding service), crash reports (what they contain, who reads them), new permissions, providers and retention. Play Console checklist updated, including the background-location declaration the next release needs.
+- FAQ: why NOTtEodo asks for location, and what automations do.
+- Database: the app's new announcements migration is synced, and a website migration keeps the announcement link allowlist and forced row-level security whichever migration created the table.
+
 ## Unreleased (4 Dec 2026): a sun that keeps the story's time, and truer 3D
 - **The story's sun**: the 3D key light follows the homepage's clock as you scroll. It rises low and warm at dawn, stands high and white at noon and sets warm at dusk, then gives way to a dim moon. A matching sun glow travels the same arc behind the page.
 - **Pointer lamp**: a small warm light follows the pointer (or the phone's tilt), so highlights slide across the metal as you move.

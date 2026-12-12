@@ -10,9 +10,15 @@ export type LegalDoc = "privacy" | "terms" | "child-safety" | "cookies" | "data-
 /** Built-in version history. A newer row in `legal_documents` (published from /admin) takes precedence. */
 export const LEGAL_META: Record<LegalDoc, { version: string; effective: string; log: { version: string; date: string; change: string }[] }> = {
   privacy: {
-    version: "1.0",
-    effective: "2026-11-21",
+    version: "1.1",
+    effective: "2026-12-12",
     log: [
+      {
+        version: "1.1",
+        date: "2026-12-12",
+        change:
+          "Added place reminders (location, including in the background, used on the phone only; address search through the phone's geocoding service) and crash reports, with their permissions, providers and retention.",
+      },
       {
         version: "1.0",
         date: "2026-11-21",
@@ -24,7 +30,14 @@ export const LEGAL_META: Record<LegalDoc, { version: string; effective: string; 
   terms: { version: "1.0", effective: "2026-11-21", log: [{ version: "1.0", date: "2026-11-21", change: "First published." }] },
   "child-safety": { version: "1.0", effective: "2026-11-21", log: [{ version: "1.0", date: "2026-11-21", change: "First published." }] },
   cookies: { version: "1.0", effective: "2026-11-21", log: [{ version: "1.0", date: "2026-11-21", change: "First published." }] },
-  "data-safety": { version: "1.0", effective: "2026-11-21", log: [{ version: "1.0", date: "2026-11-21", change: "First published." }] },
+  "data-safety": {
+    version: "1.1",
+    effective: "2026-12-12",
+    log: [
+      { version: "1.1", date: "2026-12-12", change: "Crash logs, diagnostics and an app-generated install ID are now collected; location is used on the phone for place reminders and not collected." },
+      { version: "1.0", date: "2026-11-21", change: "First published." },
+    ],
+  },
   accessibility: { version: "1.0", effective: "2026-11-21", log: [{ version: "1.0", date: "2026-11-21", change: "First published." }] },
 };
 

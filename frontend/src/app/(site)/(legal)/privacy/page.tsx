@@ -39,7 +39,12 @@ export default async function PrivacyPage() {
             question and the items it needs go to an AI provider in the USA, which may not train on them.
           </li>
           <li>
-            <strong>No ads, no trackers, no selling data.</strong> The app has no advertising or analytics code.
+            <strong>Place reminders stay on your phone.</strong> If you turn them on, the app uses your location, also in the
+            background, only to notice when you reach a saved place. Your location is never sent to us.
+          </li>
+          <li>
+            <strong>Crash reports, not tracking.</strong> When the app crashes, a short technical report reaches our admins so we
+            can fix it. The app has no advertising or analytics code, and we never sell data.
           </li>
           <li>
             <strong>You can delete everything</strong> from the app or at <Link href="/delete-account">/delete-account</Link>.
@@ -78,12 +83,13 @@ export default async function PrivacyPage() {
               </p>
               <p>
                 Android backups are switched off for NOTtEodo, so this data is not copied to your Google backup. Uninstalling the
-                app deletes it. We receive none of it.
+                app deletes it. We receive none of it. The one thing that can reach us without an account is a crash report (see{" "}
+                <a href="#crash-reports">Crash reports</a>), which describes the error, never your content.
               </p>
               <p className="callout">
                 Even without an account, a few features contact other services directly from your phone. They are listed in{" "}
-                <a href="#third-parties">Who else is involved</a>: font downloads, images you pin from web links, and the
-                password check if you create an account.
+                <a href="#third-parties">Who else is involved</a>: font downloads, images you pin from web links, address search
+                for place reminders, and the password check if you create an account.
               </p>
             </>
           ),
@@ -109,7 +115,8 @@ export default async function PrivacyPage() {
                 </li>
                 <li>
                   <strong>Profile details</strong> you choose to enter, such as display name, motto and location (a place name you
-                  type; NOTtEodo does not use your device&rsquo;s location).
+                  type). Your saved places and your device&rsquo;s location are not synced (see{" "}
+                  <a href="#places">Place reminders and your location</a>).
                 </li>
               </ul>
               <h3>End-to-end encryption passphrase</h3>
@@ -185,6 +192,40 @@ export default async function PrivacyPage() {
           ),
         },
         {
+          id: "places",
+          title: "Place reminders and your location",
+          body: (
+            <>
+              <p>
+                Place reminders are off until you save a place in Settings → Places &amp; automations. To notice when you arrive at,
+                leave or stay at a saved place, even with the app closed, the app asks for your location and then for
+                &ldquo;Allow all the time&rdquo; (background location). Android watches the saved areas for the app (geofencing,
+                through Google Play services on your phone) and tells it when you cross one.
+              </p>
+              <ul>
+                <li>
+                  <strong>Stays on your phone:</strong> your saved places (name, coordinates, radius), your reminder rules, and every
+                  location reading. None of it is synced, uploaded or sent to us, and nothing keeps a history of where you have been.
+                </li>
+                <li>
+                  <strong>Address search:</strong> when you search for an address, or the app names a spot you saved from where you
+                  are, the text you typed or that spot&rsquo;s coordinates go to your phone&rsquo;s geocoding service (on most
+                  Android phones, provided by Google) to look up the place. We do not receive them.
+                </li>
+                <li>
+                  <strong>Spoken reminders</strong> use your phone&rsquo;s own text-to-speech voices, which normally work offline. A
+                  voice marked &ldquo;needs internet&rdquo; sends the words it reads to the voice provider on your phone.
+                </li>
+              </ul>
+              <p>
+                You can turn location off at any time in Android settings, delete a place or its reminders in the app, or remove
+                them all by erasing the app&rsquo;s data. Without background location, place reminders work only while the app is
+                open.
+              </p>
+            </>
+          ),
+        },
+        {
           id: "feedback",
           title: "Feedback and support",
           body: (
@@ -198,6 +239,29 @@ export default async function PrivacyPage() {
           ),
         },
         {
+          id: "crash-reports",
+          title: "Crash reports",
+          body: (
+            <>
+              <p>
+                When the published app hits an error it cannot recover from, it sends a short technical report so our admins can
+                find and fix the problem. This happens with or without an account. A report contains:
+              </p>
+              <ul>
+                <li>the type of error, its message and the code location (stack trace), with email addresses and long numbers masked;</li>
+                <li>the screen you were on, the app version, and your device model and Android version;</li>
+                <li>a random identifier created by the app for this installation, so repeats of the same crash are counted once;</li>
+                <li>your account ID, if you are signed in.</li>
+              </ul>
+              <p>
+                It never contains your notes, tasks or other content. If you describe a problem on the crash screen, what you type
+                (and the email you give, if any) is sent with it. Only our admins can read reports. Deleting your account removes the
+                link between your account and any reports.
+              </p>
+            </>
+          ),
+        },
+        {
           id: "permissions",
           title: "Permissions the app asks for",
           body: (
@@ -208,6 +272,8 @@ export default async function PrivacyPage() {
                 ["Alarms & reminders (exact alarms)", "To deliver reminders at the exact minute you set", "When you set a timed reminder"],
                 ["Microphone", "Voice memos and dictation, only while you record", "When you first record"],
                 ["Biometrics", "To unlock the app or the Vault with your fingerprint or face, if you turn it on", "In Settings → Security & vault"],
+                ["Location (precise and approximate)", "To notice when you reach a place you saved, and to save a place from where you are", "When you first set up Places"],
+                ["Location all the time (background)", "So place reminders work while the app is closed; never used to keep a history of where you go", "Asked separately, after you allow location"],
                 ["Internet", "Sign-in, sync, cloud Nodo, fonts and pinned web images", "Only when those features are used"],
                 ["Run at start-up", "To set your reminders again after a restart, update or time-zone change", "Automatic"],
               ]}
@@ -242,6 +308,12 @@ export default async function PrivacyPage() {
                     "Downloading a font you pick that isn't built into the app",
                     "Your IP address and device type, as in any web request",
                     "Global",
+                  ],
+                  [
+                    "Your phone's geocoding service (usually Google)",
+                    "Looking up an address you search for, or naming a place you save from where you are",
+                    "The address text you type, or that place's coordinates",
+                    "Depends on the provider",
                   ],
                   [
                     "Have I Been Pwned",
@@ -326,6 +398,8 @@ export default async function PrivacyPage() {
                 ["Security log (sign-ins, vault unlocks, rate limits)", "365 days, deleted with your account"],
                 ["Rate-limit records", "1 day"],
                 ["Feedback", "Until resolved and no longer needed, at most 3 years, or until you delete your account"],
+                ["Crash reports", "While we investigate and fix the problem; deleting your account unlinks them from it"],
+                ["Saved places and place reminders", "On your phone only, until you delete them, erase the app's data or uninstall"],
                 ["Release-email subscribers", "Until you unsubscribe (then removed within 30 days); unconfirmed after 7 days"],
                 ["Download counter hashes", "2 days"],
               ]}

@@ -10,6 +10,7 @@ import { useTheme } from "@/lib/prefs";
 import { uploadQueue } from "./assets";
 import { live, place } from "./live";
 import { Movement } from "./dial";
+import { PlacePin } from "./place";
 import { Bars, Chips, Dust, Halo, Monogram3D, Motes, Orbit, Phone, Receipt3D, Seal } from "./objects";
 import { FX, sample, storyHour, sunAt, type Pose } from "./timeline";
 
@@ -67,6 +68,7 @@ export default function Journey() {
         <Chips />
         <Orbit />
         <Movement />
+        <PlacePin />
         <Bars />
         <Seal />
         <Receipt3D />
@@ -230,8 +232,10 @@ function Director() {
     // withdraws behind it, the object having come out of it, instead of poking out beneath.
     live.phoneScale = live.phone.s * (live.portrait ? 0.72 : 1);
     if (live.portrait) {
-      const yield_ = Math.max(live.fx.gears, live.fx.seal);
+      const yield_ = Math.max(live.fx.gears, live.fx.seal, live.fx.pin);
       live.phoneScale *= 1 - 0.62 * yield_;
+      // The pin's paper map is translucent, so the phone goes all the way back behind it.
+      live.phoneScale *= 1 - 0.9 * live.fx.pin;
       live.phoneWorld.y = THREE.MathUtils.lerp(live.phoneWorld.y, 0.62, yield_);
       live.phoneWorld.z -= 0.9 * yield_;
     }

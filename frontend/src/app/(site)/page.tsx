@@ -10,6 +10,7 @@ import { Ceremonies } from "@/components/film/ceremony";
 import { DailyEdition } from "@/components/film/edition";
 import { AskNodo, CaptureDemo, ChapterRail, Deal, HeroInk, PersonaPicker, StreakFill, StrikeBoard } from "@/components/film/interactive";
 import { FocusDial, HoldSeal, Memories, SpendSlider, SpinPad, TaskTicker, ViewSwitch } from "@/components/film/story";
+import { AutomationRules, PlacesDemo } from "@/components/film/places";
 import { Screenshot } from "@/components/shots/Screenshot";
 import { DownloadCta } from "@/components/site/DownloadCta";
 import { CustomizationStudio } from "@/components/site/CustomizationStudio";
@@ -39,6 +40,7 @@ const ACTS = [
   { id: "plan", label: "Plan", time: "10:15" },
   { id: "focus", label: "Focus", time: "11:30" },
   { id: "money", label: "Money", time: "13:20" },
+  { id: "places", label: "Places", time: "18:10" },
   { id: "ceremony", label: "Ceremonies", time: "19:45" },
   { id: "evening", label: "Ritual", time: "21:30" },
   { id: "nodo", label: "Nodo", time: "22:00" },
@@ -271,6 +273,7 @@ export default async function Home() {
       <Act id="plan" n="VI" word="TODAY" title="Cross it off. Feel it." italic={["Feel"]} visual={<Screenshot screen="tasks" />}>
         <p className="t-lede">Write tasks the way you&rsquo;d say them. Finishing one draws an ink line through it. Go on:</p>
         <TaskTicker items={["Call the bank about the card", "Submit the lab report", "Book train to Pune", "Water the plants"]} />
+        <AutomationRules />
       </Act>
 
       <Act id="focus" n="VII" word="FOCUS" title="Time, well kept." italic={["well", "kept."]} visual={<Screenshot screen="focus" />}>
@@ -287,8 +290,24 @@ export default async function Home() {
       </Act>
 
       <Act
-        id="ceremony"
+        id="places"
         n="IX"
+        word="PLACES"
+        title="It remembers where you're going."
+        italic={["where", "you're", "going."]}
+        len={3}
+        visual={<Screenshot screen="tasks" />}
+      >
+        <p className="t-lede">
+          Save home, the gym, church or the market. Arrive, leave or stay a while, and NOTtEodo reminds you, reads it aloud, or
+          ticks the workout off because you showed up. Even with the app closed; your location never leaves the phone.
+        </p>
+        <PlacesDemo />
+      </Act>
+
+      <Act
+        id="ceremony"
+        n="X"
         word="CEREMONY"
         title="Every entry, a small ceremony."
         italic={["small", "ceremony."]}
@@ -303,20 +322,20 @@ export default async function Home() {
         <Ceremonies qr={receiptQr} />
       </Act>
 
-      <Act id="evening" n="X" night word="RITUAL" title="A small ritual, every evening." italic={["ritual,"]} className="act--evening" visual={<Screenshot screen="habits" />}>
+      <Act id="evening" n="XI" night word="RITUAL" title="A small ritual, every evening." italic={["ritual,"]} className="act--evening" visual={<Screenshot screen="habits" />}>
         <p className="t-lede">Close the day with a check-in. Hold, and oxblood wax pools; the monogram signet strikes, and your run grows by one.</p>
         <HoldSeal />
         <StreakFill />
       </Act>
 
-      <Act id="nodo" n="XI" night word="NODO" title="A companion that forgets on request." italic={["forgets"]} visual={<Screenshot screen="nodo" />}>
+      <Act id="nodo" n="XII" night word="NODO" title="A companion that forgets on request." italic={["forgets"]} visual={<Screenshot screen="nodo" />}>
         <AskNodo />
         <Memories />
       </Act>
 
       <Act
         id="privacy"
-        n="XII"
+        n="XIII"
         side="right"
         night
         word="YOURS"
@@ -335,7 +354,7 @@ export default async function Home() {
         </p>
       </Act>
 
-      <Act id="finale" n="XIII" word="TOMORROW" title="Your life, curated." italic={["curated."]} className="act--finale" len={2.8} visual={<Screenshot screen="home" />}>
+      <Act id="finale" n="XIV" word="TOMORROW" title="Your life, curated." italic={["curated."]} className="act--finale" len={2.8} visual={<Screenshot screen="home" />}>
         <p className="t-h3">
           Get <Wordmark /> for Android.
         </p>
@@ -367,7 +386,7 @@ export default async function Home() {
       <section className="section wrap home-sec" id="customize" aria-labelledby="custom-home-title">
         <SectionHead
           id="custom-home-title"
-          n="XIV"
+          n="XV"
           time="Any hour"
           label="Settings"
           title="Make every part yours."
@@ -383,7 +402,7 @@ export default async function Home() {
       </section>
 
       <section className="section wrap home-sec why-wrap" aria-labelledby="why-title">
-        <SectionHead id="why-title" n="XV" time="Every day" label="Why people switch" title="Calm, private, and yours to leave." italic={["yours"]} />
+        <SectionHead id="why-title" n="XVI" time="Every day" label="Why people switch" title="Calm, private, and yours to leave." italic={["yours"]} />
         <div className="why">
           {[
             ["Private", "No account needed. Everything is encrypted on your phone; we never see it unless you sync via native Google picker or passphrase."],

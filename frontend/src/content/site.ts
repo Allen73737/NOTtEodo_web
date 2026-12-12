@@ -32,7 +32,7 @@ export type Module = {
   benefits: [string, string, string];
   shot?: ShotScreen;
   /** Recreated illustration shown when no real screenshot exists. */
-  illustration?: "customization" | "widgets" | "vault" | "shopping" | "wardrobe" | "capture" | "rewards" | "notifications" | "sync";
+  illustration?: "customization" | "widgets" | "vault" | "shopping" | "wardrobe" | "capture" | "rewards" | "notifications" | "sync" | "places" | "automations";
   related: string[];
   personas: Partial<Record<Persona, number>>;
   set: "workspace" | "life" | "system";
@@ -46,10 +46,10 @@ export const modules: Module[] = [
     icon: "NotebookPen",
     line: "Your thoughts, connected.",
     summary:
-      "A notebook that links itself. Organise notes in launcher-style folders with mini previews and folder tabs, map your links, and ask your notes questions.",
+      "A notebook that links itself. Organise notes in launcher-style folders with mini previews and folder tabs, map your links, and ask your notes questions. Ask AI can turn them into tasks or a fresh summary note.",
     benefits: [
       "Launcher-style folders with 4-note previews, dedicated tabs, and group menus.",
-      "Ask your notes: answers point straight back to the note they came from.",
+      "Ask your notes, then make tasks from them or save a summary note, in one tap.",
       "Deleting a note tears it away like paper, and it waits in the Bin.",
     ],
     shot: "notes",
@@ -66,8 +66,8 @@ export const modules: Module[] = [
     summary:
       "Write a task the way you'd say it: “call mom tomorrow 5pm”. NOTtEodo picks out the time. Normal, high or urgent; Today, Upcoming, Anytime and Done; and finishing one draws an ink line through it.",
     benefits: [
-      "Plain-words entry understands dates and times.",
-      "Today, Upcoming, Anytime and Done, nothing more.",
+      "Plain-words entry understands dates and times, and a half-written task is kept as a draft.",
+      "Finished tasks leave Home after a day; they stay in Done and your history.",
       "An ink strike for every finished task, and a seal when the day is done.",
     ],
     shot: "tasks",
@@ -288,11 +288,47 @@ export const modules: Module[] = [
     icon: "BellRing",
     line: "On time, every time.",
     summary:
-      "Reminders at the exact minute you set, daily nudges you can tune, and quiet hours. Reminders are set again after a restart or a timezone change.",
-    benefits: ["Reminders at the exact minute.", "Quiet hours.", "Set again after a restart."],
+      "Reminders at the exact minute you set, daily nudges you can tune, and quiet hours. Reminders are set again after a restart or a timezone change, and place reminders find you when you arrive.",
+    benefits: ["Reminders at the exact minute.", "Quiet hours, and a kill switch for everything.", "Set again after a restart, or when you reach a place."],
     illustration: "notifications",
-    related: ["planner", "tasks", "habits"],
+    related: ["places", "tasks", "habits"],
     personas: { professionals: 2, students: 2 },
+    set: "system",
+  },
+  {
+    slug: "places",
+    name: "Places",
+    guide: "places",
+    icon: "MapPin",
+    line: "It remembers where you're going.",
+    summary:
+      "Save home, the gym, church or the market in town. When you arrive, leave or stay a while, NOTtEodo reminds you, reads it aloud in your phone's own voice, or ticks the task or habit off because you showed up, even with the app closed. Your location never leaves the phone.",
+    benefits: [
+      "Arrive, leave, or stay ten minutes: a drive-past never counts.",
+      "Ticks off the workout or the prayer because you were there.",
+      "Reads your shopping list aloud at the shop, in a voice you choose.",
+    ],
+    illustration: "places",
+    related: ["automations", "habits", "shopping"],
+    personas: { professionals: 2, students: 2, travellers: 2 },
+    set: "system",
+  },
+  {
+    slug: "automations",
+    name: "Automations",
+    guide: "automations",
+    icon: "Workflow",
+    line: "It runs itself, quietly.",
+    summary:
+      "Unfinished tasks carry over, \"TODO\" lines in a note become tasks, free time is planned each morning, the shopping list restocks itself and new trips get a packing list. Write your own: when I add a task with \"urgent\", make it High.",
+    benefits: [
+      "Carry-over, tasks from notes and a planned morning, all switchable.",
+      "Habits that tick themselves: write in the journal, and it counts.",
+      "Your own rules: when this happens, then do that.",
+    ],
+    illustration: "automations",
+    related: ["places", "tasks", "notes"],
+    personas: { professionals: 3, students: 2 },
     set: "system",
   },
   {

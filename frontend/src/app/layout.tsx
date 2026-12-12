@@ -17,6 +17,7 @@ import "@/styles/pages.css";
 import "@/styles/studio.css";
 import "@/styles/editorial.css";
 import "@/styles/folio.css";
+import "@/styles/places.css";
 import "@/styles/mobile.css";
 
 export const metadata: Metadata = {

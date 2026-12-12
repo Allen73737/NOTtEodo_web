@@ -11,7 +11,7 @@
  */
 export type V3 = [number, number, number];
 export type Pose = { p: V3; r: V3; s: number; v: number };
-export type Fx = "chips" | "orbit" | "gears" | "bars" | "seal" | "motes" | "halo" | "receipt";
+export type Fx = "chips" | "orbit" | "gears" | "bars" | "seal" | "motes" | "halo" | "receipt" | "pin";
 type Scene = { phone: Pose; mono: Pose; fx: Partial<Record<Fx, number>> };
 export type Key = { from: Scene; to: Scene; screens: string[] };
 
@@ -78,6 +78,13 @@ export const KEYS: Record<string, Key> = {
     to: { mono: away, phone: pose([-0.48, 0.0, 0.2], [0.02, 2 * TAU + 0.2, 0], 0.98), fx: { bars: 1 } },
     screens: ["expenses@cards", "expenses@editorial"],
   },
+  // Places: the phone steps back to the side and a map pin drops out of it onto a small paper map,
+  // where geofence rings pulse: a saved place, listening for you to arrive.
+  places: {
+    from: { mono: away, phone: pose([0.9, -0.55, -1.3], [0.08, 2 * TAU + 0.2, 0.04], 0.6), fx: { pin: 1 } },
+    to: { mono: away, phone: pose([0.86, -0.5, -1.2], [0.04, 2 * TAU + 0.45, 0.02], 0.62), fx: { pin: 1 } },
+    screens: ["tasks"],
+  },
   // Ceremonies: the stage is in the copy column, so the phone crosses to the right, sits a little
   // low and turns slowly while a thermal receipt prints up out of its top edge and arcs over it.
   ceremony: {
@@ -122,6 +129,7 @@ const HOURS: Record<string, number> = {
   plan: 10.25,
   focus: 11.5,
   money: 13.3,
+  places: 18.17,
   ceremony: 19.75,
   evening: 21.5,
   nodo: 22,
@@ -144,7 +152,7 @@ export function sunAt(hour: number) {
   return { day, up: Math.sin(day * Math.PI), isDay: h >= 5.5 && h <= 19.5 };
 }
 
-export const FX: Fx[] = ["chips", "orbit", "gears", "bars", "seal", "motes", "halo", "receipt"];
+export const FX: Fx[] = ["chips", "orbit", "gears", "bars", "seal", "motes", "halo", "receipt", "pin"];
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (t: number) => t * t * (3 - 2 * t);

@@ -52,9 +52,11 @@ export default function DataSafetyPage() {
                 ["Photos (Photos and videos)", Y, N, "Yes: only if you add them and sync", "App functionality"],
                 ["Voice or sound recordings (Audio)", Y, N, "Yes", "App functionality (sync, transcription)"],
                 ["In-app messages: chats with Nodo, feedback (Messages / App activity)", Y, N, "Yes", "App functionality, developer communications"],
-                ["Crash logs and diagnostics", N, N, "", "Not collected: no crash or analytics SDKs"],
-                ["Device or other IDs, advertising ID", N, N, "", "Not collected"],
-                ["Location", N, N, "", "Not collected. Photo location data is stripped on upload"],
+                ["Crash logs (App info and performance)", Y, N, "No: sent automatically when the published app crashes", "Analytics: finding and fixing crashes (no crash or analytics SDKs)"],
+                ["Diagnostics: device model, Android and app version (App info and performance)", Y, N, "No: sent with a crash report", "Analytics: finding and fixing crashes"],
+                ["Device or other IDs: a random install ID made by the app", Y, N, "No: sent with a crash report", "Analytics: counting a repeated crash once"],
+                ["Advertising ID", N, N, "", "Not collected"],
+                ["Location (approximate and precise)", N, N, "", "Not collected: place reminders use it on your phone only, and it is never sent to us. Photo location data is stripped on upload"],
                 ["Contacts, SMS, call logs, web history", N, N, "", "Not collected"],
               ]}
             />

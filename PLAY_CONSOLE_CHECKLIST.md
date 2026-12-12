@@ -20,7 +20,7 @@ Answers derived from the app's code (docs/APP_AUDIT.md) and the decisions in OPE
 | **Privacy policy** | `https://[DOMAIN]/privacy` |
 | **App access** | "All or some functionality is restricted" → No. Everything works without an account. For reviewers who want to test sync and Nodo, provide a test account in the *App access* form only (never in the repo): Settings → Account & sync → Sign in with the test email/password. |
 | **Ads** | No, the app does not contain ads |
-| **Content rating** | Category: Utility, productivity, communication or other. Violence, sexuality, language, controlled substances, gambling: all No. User-generated content shared with other users: **No** (no social features). Shares location: No. Digital purchases: No. AI-generated content: **Yes**, Nodo writes text answers for the user only; no sharing between users. Expected result: Everyone / PEGI 3 / IARC 3+ |
+| **Content rating** | Category: Utility, productivity, communication or other. Violence, sexuality, language, controlled substances, gambling: all No. User-generated content shared with other users: **No** (no social features). Shares location: No (place reminders use location on the device only). Digital purchases: No. AI-generated content: **Yes**, Nodo writes text answers for the user only; no sharing between users. Expected result: Everyone / PEGI 3 / IARC 3+ |
 | **Target audience and content** | **13–15, 16–17, 18+** (not under 13; see D12). Appeal to children: No. Store listing does not target children. |
 | **News app** | No |
 | **COVID-19 contact tracing** | No |
@@ -50,9 +50,21 @@ Answers derived from the app's code (docs/APP_AUDIT.md) and the decisions in OPE
 | Calendar → Calendar events (created in the app) | ✓ | ✗ | no | Optional (sync) | App functionality |
 | App activity → Other user-generated content (notes, tasks, journal…) | ✓ | ✗ | no | Optional (sync) | App functionality |
 | App activity → In-app search history | ✗ | | | | |
-| App info and performance (crash logs, diagnostics) | ✗ | | | | No crash/analytics SDKs |
-| Device or other IDs | ✗ | | | | |
-| Location | ✗ | | | | |
+| App info and performance → Crash logs | ✓ | ✗ | no | Required (sent automatically by release builds) | Analytics |
+| App info and performance → Diagnostics (device model, Android and app version) | ✓ | ✗ | no | Required (with a crash report) | Analytics |
+| Device or other IDs (random install ID made by the app, sent with crash reports) | ✓ | ✗ | no | Required (with a crash report) | Analytics |
+| Location → Approximate / Precise | ✗ | | | | Used on the phone only for place reminders; never sent to us |
+
+Crash reports go through our own `report_crash()` function in Supabase (no crash or analytics SDK). Address search for Places uses Android's `Geocoder`, a platform API that the phone's geocoding provider (usually Google Play services) serves; the app does not send location to us.
+
+### Location permissions declaration (needed before the next release)
+
+The app now requests `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` and `ACCESS_BACKGROUND_LOCATION` for place reminders. Play requires the **Sensitive app permissions → Location permissions** declaration for background location:
+
+- **Core feature:** place reminders. When you arrive at, leave or stay at a place you saved (home, the gym, a shop), the app reminds you, reads it aloud, or ticks off a task or habit, even with the app closed.
+- **Why background:** geofence transitions are delivered while the app is not on screen; without background access the feature only works while the app is open.
+- **Prominent disclosure:** the Places screen explains it before Android asks ("NOTtEodo needs your location to know when you reach a saved place… Your location never leaves the phone."), in two steps.
+- **Video:** a short screen recording of saving a place, granting "Allow all the time", and a reminder firing on arrival.
 
 "Shared" is ✗ throughout: Supabase, Cloudinary, Groq and Resend are service providers processing on our behalf, which Play does not count as sharing.
 
@@ -93,6 +105,9 @@ Wardrobe and outfits, trips with packing lists and shared costs, a journal you c
 
 NODO
 A companion that knows your day, can add tasks, notes and expenses for you, and remembers what you tell it. You can read and erase every memory. Without an account, Nodo answers on your phone from your own items.
+
+PLACES AND AUTOMATIONS
+Save home, the gym or the market and NOTtEodo reminds you when you get there, reads it aloud in your phone's own voice, or ticks off the workout because you showed up, even with the app closed. Your location never leaves the phone. Automations carry over unfinished tasks, turn "TODO" lines in notes into tasks, plan free time, restock the shopping list and run your own when-this-then-that rules.
 
 HOME-SCREEN WIDGETS
 Sticky memo, checklist, Polaroid pin, outfit of the day, budget meter, voice memo, boarding pass and focus clock.
