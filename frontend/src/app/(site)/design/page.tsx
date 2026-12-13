@@ -10,6 +10,7 @@ import { Reveal } from "@/motion/primitives";
 export const metadata: Metadata = {
   title: "Design language",
   description: "NOTtEodo's Ivory & Oxblood palette in both modes, its type, its motion library and its two views.",
+  alternates: { canonical: "/design" },
 };
 
 const showcase = ["canvas", "surface", "sheet", "hairline", "text", "text-muted", "accent", "accent-fill", "rosewood", "clay", "noir", "bronze"] as const;

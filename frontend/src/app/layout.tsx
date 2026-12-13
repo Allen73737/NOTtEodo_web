@@ -27,7 +27,13 @@ export const metadata: Metadata = {
     "A private, offline-first daily organiser for Android: notes, tasks, planner, habits, focus, expenses, wardrobe, travel, journal and moodboards in one calm app. Free, no ads, no trackers.",
   applicationName: "NOTtEodo",
   authors: [{ name: IDENTITY.developer }],
-  openGraph: { type: "website", siteName: "NOTtEodo", locale: "en_IN" },
+  // The default share card; pages with their own openGraph images keep theirs.
+  openGraph: {
+    type: "website",
+    siteName: "NOTtEodo",
+    locale: "en_IN",
+    images: [{ url: "/posters/og/og-default-light.png", width: 1200, height: 630, alt: "NOTtEodo: Notes. Tasks. Life." }],
+  },
   twitter: { card: "summary_large_image" },
   formatDetection: { telephone: false },
   icons: {

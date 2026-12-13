@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Helpful } from "@/components/site/Helpful";
+import { Breadcrumbs } from "@/components/site/JsonLd";
 import { PageHeader } from "@/components/site/PageHeader";
 import { ReadMemory } from "@/components/site/ReadMemory";
 import { TocSpy } from "@/components/site/TocSpy";
@@ -31,6 +32,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
+      <Breadcrumbs items={[{ name: "Guides", path: "/guides" }, { name: g.title, path: `/guides/${g.slug}` }]} />
       <PageHeader eyebrow="Guide" title={g.title} lede={g.lede} />
       <article className="prose-wrap legal__body toc-host">
         <nav className="guide-toc" aria-labelledby="steps" data-toc>

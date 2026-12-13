@@ -29,6 +29,16 @@ export function JsonLd({ release }: { release: Release | null }) {
       logo: `${siteUrl}/icon-512.png`,
       sameAs: [GITHUB_URL],
     },
+    // Names the site for search results, so they read "NOTtEodo" rather than the domain.
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: "NOTtEodo",
+      alternateName: ["NOTtEodo: Notes. Tasks. Life.", "Notteodo"],
+      url: siteUrl,
+      inLanguage: "en-IN",
+      publisher: { "@type": "Organization", name: "NOTtEodo", url: siteUrl },
+    },
   ];
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
 }
