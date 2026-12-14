@@ -9,7 +9,7 @@ import { Reveal } from "@/motion/primitives";
 export const metadata: Metadata = {
   title: "Customization & Settings",
   description:
-    "Make NOTtEodo yours: two views, 5 accent inks, 9 typefaces per module, 31 opt-in craft animations, custom audio, configurable dock & home screen, and full privacy locks.",
+    "Make NOTtEodo yours: two views, 5 accent inks, 9 typefaces per module, 31 opt-in craft animations, your own sounds, dock and home screen, and privacy locks.",
   alternates: { canonical: "/customize" },
 };
 
