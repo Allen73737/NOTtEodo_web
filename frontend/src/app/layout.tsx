@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: "NOTtEodo: Notes. Tasks. Life.", template: "%s · NOTtEodo" },
   description:
-    "A private, offline-first daily organiser for Android: notes, tasks, planner, habits, focus, expenses, wardrobe, travel, journal and moodboards in one calm app. Free, no ads, no trackers.",
+    "A private, offline-first daily organiser for Android: notes, tasks, planner, habits, expenses, travel and journal in one calm app. Free, no ads, no trackers.",
   applicationName: "NOTtEodo",
   authors: [{ name: IDENTITY.developer }],
   // The default share card; pages with their own openGraph images keep theirs.
