@@ -4,6 +4,7 @@ import { ActionButton } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin";
 import type { Release } from "@/lib/db/types";
 import { formatBytes, formatDate } from "@/lib/format";
+import { isGithubReleaseUrl } from "@/lib/release-url";
 import { deleteRelease, emailSubscribers, updateRelease } from "../actions";
 import { Uploader } from "./Uploader";
 
@@ -23,7 +24,7 @@ export default async function ReleasesPage() {
       <AdminHead
         cap="Releases & APK"
         title="Releases & APK"
-        lede="Upload → review → publish. Publishing a stable release as latest updates the website instantly over Realtime and sets latest_version_code for the app's update check."
+        lede="Inspect → attach GitHub Release (or Supabase fallback) → publish. Publishing a stable release as latest updates the website instantly over Realtime and sets latest_version_code for the app's update check."
       />
       <Panel cap="New release" note="Checked in your browser before anything uploads.">
         <Uploader latestVersionCode={latestCode} lastCert={lastCert} posters={posters} />
@@ -51,7 +52,14 @@ export default async function ReleasesPage() {
                       <strong>{r.version_name}</strong>{" "}
                       <span className="t-num muted">({r.version_code})</span>
                       <br />
-                      <span className="t-label">{formatDate(r.published_at ?? r.created_at)}</span>
+                      <span className="t-label">
+                        {formatDate(r.published_at ?? r.created_at)} ·{" "}
+                        {isGithubReleaseUrl(r.file_path) ? (
+                          <a href={r.file_path} target="_blank" rel="noopener noreferrer">GitHub Release</a>
+                        ) : (
+                          "Supabase"
+                        )}
+                      </span>
                     </td>
                     <td>{r.channel}</td>
                     <td className="t-num">{formatBytes(r.file_size_bytes)}</td>
@@ -102,7 +110,11 @@ export default async function ReleasesPage() {
                           <ActionButton
                             className="btn btn-quiet"
                             action={deleteRelease.bind(null, r.id, r.file_path)}
-                            confirm={`Delete draft ${r.version_name} and its file?`}
+                            confirm={
+                              isGithubReleaseUrl(r.file_path)
+                                ? `Delete draft ${r.version_name}? (The APK asset stays on GitHub Releases.)`
+                                : `Delete draft ${r.version_name} and its file?`
+                            }
                           >
                             Delete
                           </ActionButton>

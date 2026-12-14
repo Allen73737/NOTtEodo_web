@@ -7,6 +7,7 @@ import { emailHtml, releaseEmail, sendEmail } from "@/lib/email";
 import { siteUrl } from "@/lib/env";
 import { randomToken, sha256Hex } from "@/lib/hash";
 import { TAGS } from "@/lib/platform";
+import { isGithubReleaseUrl, isSupabaseApkPath, isValidReleaseFilePath } from "@/lib/release-url";
 import { supabaseService } from "@/lib/supabase/server";
 
 /**
@@ -176,7 +177,7 @@ const releaseSchema = z.object({
   version_name: z.string().regex(/^\d+\.\d+\.\d+([-+][0-9A-Za-z.-]+)?$/),
   version_code: z.number().int().positive(),
   channel: z.enum(["stable", "beta"]),
-  file_path: z.string().regex(/^NOTtEodo-[0-9A-Za-z.+-]+\.apk$/),
+  file_path: z.string().refine(isValidReleaseFilePath, "Must be a GitHub Releases .apk URL or valid APK filename."),
   file_size_bytes: z.number().int().positive(),
   sha256: z.string().regex(/^[0-9a-f]{64}$/),
   signing_cert_sha256: z.string().regex(/^[0-9A-F:]{95}$/).nullable(),
@@ -213,10 +214,40 @@ export async function updateRelease(id: string, patch: { is_published?: boolean;
   });
 }
 
+export async function verifyGithubReleaseAsset(url: string): Promise<Result> {
+  return run(async () => {
+    await requireAdmin();
+    const clean = z
+      .string()
+      .refine(
+        isGithubReleaseUrl,
+        "Enter a valid GitHub Releases .apk URL (https://github.com/<owner>/<repo>/releases/download/<tag>/<file>.apk).",
+      )
+      .parse(url.trim());
+    let res = await fetch(clean, { method: "HEAD", redirect: "follow", cache: "no-store", signal: AbortSignal.timeout(10_000) });
+    if (res.status === 405 || res.status === 501) {
+      res = await fetch(clean, {
+        method: "GET",
+        headers: { Range: "bytes=0-0" },
+        redirect: "follow",
+        cache: "no-store",
+        signal: AbortSignal.timeout(10_000),
+      });
+    }
+    const rangeTotal = res.status === 206 ? res.headers.get("content-range")?.split("/")[1] : null;
+    const rawLength = rangeTotal ?? res.headers.get("content-length");
+    const contentLength = rawLength && /^\d+$/.test(rawLength) ? Number(rawLength) : null;
+    return { ok: true, data: { reachable: res.ok, status: res.status, contentLength } };
+  });
+}
+
 export async function deleteRelease(id: string, filePath: string): Promise<Result> {
   return run(async () => {
     const { sb } = await requireAdmin({ recentAuthMinutes: RECENT });
-    await sb.storage.from("apk-releases").remove([z.string().regex(/^NOTtEodo-[0-9A-Za-z.+-]+\.apk$/).parse(filePath)]);
+    const cleanPath = z.string().refine(isValidReleaseFilePath, "Invalid release file path.").parse(filePath);
+    if (isSupabaseApkPath(cleanPath)) {
+      await sb.storage.from("apk-releases").remove([cleanPath]);
+    }
     const { error } = await sb.from("app_releases").delete().eq("id", z.uuid().parse(id));
     if (error) return fail(error.message);
     revalidateTag(TAGS.releases, "max");

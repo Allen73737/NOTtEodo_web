@@ -93,6 +93,23 @@ describe("app_releases", () => {
   it("ordinary users cannot insert releases", async () => {
     await fails(user((q) => q.query(release(30))), /row-level security/);
   });
+  it("accepts a GitHub Releases APK URL and rejects arbitrary external URLs", async () => {
+    await admin(async (q) => {
+      await q.query(
+        `INSERT INTO app_releases (version_name, version_code, file_path, file_size_bytes, sha256, is_published, is_latest)
+         VALUES ('1.0.50', 50, 'https://github.com/Allen73737/NOTtEodo/releases/download/v1.0.50/NOTtEodo-1.0.50.apk', 50737091, '${H("d")}', true, true)`,
+      );
+      await q.exec("SAVEPOINT bad_url");
+      await fails(
+        q.query(
+          `INSERT INTO app_releases (version_name, version_code, file_path, file_size_bytes, sha256)
+           VALUES ('1.0.51', 51, 'https://evil.example/NOTtEodo-1.0.51.apk', 1000, '${H("e")}')`,
+        ),
+        /check constraint/,
+      );
+      await q.exec("ROLLBACK TO SAVEPOINT bad_url");
+    });
+  });
   it("counts a download once per hashed client per day without auditing it", async () => {
     await admin(async (q) => {
       const r = await q.query<{ id: string }>(release(40));

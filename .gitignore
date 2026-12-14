@@ -10,6 +10,7 @@ frontend/.env*
 backend/.env*
 !backend/.env.example
 .vercel/
+backend/supabase/.temp/
 coverage/
 playwright-report/
 test-results/

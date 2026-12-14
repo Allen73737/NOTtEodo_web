@@ -14,7 +14,7 @@ One backend, one identity, one set of tokens, one content source. This document 
                          │   nodo_app_insights (admin review)   release_subscribers (server only)             │
                          │                                      admin_invites  admin_audit_log (trigger only) │
                          │  Edge functions: ai-assist · delete-account · cloudinary-sign · rag-embedder · ... │
-                         │  Storage: apk-releases (public read, admin write)                                  │
+                         │  Releases: GitHub Releases APK URLs (or legacy Storage: apk-releases)             │
                          │  Realtime: app_releases · announcements · platform_config                          │
                          └────────────────────────────────────────────────────────────────────────────────────┘
         │                                   │                                        │

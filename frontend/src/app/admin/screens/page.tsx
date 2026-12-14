@@ -21,7 +21,7 @@ const FLOWS = [
     steps: [
       "Admin drops APK",
       "Checked in browser",
-      "TUS upload → apk-releases",
+      "Attach GitHub Release (or TUS fallback)",
       "Publish as latest",
       "Website live + app update check",
     ],

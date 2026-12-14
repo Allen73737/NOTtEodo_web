@@ -20,8 +20,8 @@
 ## Publish an APK
 1. Build a release APK signed with the app signing key (never debug-signed).
 2. Admin → **Releases & APK** → drop the APK. The browser checks package, versionCode (must be higher) and signing certificate (warns on change), and computes the SHA-256.
-3. Add release notes and an optional poster → **Upload** (resumable; pause/resume) → the release is saved as a draft.
-4. **Publish as latest**. The website updates live; `latest_version_code` updates for the app's update check.
+3. Click **Create release on GitHub** (or run the copied `gh release create` command) to attach the APK to GitHub Releases ($0, unlimited bandwidth), click **Verify URL**, then click **Save draft**. (Legacy <50 MB builds can still use the Supabase Storage fallback tab.)
+4. **Publish as latest**. The website updates live and `/api/download/<id>` redirects directly to the GitHub Release asset; `latest_version_code` updates for the app's update check.
 5. Optional: **Email subscribers**.
 
 ## Roll back a release

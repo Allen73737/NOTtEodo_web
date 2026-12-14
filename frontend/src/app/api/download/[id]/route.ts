@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { env, hasSupabase } from "@/lib/env";
 import { sha256Hex } from "@/lib/hash";
+import { resolveDownloadTarget } from "@/lib/release-url";
 
 export const runtime = "edge";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -42,7 +43,8 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
     }).catch(() => undefined);
   }
 
-  const target = `${base}/storage/v1/object/public/apk-releases/${encodeURIComponent(release.file_path)}`;
+  const target = resolveDownloadTarget(release.file_path, base);
+  if (!target) return NextResponse.redirect(new URL("/download?missing=1", req.url), 302);
   return NextResponse.redirect(target, {
     status: 302,
     headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" },
