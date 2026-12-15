@@ -440,11 +440,11 @@ html.js:not(.reduced) [data-reveal].is-in > :nth-child(n + 7) { animation-delay:
   display: grid;
   justify-items: center;
   gap: 18px;
-  color: var(--c-inverse-text);
+  /* The sheets are always dark (ink, then oxblood), so the name and the N are always linen,
+     whatever the theme: never a theme token that turns dark. */
+  color: var(--c-linen);
+  text-shadow: 0 2px 24px rgb(0 0 0 / 0.35);
   opacity: 0;
-}
-:root[data-mode="dark"] .curtain__body {
-  color: var(--c-text);
 }
 .curtain.is-covering .curtain__body {
   animation: curtain-body-in 380ms var(--e-silk) 140ms forwards;

@@ -471,3 +471,11 @@ html.reduced [data-reveal] {
     font-size: 0.8em;
   }
 }
+
+/* Google's own sign-in button (GoogleSignIn): centred, the height of our buttons while it loads. */
+.gsi-box {
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+  color-scheme: normal;
+}

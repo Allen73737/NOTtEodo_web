@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
+import { GoogleSignIn } from "@/components/auth/GoogleSignIn";
 import { breachCount, evaluatePassword } from "@/lib/password-policy";
 import { supabaseBrowser } from "@/lib/supabase/client";
 
@@ -24,24 +25,6 @@ function ErrorText({ msg }: { msg: string | null }) {
       {msg}
     </p>
   ) : null;
-}
-
-function GoogleButton({ next }: { next: string }) {
-  const sb = supabaseBrowser();
-  return (
-    <button
-      type="button"
-      className="btn btn-ghost"
-      onClick={() =>
-        sb?.auth.signInWithOAuth({
-          provider: "google",
-          options: { redirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
-        })
-      }
-    >
-      Continue with Google
-    </button>
-  );
 }
 
 export function SignInForm() {
@@ -119,7 +102,7 @@ export function SignInForm() {
       <button className="btn" disabled={busy}>
         {busy ? "Signing in" : "Sign in"}
       </button>
-      <GoogleButton next={next} />
+      <GoogleSignIn next={next} onSignedIn={afterPassword} />
       <p className="t-label" style={{ margin: 0 }}>
         <Link href="/auth/reset">Forgot password</Link> · <Link href={`/auth/sign-up?next=${encodeURIComponent(next)}`}>Create an account</Link>
       </p>
@@ -165,6 +148,7 @@ async function passwordProblem(pw: string, email: string) {
 
 export function SignUpForm() {
   const sb = supabaseBrowser();
+  const router = useRouter();
   const next = safeNext(useSearchParams().get("next"));
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
@@ -226,7 +210,13 @@ export function SignUpForm() {
       <button className="btn" disabled={busy}>
         {busy ? "Creating" : "Create account"}
       </button>
-      <GoogleButton next={next} />
+      <GoogleSignIn
+        next={next}
+        onSignedIn={() => {
+          router.replace(next);
+          router.refresh();
+        }}
+      />
       <p className="t-label" style={{ margin: 0 }}>
         By creating an account you accept the <Link href="/terms">terms</Link> and <Link href="/privacy">privacy policy</Link>.
         Already have one? <Link href="/auth/sign-in">Sign in</Link>

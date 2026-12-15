@@ -66,9 +66,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <head>
         <meta name="theme-color" content={colors.light.canvas} />
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="grain">
+        {/* The theme script opens <body> rather than sitting in <head>: it still runs before anything
+            paints, and <head> is left with only tags React hoists and never has to find again. Hosts
+            add their own nodes to <head> (Netlify puts a comment and a line break after the charset),
+            and a stray node there stops React matching a head script, so it would throw the server
+            page away, render it again and wipe the theme and `js` marks off <html>. */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {children}
         <Toaster position="bottom-center" toastOptions={{ className: "toast" }} />
       </body>
