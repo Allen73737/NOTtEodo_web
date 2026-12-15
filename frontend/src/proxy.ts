@@ -21,18 +21,20 @@ export async function proxy(req: NextRequest) {
   const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
   const supabaseWs = supabase.replace(/^https/, "wss");
   const dev = process.env.NODE_ENV !== "production";
-  // The release uploader hashes the APK with WebAssembly (hash-wasm) in the browser. 'wasm-unsafe-eval'
-  // lets a page compile WebAssembly and nothing else (no eval of JavaScript), and only admin pages get it.
-  const wasm = url.pathname.startsWith("/admin") ? " 'wasm-unsafe-eval'" : "";
-
-  // Google's sign-in button (components/auth/GoogleSignIn) loads its script, styles and chooser from here.
-  const gsi = url.pathname.startsWith("/auth") ? " https://accounts.google.com" : "";
+  // A page keeps the policy of the document it was first loaded as, and the site moves between pages
+  // without reloading (the Admin button, signing in, the nav). So the allowances the signed-in pages
+  // need are on every page, not only on the page that uses them:
+  //  - the release uploader hashes the APK with WebAssembly (hash-wasm): 'wasm-unsafe-eval' lets a page
+  //    compile WebAssembly and nothing else (JavaScript eval stays blocked);
+  //  - Google's sign-in button (components/auth/GoogleSignIn) loads its script, styles and chooser from Google.
+  const wasm = " 'wasm-unsafe-eval'";
+  const gsi = " https://accounts.google.com";
 
   const csp = [
     "default-src 'self'",
     nonce
       ? `script-src 'self' 'nonce-${nonce}' '${THEME_SCRIPT_HASH}' 'strict-dynamic'${wasm}${dev ? " 'unsafe-eval'" : ""}`
-      : `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
+      : `script-src 'self' 'unsafe-inline'${wasm}${dev ? " 'unsafe-eval'" : ""}`,
     `style-src 'self' 'unsafe-inline'${gsi}`,
     `img-src 'self' data: blob: ${supabase}`,
     "font-src 'self'",
