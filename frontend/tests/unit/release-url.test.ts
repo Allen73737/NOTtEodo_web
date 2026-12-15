@@ -8,6 +8,7 @@ import {
   normalizeApkAssetName,
   normalizeGithubTag,
   resolveDownloadTarget,
+  sanitizeApkFileName,
 } from "@/lib/release-url";
 
 describe("release-url", () => {
@@ -52,5 +53,20 @@ describe("release-url", () => {
       "https://proj.supabase.co/storage/v1/object/public/apk-releases/NOTtEodo-1.2.0.apk",
     );
     expect(resolveDownloadTarget("https://evil.example/x.apk", "https://proj.supabase.co")).toBe("");
+  });
+});
+
+describe("sanitizeApkFileName", () => {
+  it("keeps a clean name and adds .apk once", () => {
+    expect(sanitizeApkFileName("NOTtEodo-1.0.0")).toBe("NOTtEodo-1.0.0.apk");
+    expect(sanitizeApkFileName("NOTtEodo-1.0.0.APK")).toBe("NOTtEodo-1.0.0.apk");
+  });
+  it("turns spaces and odd characters into dashes, as a GitHub-safe name", () => {
+    expect(sanitizeApkFileName("  NOTtEodo Beta (final) ")).toBe("NOTtEodo-Beta-final.apk");
+    expect(isGithubReleaseUrl(buildGithubReleaseAssetUrl(DEFAULT_GITHUB_REPO, "v1.0.0", sanitizeApkFileName("My App #2")))).toBe(true);
+  });
+  it("gives an empty name for nothing usable", () => {
+    expect(sanitizeApkFileName("   ")).toBe("");
+    expect(sanitizeApkFileName(".apk")).toBe("");
   });
 });

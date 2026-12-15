@@ -32,6 +32,15 @@ export function normalizeApkAssetName(versionName: string): string {
   return `NOTtEodo-${clean}.apk`;
 }
 
+/**
+ * A file name visitors get, as GitHub will store it: letters, digits, dot, dash, underscore and plus
+ * (anything else, spaces included, becomes a dash), always ending in .apk. Empty input gives "".
+ */
+export function sanitizeApkFileName(name: string): string {
+  const base = name.trim().replace(/\.apk$/i, "").replace(/[^0-9A-Za-z._+-]+/g, "-").replace(/^[-.]+|[-.]+$/g, "").slice(0, 96);
+  return base ? `${base}.apk` : "";
+}
+
 export function buildGithubReleaseAssetUrl(repo: string, tag: string, assetName: string): string {
   const cleanRepo = repo.trim().replace(/^https?:\/\/github\.com\//, "").replace(/^\/+|\/+$/g, "");
   const cleanTag = tag.trim().replace(/^\/+|\/+$/g, "");

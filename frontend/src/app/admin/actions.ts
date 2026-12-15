@@ -7,7 +7,7 @@ import { emailHtml, releaseEmail, sendEmail } from "@/lib/email";
 import { siteUrl } from "@/lib/env";
 import { randomToken, sha256Hex } from "@/lib/hash";
 import { TAGS } from "@/lib/platform";
-import { isGithubReleaseUrl, isSupabaseApkPath, isValidReleaseFilePath } from "@/lib/release-url";
+import { DEFAULT_GITHUB_REPO, isGithubReleaseUrl, isSupabaseApkPath, isValidReleaseFilePath } from "@/lib/release-url";
 import { supabaseService } from "@/lib/supabase/server";
 
 /**
@@ -238,6 +238,35 @@ export async function verifyGithubReleaseAsset(url: string): Promise<Result> {
     const rawLength = rangeTotal ?? res.headers.get("content-length");
     const contentLength = rawLength && /^\d+$/.test(rawLength) ? Number(rawLength) : null;
     return { ok: true, data: { reachable: res.ok, status: res.status, contentLength } };
+  });
+}
+
+export type GithubApk = { name: string; size: number; url: string };
+export type GithubReleaseLookup = { exists: boolean; draft: boolean; page: string; apks: GithubApk[] };
+
+/**
+ * Looks up a release on the site's GitHub repo by tag and lists the APKs attached to it, so the
+ * uploader can find the asset by itself (whatever the file was called) instead of guessing its URL.
+ * Public API, no token needed; GITHUB_TOKEN (optional, read-only) only lifts the rate limit.
+ */
+export async function findGithubReleaseApks(tag: string): Promise<Result> {
+  return run(async () => {
+    await requireAdmin();
+    const clean = z.string().regex(/^[A-Za-z0-9._+-]{1,64}$/, "Invalid tag.").parse(tag.trim());
+    const page = `https://github.com/${DEFAULT_GITHUB_REPO}/releases/tag/${encodeURIComponent(clean)}`;
+    const token = process.env.GITHUB_TOKEN;
+    const res = await fetch(`https://api.github.com/repos/${DEFAULT_GITHUB_REPO}/releases/tags/${encodeURIComponent(clean)}`, {
+      headers: { Accept: "application/vnd.github+json", "User-Agent": "notteodo-admin", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (res.status === 404) return { ok: true, data: { exists: false, draft: false, page, apks: [] } satisfies GithubReleaseLookup };
+    if (!res.ok) return fail(res.status === 403 ? "GitHub is rate-limiting this server. Try again in a few minutes." : `GitHub answered ${res.status}.`);
+    const body = (await res.json()) as { draft?: boolean; html_url?: string; assets?: { name: string; size: number; browser_download_url: string }[] };
+    const apks = (body.assets ?? [])
+      .filter((a) => /\.apk$/i.test(a.name))
+      .map((a) => ({ name: a.name, size: a.size, url: a.browser_download_url }));
+    return { ok: true, data: { exists: true, draft: Boolean(body.draft), page: body.html_url ?? page, apks } satisfies GithubReleaseLookup };
   });
 }
 

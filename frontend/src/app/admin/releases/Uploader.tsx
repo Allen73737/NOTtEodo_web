@@ -2,7 +2,7 @@
 
 import { createSHA256 } from "hash-wasm";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Upload } from "tus-js-client";
 import { inspectApk, validateApk, type ApkInfo } from "@/lib/apk/parse";
@@ -14,13 +14,15 @@ import {
   isGithubReleaseUrl,
   normalizeApkAssetName,
   normalizeGithubTag,
+  sanitizeApkFileName,
 } from "@/lib/release-url";
 import { supabaseBrowser } from "@/lib/supabase/client";
-import { createRelease, verifyGithubReleaseAsset } from "../actions";
+import { createRelease, findGithubReleaseApks, verifyGithubReleaseAsset, type GithubApk, type GithubReleaseLookup } from "../actions";
 
 type Stage = "idle" | "checking" | "ready" | "uploading" | "paused" | "saving" | "done";
 type HostMode = "github" | "supabase";
 type VerifyState = { status: "idle" | "checking" | "ok" | "warn"; note?: string };
+type Lookup = { state: "idle" | "checking" | "done" | "error"; data?: GithubReleaseLookup; match?: GithubApk | null; note?: string };
 
 /**
  * Drop an APK → it's inspected in the browser (package, versionCode, signing cert), hashed
@@ -42,6 +44,8 @@ export function Uploader({ latestVersionCode, lastCert, posters }: { latestVersi
   const [poster, setPoster] = useState("");
   const [githubUrl, setGithubUrl] = useState("");
   const [verify, setVerify] = useState<VerifyState>({ status: "idle" });
+  const [fileName, setFileName] = useState("");
+  const [lookup, setLookup] = useState<Lookup>({ state: "idle" });
   const upload = useRef<Upload | null>(null);
   const router = useRouter();
 
@@ -49,12 +53,14 @@ export function Uploader({ latestVersionCode, lastCert, posters }: { latestVersi
     setFile(f);
     setStage("checking");
     setVerify({ status: "idle" });
+    setLookup({ state: "idle" });
     setProgress(0);
     try {
       const buf = await f.arrayBuffer();
       const parsed = await inspectApk(buf);
       setInfo(parsed);
       setIssues(validateApk(parsed, latestVersionCode, lastCert));
+      setFileName(normalizeApkAssetName(parsed.versionName));
       setGithubUrl(
         buildGithubReleaseAssetUrl(
           DEFAULT_GITHUB_REPO,
@@ -131,6 +137,34 @@ export function Uploader({ latestVersionCode, lastCert, posters }: { latestVersi
     setVerify({ status: "ok", note: `Verified live on GitHub (${formatBytes(file.size)} exact match).` });
   }
 
+  /** Finds the APK on the GitHub release by itself: the attached file whose size matches exactly. */
+  async function findOnGithub() {
+    if (!file || !info) return;
+    setLookup({ state: "checking" });
+    const r = await findGithubReleaseApks(normalizeGithubTag(info.versionName));
+    if (!r.ok) return setLookup({ state: "error", note: r.message ?? "Could not reach GitHub." });
+    const data = r.data as GithubReleaseLookup;
+    const match = data.exists && !data.draft ? (data.apks.find((a) => a.size === file.size && isGithubReleaseUrl(a.url)) ?? null) : null;
+    if (match) {
+      setGithubUrl(match.url);
+      setVerify({ status: "ok", note: `Found ${match.name} on GitHub (${formatBytes(match.size)}, exact match).` });
+    }
+    setLookup({ state: "done", data, match });
+  }
+
+  /** Saves the dropped APK again under the chosen name, ready to attach on GitHub. */
+  function saveNamedCopy() {
+    if (!file || !chosenName) return;
+    const href = URL.createObjectURL(file);
+    const a = document.createElement("a");
+    a.href = href;
+    a.download = chosenName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(href), 30_000);
+  }
+
   async function saveGithubRelease() {
     const cleanUrl = githubUrl.trim();
     if (!isGithubReleaseUrl(cleanUrl)) {
@@ -172,12 +206,23 @@ export function Uploader({ latestVersionCode, lastCert, posters }: { latestVersi
   const blocked = issues.errors.length > 0;
   const tag = info ? normalizeGithubTag(info.versionName) : "";
   const assetName = info ? normalizeApkAssetName(info.versionName) : "";
+  const chosenName = sanitizeApkFileName(fileName) || assetName;
+  const ghEditUrl = tag ? `https://github.com/${DEFAULT_GITHUB_REPO}/releases/edit/${encodeURIComponent(tag)}` : "";
+  const releaseOnGithub = lookup.data?.exists ?? false;
   const ghNewUrl = info
     ? `https://github.com/${DEFAULT_GITHUB_REPO}/releases/new?tag=${encodeURIComponent(tag)}&title=${encodeURIComponent(`NOTtEodo ${info.versionName}`)}${channel === "beta" ? "&prerelease=1" : ""}${notes ? `&body=${encodeURIComponent(notes)}` : ""}`
     : "";
   const ghCliCmd = file && info
-    ? `gh release create ${tag} "${file.name}#${assetName}" --repo ${DEFAULT_GITHUB_REPO} --title "NOTtEodo ${info.versionName}"${channel === "beta" ? " --prerelease" : ""}`
+    ? releaseOnGithub
+      ? `gh release upload ${tag} "${chosenName}" --repo ${DEFAULT_GITHUB_REPO}`
+      : `gh release create ${tag} "${chosenName}" --repo ${DEFAULT_GITHUB_REPO} --title "NOTtEodo ${info.versionName}"${channel === "beta" ? " --prerelease" : ""}`
     : "";
+  // Once the APK is read, look for it on GitHub straight away (it may already be attached).
+  useEffect(() => {
+    if (stage === "ready" && host === "github" && info && sha && lookup.state === "idle") void findOnGithub();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage, host, info, sha, lookup.state]);
+
   return (
     <div className="stack">
       <label
@@ -283,37 +328,107 @@ export function Uploader({ latestVersionCode, lastCert, posters }: { latestVersi
             <div className="card pad stack">
               <p className="mono-cap" style={{ margin: 0 }}>GitHub Releases delivery</p>
               <p className="muted" style={{ margin: 0 }}>
-                Upload the inspected APK to a GitHub Release as <code>{assetName}</code>, verify it matches {formatBytes(file?.size ?? 0)}, then save this release draft.
+                Visitors download straight from GitHub (free, no size or bandwidth limit). Three steps, then save the draft and publish it below.
               </p>
-              <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-                <a className="btn btn-ghost" href={ghNewUrl} target="_blank" rel="noopener noreferrer">
-                  Create release on GitHub ({tag})
-                </a>
-                <button
-                  type="button"
-                  className="btn btn-quiet"
-                  onClick={async () => {
-                    await navigator.clipboard.writeText(ghCliCmd);
-                    toast.success("gh CLI command copied");
-                  }}
-                >
-                  Copy gh CLI command
+
+              <ol className="gh-steps">
+                <li>
+                  <strong>Name the file visitors get.</strong>
+                  <label className="field" style={{ marginTop: 8 }}>
+                    File name
+                    <input
+                      className="input t-num"
+                      value={fileName}
+                      spellCheck={false}
+                      onChange={(e) => setFileName(e.target.value)}
+                      onBlur={() => setFileName(chosenName)}
+                      placeholder={assetName}
+                    />
+                  </label>
+                  <p className="t-label" style={{ margin: "6px 0 0" }}>
+                    Saved as <code>{chosenName}</code>. GitHub keeps a file&rsquo;s own name, so attach a copy with this name.
+                  </p>
+                  <div className="row" style={{ gap: 8, flexWrap: "wrap", marginTop: 8 }}>
+                    <button type="button" className="btn btn-ghost" onClick={saveNamedCopy}>
+                      Save a copy as {chosenName}
+                    </button>
+                    {fileName !== assetName && (
+                      <button type="button" className="btn btn-quiet" onClick={() => setFileName(assetName)}>
+                        Reset to {assetName}
+                      </button>
+                    )}
+                  </div>
+                </li>
+                <li>
+                  <strong>{releaseOnGithub ? `Attach it to release ${tag} on GitHub.` : `Create release ${tag} on GitHub and attach it.`}</strong>
+                  <p className="muted" style={{ margin: "6px 0 0" }}>
+                    {releaseOnGithub
+                      ? <>Open the release, choose <em>Edit</em>, drag <code>{chosenName}</code> into &ldquo;Attach binaries&rdquo;, wait for it to finish uploading, then <em>Update release</em>.</>
+                      : <>Drag <code>{chosenName}</code> into &ldquo;Attach binaries&rdquo;, wait for it to finish uploading, then <em>Publish release</em> (not a draft: visitors can&rsquo;t download from a draft).</>}
+                  </p>
+                  <div className="row" style={{ gap: 8, flexWrap: "wrap", marginTop: 8 }}>
+                    <a className="btn btn-ghost" href={releaseOnGithub ? ghEditUrl : ghNewUrl} target="_blank" rel="noopener noreferrer">
+                      {releaseOnGithub ? `Edit release ${tag} on GitHub` : `Create release ${tag} on GitHub`}
+                    </a>
+                    <button
+                      type="button"
+                      className="btn btn-quiet"
+                      onClick={async () => {
+                        await navigator.clipboard.writeText(ghCliCmd);
+                        toast.success("gh CLI command copied");
+                      }}
+                    >
+                      Copy gh CLI command
+                    </button>
+                  </div>
+                </li>
+                <li>
+                  <strong>Find it on GitHub.</strong>
+                  <p className="muted" style={{ margin: "6px 0 0" }}>The APK is matched by its exact size, so it is found whatever it is called.</p>
+                  <div className="row" style={{ gap: 8, flexWrap: "wrap", marginTop: 8 }}>
+                    <button type="button" className="btn btn-ghost" onClick={() => void findOnGithub()} disabled={lookup.state === "checking"}>
+                      {lookup.state === "checking" ? "Looking on GitHub…" : lookup.state === "idle" ? "Find the APK on GitHub" : "Check again"}
+                    </button>
+                  </div>
+                  {lookup.state === "error" && <p role="alert" style={{ color: "var(--c-bronze)", margin: "8px 0 0" }}>! {lookup.note}</p>}
+                  {lookup.state === "done" && lookup.data && (
+                    <p role={lookup.match ? "status" : "alert"} style={{ color: lookup.match ? "var(--c-ink)" : "var(--c-bronze)", margin: "8px 0 0" }}>
+                      {!lookup.data.exists
+                        ? `! There is no release ${tag} on GitHub yet. Do step 2, then check again.`
+                        : lookup.data.draft
+                          ? `! Release ${tag} is still a draft on GitHub. Publish it there (visitors can't download from a draft), then check again.`
+                          : lookup.data.apks.length === 0
+                            ? `! Release ${tag} is on GitHub, but no APK is attached yet. Attach ${chosenName}, then check again.`
+                            : !lookup.match
+                              ? `! None of the APKs on ${tag} (${lookup.data.apks.map((x) => `${x.name}, ${formatBytes(x.size)}`).join("; ")}) is this file (${formatBytes(file?.size ?? 0)}). Attach this exact APK.`
+                              : lookup.match.name === chosenName
+                                ? `✓ Found ${lookup.match.name} (${formatBytes(lookup.match.size)}, exact match). Visitors will get it under this name.`
+                                : `✓ Found it on GitHub as ${lookup.match.name} (exact match), and visitors will get that name. For ${chosenName} instead, delete that file from the release, attach the renamed copy and check again.`}
+                    </p>
+                  )}
+                </li>
+              </ol>
+
+              <details className="gh-advanced">
+                <summary>Advanced: set the download link by hand</summary>
+                <label className="field" style={{ marginTop: 10 }}>
+                  GitHub Release APK URL
+                  <input
+                    className="input t-num"
+                    type="url"
+                    value={githubUrl}
+                    onChange={(e) => {
+                      setGithubUrl(e.target.value);
+                      setVerify({ status: "idle" });
+                    }}
+                    placeholder={`https://github.com/${DEFAULT_GITHUB_REPO}/releases/download/${tag}/${chosenName}`}
+                  />
+                </label>
+                <button type="button" className="btn btn-ghost" style={{ marginTop: 8 }} onClick={() => void verifyAsset()} disabled={verify.status === "checking"}>
+                  {verify.status === "checking" ? "Checking GitHub…" : "Verify URL"}
                 </button>
-              </div>
-              <label className="field">
-                GitHub Release APK URL
-                <input
-                  className="input t-num"
-                  type="url"
-                  value={githubUrl}
-                  onChange={(e) => {
-                    setGithubUrl(e.target.value);
-                    setVerify({ status: "idle" });
-                  }}
-                  placeholder={`https://github.com/${DEFAULT_GITHUB_REPO}/releases/download/${tag}/${assetName}`}
-                />
-              </label>
-              {verify.status !== "idle" && verify.note && (
+              </details>
+              {verify.status !== "idle" && verify.note && !(lookup.state === "done" && lookup.match) && (
                 <p
                   role={verify.status === "warn" ? "alert" : "status"}
                   style={{ color: verify.status === "warn" ? "var(--c-bronze)" : "var(--c-ink)", margin: 0 }}
@@ -325,17 +440,10 @@ export function Uploader({ latestVersionCode, lastCert, posters }: { latestVersi
               <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
                 <button
                   type="button"
-                  className="btn btn-ghost"
-                  onClick={() => void verifyAsset()}
-                  disabled={verify.status === "checking"}
-                >
-                  {verify.status === "checking" ? "Checking GitHub…" : "Verify URL"}
-                </button>
-                <button
-                  type="button"
                   className="btn"
                   onClick={() => void saveGithubRelease()}
-                  disabled={!isGithubReleaseUrl(githubUrl.trim())}
+                  disabled={!isGithubReleaseUrl(githubUrl.trim()) || verify.status !== "ok"}
+                  title={verify.status !== "ok" ? "Find the APK on GitHub first" : undefined}
                 >
                   Save {info.versionName} draft
                 </button>
