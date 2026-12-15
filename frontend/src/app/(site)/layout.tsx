@@ -6,6 +6,7 @@ import { Nav } from "@/components/site/Nav";
 import { OfflineIndicator } from "@/components/site/OfflineIndicator";
 import { PageSwap } from "@/components/site/PageSwap";
 import { ReleaseNote } from "@/components/site/ReleaseNote";
+import { Scenes } from "@/components/site/Scenes";
 import { SmoothScroll } from "@/components/site/SmoothScroll";
 import { Transitions } from "@/components/site/Transitions";
 import { getAnnouncements, getConfig, getLatestRelease } from "@/lib/platform";
@@ -34,6 +35,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <CommandPalette />
       <Transitions />
       <SmoothScroll />
+      <Scenes />
       <OfflineIndicator />
       {release && <ReleaseNote code={release.version_code} name={release.version_name} line={firstNote.slice(0, 140)} />}
       <Ambient

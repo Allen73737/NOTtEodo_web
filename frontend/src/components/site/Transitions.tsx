@@ -249,27 +249,6 @@ export function Transitions() {
     };
   }, []);
 
-  // Reveal on scroll for inner pages: only blocks that start below the fold, so nothing visible
-  // ever blinks out; without JS or with reduced motion everything is simply there.
-  useEffect(() => {
-    if (document.documentElement.classList.contains("reduced") || document.querySelector("[data-act]")) return;
-    const blocks = [...document.querySelectorAll<HTMLElement>(".page-swap > section, .page-swap > article > *, main .reveal-me, main section > *")].filter(
-      (el) => el.getBoundingClientRect().top > innerHeight * 0.95 && !el.closest("[data-no-reveal]"),
-    );
-    blocks.forEach((el) => el.setAttribute("data-reveal", ""));
-    const io = new IntersectionObserver(
-      (es) =>
-        es.forEach((e) => {
-          if (!e.isIntersecting) return;
-          e.target.classList.add("is-in");
-          io.unobserve(e.target);
-        }),
-      { rootMargin: "0px 0px -8% 0px" },
-    );
-    blocks.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, [path]);
-
   const { d, w, h } = LOGO_MONOGRAM;
   const pens = [...PEN_PATHS.loops, ...PEN_PATHS.tails];
   return (
