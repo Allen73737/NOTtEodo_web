@@ -115,6 +115,9 @@ export function FilmProvider({ children }: { children: ReactNode }) {
     let seenH = 0;
     const ro = new ResizeObserver(() => (dirty = true));
     ro.observe(document.body);
+    // Lines in the pinned band don't change the page's size when a demo inside grows or shrinks,
+    // so they are watched themselves and the band re-centres without waiting for a scroll.
+    copyLines.flat().forEach((l) => ro.observe(l));
     const loop = () => {
       scrollState.velocity += (scrollY - last - scrollState.velocity) * 0.15;
       last = scrollY;
@@ -171,16 +174,22 @@ export function FilmProvider({ children }: { children: ReactNode }) {
         setVar(sky, "--warm", isDay ? (1 - up).toFixed(3) : "0");
       }
       // Pages: pack the lines into pages that fit the band, then show the page for this point in
-      // the act. One page fades out before the next fades in, so two never overlap.
+      // the act. One page fades out before the next fades in, so two never overlap. Each page sits
+      // in the middle of the band, so a short one is not pressed up under the phone with the
+      // space left empty below it.
       if (paged) {
         copies.forEach((_, i) => {
           const { area, lines } = bands[i]!;
           const page: number[] = [];
           const tops: number[] = [];
+          const ends: number[] = [];
           lines.forEach(([top, h], j) => {
             if (h > 0 && (tops.length === 0 || top + h - tops[tops.length - 1]! > area)) tops.push(top);
-            page[j] = Math.max(0, tops.length - 1);
+            const k = Math.max(0, tops.length - 1);
+            page[j] = k;
+            if (h > 0) ends[k] = Math.max(ends[k] ?? 0, top + Math.min(h, area));
           });
+          const pad = tops.map((top, k) => Math.max(0, (area - ((ends[k] ?? top) - top)) / 2));
           const n = Math.max(1, tops.length);
           const v = (journey.lp.get(copyActs[i]!) ?? 0) * n;
           copyLines[i]!.forEach((line, j) => {
@@ -190,7 +199,7 @@ export function FilmProvider({ children }: { children: ReactNode }) {
             const o = fin * fout;
             const h = lines[j]![1];
             setVar(line, "--o", o.toFixed(3));
-            setVar(line, "--dy", `${(-(tops[p] ?? 0) + (1 - fin) * 16).toFixed(1)}px`);
+            setVar(line, "--dy", `${(-(tops[p] ?? 0) + (pad[p] ?? 0) + (1 - fin) * 16).toFixed(1)}px`);
             setVar(line, "--s", h > area ? (area / h).toFixed(3) : "1");
             setVar(line, "visibility", o < 0.01 ? "hidden" : "visible");
           });

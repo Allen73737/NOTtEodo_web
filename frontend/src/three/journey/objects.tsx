@@ -823,7 +823,11 @@ export function Orbit() {
     if (live.sleeping) return;
     const k = ease(live.fx.orbit);
     const p = lpOf("modules");
-    const R = live.portrait ? 1.35 : 2.85;
+    // Portrait: the ring is as wide as the screen allows (half the view, less a side card's
+    // half-width and a margin), so no card is cut off at the edges on any phone; it sweeps further
+    // up and down instead, a tilted ellipse round the phone.
+    const R = live.portrait ? Math.max(0.42, live.half - 0.36) : 2.85;
+    const tilt = live.portrait ? 0.62 : 0.42;
     const rot = p * TAU * 0.75 + s.clock.elapsedTime * 0.05;
     refs.current.forEach((m, i) => {
       if (!m) return;
@@ -831,7 +835,7 @@ export function Orbit() {
       m.visible = e > 0.01;
       const a = (i / list.length) * TAU + rot;
       lift.current[i] = THREE.MathUtils.damp(lift.current[i]!, hover.current === i ? 1 : 0, 10, dt);
-      home.set(live.phoneWorld.x + Math.sin(a) * R, live.phoneWorld.y + 0.12 - Math.cos(a) * 0.42 + lift.current[i]! * 0.18, live.phoneWorld.z + Math.cos(a) * R * 0.5);
+      home.set(live.phoneWorld.x + Math.sin(a) * R, live.phoneWorld.y + 0.12 - Math.cos(a) * tilt + lift.current[i]! * 0.18, live.phoneWorld.z + Math.cos(a) * R * 0.5);
       turn.copy(s.camera.quaternion);
       const g = emerge(home, e, at, turn);
       m.position.copy(at);

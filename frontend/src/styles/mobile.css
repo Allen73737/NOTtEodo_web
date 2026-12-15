@@ -285,3 +285,36 @@ html.reduced .drawer__get {
 [cmdk-list] {
   overscroll-behavior: contain;
 }
+
+/* ---------- 09:30, Every part, on phones with the 3D story ---------- */
+@media (max-width: 860px) {
+  /* The cards orbiting the phone already name every part, so the band drops the scrolling list
+     and fits its page without being scaled down. */
+  html[data-film="full"] .act--modules .marquee {
+    display: none;
+  }
+  /* The four personas: one swipeable row instead of two wrapped ones. */
+  html[data-film="full"] .act--modules .persona {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000000 var(--gutter), #000000 calc(100% - var(--gutter)), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000000 var(--gutter), #000000 calc(100% - var(--gutter)), transparent);
+  }
+  html[data-film="full"] .act--modules .persona::-webkit-scrollbar {
+    display: none;
+  }
+  html[data-film="full"] .act--modules .persona .chip {
+    flex: none;
+    scroll-snap-align: start;
+  }
+  /* Its footnote would end up off-screen at the end of the row; the band leaves it out. */
+  html[data-film="full"] .act--modules .persona .t-label {
+    display: none;
+  }
+}
