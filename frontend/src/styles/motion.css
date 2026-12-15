@@ -266,3 +266,46 @@ html.reduced .kinetic__w {
     filter: blur(4px);
   }
 }
+
+/* ---------- Scenes: every section enters and leaves (site-wide) ---------- */
+/* Each top-level block of a page (the page opener, every section and chapter, and the homepage's
+   sections after the story) rises and clears into place as it scrolls in, and as it scrolls out of
+   the top it drifts up, settles back a little and dims. Scroll-driven, so it is scrubbed both ways
+   and runs on the compositor. The homepage's acts have their own motion and are left alone.
+   Ranges are a share of the entry and exit, which for a block taller than the screen is one
+   screen's scroll, so a long section is fully in by the time its top is near the middle, and only
+   its last screen dims as it leaves.
+   At rest the movement is none, so overlays fixed inside a section (the gallery viewer, the
+   reading-memory pill, the contents button) keep the viewport as their box; sections holding
+   one are skipped. */
+@supports (animation-timeline: view()) {
+  html.js:not(.reduced) main .page-swap > :is(section, header, article, .section):not(.act, .intro, .daysky, :has(.viewer, .peek, .resume, .toc-pill, .toc-sheet)) {
+    animation:
+      scene-in linear both,
+      scene-out linear both;
+    animation-timeline: view(), view();
+    animation-range:
+      entry 0% entry 62%,
+      exit 38% exit 100%;
+  }
+}
+@keyframes scene-in {
+  from {
+    opacity: 0;
+    translate: 0 9vh;
+    scale: 0.965;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+    scale: none;
+  }
+}
+/* Only a "to": before its range it keeps whatever scene-in left (the underlying value). */
+@keyframes scene-out {
+  to {
+    opacity: 0.18;
+    translate: 0 -7vh;
+    scale: 0.97;
+  }
+}

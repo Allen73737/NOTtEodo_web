@@ -39,6 +39,8 @@ export const live = {
   portalNext: 0,
   /** Whether the stage is sleeping (hidden tab or scrolled past the stage). */
   sleeping: false,
+  /** The hand-off into the studio's phone: eased progress, and where and how big to land. */
+  dock: { k: 0, pos: new THREE.Vector3(), scale: 1 },
 };
 
 /** Resolves a timeline x/y/z into world space for the current viewport. */

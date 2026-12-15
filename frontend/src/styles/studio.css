@@ -1455,3 +1455,9 @@ html.reduced .cstudio__stage {
     top: 0;
   }
 }
+
+/* The hand-off from the homepage story: the 3D phone flies into this one, and this one fades in
+   as the 3D stage fades out (FilmProvider writes --dock-in), so it reads as one phone. */
+html[data-film="full"] #customize .cstudio__phone {
+  opacity: var(--dock-in, 1);
+}

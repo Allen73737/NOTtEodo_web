@@ -20,6 +20,8 @@ const TAU = Math.PI * 2;
 const home = new THREE.Vector3();
 const at = new THREE.Vector3();
 const turn = new THREE.Quaternion();
+const AXIS_X = new THREE.Vector3(1, 0, 0);
+const drumTilt = new THREE.Quaternion();
 const euler = new THREE.Euler();
 
 function usePalette() {
@@ -211,6 +213,8 @@ void main() {
 /** Phone proportions (a 71 x 148 x 8 mm phone at 1.2 units wide). */
 const PW = 1.2;
 const PH = 2.5;
+/** The phone body's height, for placing it to match something on the page. */
+export const PHONE_H = PH;
 const PD = 0.1;
 const PR = 0.17;
 const BEZEL = 0.032;
@@ -333,6 +337,16 @@ export function Phone() {
       ph.r[2] - st.wobble * 0.3,
     );
     el.scale.setScalar(live.phoneScale * (0.15 + 0.85 * vis) * (1 + kick * 0.08));
+    // The hand-off: fly to the studio's phone, face the reader square on (the nearest whole turn,
+    // so it never spins the long way round) and take its size.
+    const dk = live.dock.k;
+    if (dk > 0) {
+      el.position.lerp(live.dock.pos, dk);
+      el.rotation.x *= 1 - dk;
+      el.rotation.z *= 1 - dk;
+      el.rotation.y += (Math.round(el.rotation.y / TAU) * TAU - el.rotation.y) * dk;
+      el.scale.setScalar(THREE.MathUtils.lerp(el.scale.x, live.dock.scale, dk));
+    }
     // The phone as drawn, for everything that comes out of it or goes back into it this frame.
     live.body.pos.copy(el.position);
     live.body.quat.setFromEuler(el.rotation);
@@ -810,6 +824,10 @@ export function Chips() {
 /**
  * Every module as a paper card in orbit around the phone, dealt out of its screen one after
  * another and gathered back into it. Hover lifts one; click opens its page.
+ * Portrait screens are too narrow for a ring, so there the cards come out onto a picker wheel in
+ * front of the phone: the card at the front is nearly as wide as the screen, the ones above and
+ * below curve away on the drum, and scrolling turns the wheel one card at a time with a soft
+ * detent, through all of them. Tapping the front card opens its page.
  */
 export function Orbit() {
   const cc = useCardColors();
@@ -823,6 +841,38 @@ export function Orbit() {
     if (live.sleeping) return;
     const k = ease(live.fx.orbit);
     const p = lpOf("modules");
+    if (live.portrait) {
+      const n = list.length;
+      // Through the act the wheel turns from the first card to the last, settling on each.
+      const pos = clamp01(p * 1.12 - 0.04) * (n - 1);
+      const base = Math.floor(pos);
+      const f = pos - base;
+      const turned = base + f * f * f * (f * (f * 6 - 15) + 10);
+      const STEP = 0.6;
+      const RW = 0.92;
+      const cz = 0.4;
+      const cy = live.phoneWorld.y - 0.02;
+      // The front card spans most of the screen's width at its depth.
+      const sc = (0.84 * 2 * live.half * (6 - cz)) / 6 / 1.28;
+      refs.current.forEach((m, i) => {
+        if (!m) return;
+        const e = clamp01(k * 1.5 - (i / n) * 0.5);
+        const th = (i - turned) * STEP;
+        const c = Math.cos(th);
+        m.visible = e > 0.01 && Math.abs(th) < 1.45;
+        if (!m.visible) return;
+        // Later cards wait below and come up over the top of the drum as you scroll.
+        home.set(live.phoneWorld.x, cy - Math.sin(th) * RW, cz - RW * (1 - c));
+        turn.copy(s.camera.quaternion).multiply(drumTilt.setFromAxisAngle(AXIS_X, th));
+        const g = emerge(home, e, at, turn);
+        m.position.copy(at);
+        m.quaternion.copy(turn);
+        m.scale.setScalar(sc * g * (0.9 + 0.1 * c));
+        m.renderOrder = Math.round(c * 100);
+        (m.material as THREE.MeshBasicMaterial).opacity = Math.min(1, e * 3) * clamp01((c - 0.15) / 0.85);
+      });
+      return;
+    }
     // Portrait: the ring is as wide as the screen allows (half the view, less a side card's
     // half-width and a margin), so no card is cut off at the edges on any phone; it sweeps further
     // up and down instead, a tilted ellipse round the phone.

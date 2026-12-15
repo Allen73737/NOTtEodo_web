@@ -38,6 +38,11 @@ export const journey = {
   dragging: false,
   /** 0..1 how far the journey has scrolled out of view. */
   out: 0,
+  /**
+   * The hand-off after the finale: the 3D phone flies into the customization studio's phone on
+   * the home page. t is 0..1; x, y, w, h are that phone's box on screen, in CSS pixels.
+   */
+  dock: { t: 0, x: 0, y: 0, w: 0, h: 0 },
 };
 
 /** Portrait 3D pages: the share of a page's scroll spent fading it in, and out again. */
@@ -104,6 +109,8 @@ export function FilmProvider({ children }: { children: ReactNode }) {
     const copyActs = copies.map((el) => el.closest<HTMLElement>("[data-act]")!.dataset.act!);
     const copyLines = copies.map((el) => [...el.children] as HTMLElement[]);
     const sky = document.querySelector<HTMLElement>(".daysky");
+    // The studio's phone on the home page, where the 3D phone lands after the story.
+    const dockEl = mode === "full" ? document.querySelector<HTMLElement>("#customize .cstudio__phone") : null;
     let raf = 0;
     let last = scrollY;
     // Measure only when something moved: scroll, a resize or a layout change. A still page costs
@@ -205,8 +212,24 @@ export function FilmProvider({ children }: { children: ReactNode }) {
           });
         });
       }
-      // The stage fades out as the last act leaves, so it never sits over the footer.
-      const outVal = end ? Math.max(0, Math.min(1, (vh * 0.6 - end.bottom) / (vh * 0.45))) : 0;
+      // After the finale the 3D phone flies into the studio's phone: from the moment the finale
+      // lets go (its bottom leaves the bottom edge) until that phone reaches its resting place (its
+      // sticky top, or a quarter of the way down). Both scroll together, so where the studio phone
+      // stood when the finale let go is its top now plus what has scrolled since. In the last stretch the stage fades as the real phone fades in, so one
+      // phone becomes the other. Without the studio, the stage fades as the last act leaves.
+      let outVal = end ? Math.max(0, Math.min(1, (vh * 0.6 - end.bottom) / (vh * 0.45))) : 0;
+      if (dockEl && end) {
+        const r = dockEl.getBoundingClientRect();
+        const rest = Math.min(vh * 0.25, parseFloat(getComputedStyle(dockEl.closest(".cstudio__stage") ?? dockEl).top) || vh * 0.25);
+        const gone = vh - end.bottom;
+        const t = r.height > 0 ? Math.max(0, Math.min(1, gone / Math.max(1, r.top + gone - rest))) : 0;
+        Object.assign(journey.dock, { t, x: r.left, y: r.top, w: r.width, h: r.height });
+        // On its way the phone crosses the section's heading (on phones the studio phone sits below
+        // it): it goes to a faint ghost under the type, then comes back just before it lands.
+        const ghost = smooth(t / 0.22) * (1 - smooth((t - 0.56) / 0.2)) * (innerWidth < vh ? 0.82 : 0.5);
+        outVal = Math.max(smooth((t - 0.82) / 0.18), ghost);
+        setVar(dockEl, "--dock-in", smooth((t - 0.8) / 0.2).toFixed(3));
+      }
       journey.out = outVal;
       document.documentElement.classList.toggle("journey-past", outVal >= 0.95);
       if (end) setVar(document.documentElement, "--journey-out", outVal.toFixed(3));

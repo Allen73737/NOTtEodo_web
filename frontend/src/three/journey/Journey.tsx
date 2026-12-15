@@ -11,7 +11,7 @@ import { uploadQueue } from "./assets";
 import { live, place } from "./live";
 import { Movement } from "./dial";
 import { PlacePin } from "./place";
-import { Bars, Chips, Dust, Halo, Monogram3D, Motes, Orbit, Phone, Receipt3D, Seal } from "./objects";
+import { Bars, Chips, Dust, Halo, Monogram3D, Motes, Orbit, PHONE_H, Phone, Receipt3D, Seal } from "./objects";
 import { FX, sample, storyHour, sunAt, type Pose } from "./timeline";
 
 const TAU = Math.PI * 2;
@@ -243,14 +243,29 @@ function Director() {
       live.phoneScale *= 1 - 0.9 * live.fx.pin;
       live.phoneWorld.y = THREE.MathUtils.lerp(live.phoneWorld.y, 0.62, yield_);
       live.phoneWorld.z -= 0.9 * yield_;
+      // Every part: the phone steps back behind the picker wheel its cards come out onto.
+      live.phoneScale *= 1 - 0.22 * live.fx.orbit;
+      live.phoneWorld.z -= 0.7 * live.fx.orbit;
     }
 
     // Drag spin settles to the nearest whole turn when released.
     if (!journey.dragging) journey.spin = THREE.MathUtils.damp(journey.spin, Math.round(journey.spin / TAU) * TAU, 2.4, dt);
 
-    // A breath of camera parallax.
-    state.camera.position.x = THREE.MathUtils.damp(state.camera.position.x, journey.pointer.x * 0.18, 2, dt);
-    state.camera.position.y = THREE.MathUtils.damp(state.camera.position.y, -journey.pointer.y * 0.12, 2, dt);
+    // The hand-off: the studio phone's box on screen, as a point on the z = 0 plane and the scale
+    // at which the phone's height there matches it. Scrubbed by the scroll, eased at both ends.
+    const d = journey.dock;
+    const dk = d.t <= 0 || d.h <= 0 ? 0 : d.t * d.t * (3 - 2 * d.t);
+    live.dock.k = dk;
+    if (dk > 0) {
+      const W = state.size.width || innerWidth;
+      const H = state.size.height || innerHeight;
+      live.dock.pos.set(((d.x + d.w / 2) / W - 0.5) * vp.width, (0.5 - (d.y + d.h / 2) / H) * vp.height, 0);
+      live.dock.scale = ((d.h / H) * vp.height) / PHONE_H;
+    }
+
+    // A breath of camera parallax (stilled as the phone lands, so it lands exactly).
+    state.camera.position.x = THREE.MathUtils.damp(state.camera.position.x, journey.pointer.x * 0.18 * (1 - dk), 2, dt);
+    state.camera.position.y = THREE.MathUtils.damp(state.camera.position.y, -journey.pointer.y * 0.12 * (1 - dk), 2, dt);
     state.camera.lookAt(0, 0, 0);
   }, -2);
   return null;
