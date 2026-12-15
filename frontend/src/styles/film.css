@@ -1622,7 +1622,10 @@ html.reduced .intro__words .intro__line {
   /* With 3D, every act stays pinned as on desktop. The phone and its objects keep the top of the
      screen; the copy lives in the band below, a page at a time (--o, --dy and --s on each line,
      from the scroll loop), so text never crosses the 3D. As the act leaves, its copy holds its
-     place and fades (--x) while the next act's copy rises into the band from below. */
+     place and fades (--x) while the next act's copy rises into the band from below.
+     The pin, the band and the exit use dvh: the 3D stage is fixed to the live viewport, and the
+     scroll loop measures innerHeight, so when the address bar slides away all three grow
+     together (in svh the phone would drop onto the text and the exit would drift). */
   html[data-film="full"] .act {
     height: calc(var(--len, 2.6) * 100svh);
     min-height: 0;
@@ -1630,7 +1633,7 @@ html.reduced .intro__words .intro__line {
   html[data-film="full"] .act__pin {
     position: sticky;
     top: 0;
-    height: 100svh;
+    height: 100dvh;
     min-height: 0;
     overflow: hidden;
     padding: 0;
@@ -1640,18 +1643,18 @@ html.reduced .intro__words .intro__line {
   }
   html[data-film="full"] .act__copy {
     position: absolute;
-    inset: 57svh var(--gutter) 76px;
+    inset: 57dvh var(--gutter) 76px;
     z-index: 1;
     display: grid;
     min-height: 0;
     max-height: none;
     align-content: start;
     gap: 14px;
-    transform: translate3d(0, calc(var(--x, 0) * 100svh), 0);
+    transform: translate3d(0, calc(var(--x, 0) * 100dvh), 0);
     opacity: calc(1 - var(--x, 0) * 2.5);
   }
   html[data-film="full"] .act--hero .act__copy {
-    top: 42svh;
+    top: 42dvh;
   }
   html[data-film="full"] .act__copy > * {
     opacity: var(--o, 1);
@@ -1677,7 +1680,7 @@ html.reduced .intro__words .intro__line {
   html[data-film="full"] .act--tour .tour__caps {
     grid-row: 2;
     height: 10.5rem;
-    transform: translate3d(0, calc(var(--x, 0) * 100svh), 0);
+    transform: translate3d(0, calc(var(--x, 0) * 100dvh), 0);
     opacity: calc(1 - var(--x, 0) * 2.5);
   }
   /* Keep the demos short enough to read in one pinned screen or a little more. */
@@ -1708,7 +1711,7 @@ html.reduced .intro__words .intro__line {
   html[data-film="full"] .act--tour .act__pin {
     position: sticky;
     top: 0;
-    height: 100svh;
+    height: 100dvh;
     min-height: 0;
     padding-block: calc(var(--nav-h) + 16px) 96px;
   }

@@ -28,7 +28,12 @@ export default function Journey() {
   // Client only (loaded with ssr: false), so the window is there to read.
   // Integrated graphics (most laptops) get a lower ceiling: they are fill-rate bound, and the
   // difference between 1.25 and 1.75 is hard to see on a moving scene but costs twice the pixels.
-  const [ceil] = useState(() => Math.min(devicePixelRatio, innerWidth < 760 ? 1.5 : integratedGpu() ? 1.25 : 1.75));
+  // Phones are 3x screens showing small text on the phone's own screen: below 1.5x the browser
+  // stretches the canvas two or three times and the screenshots go soft, so they never fall under
+  // 1.5x and climb to 2x while the frame rate holds.
+  const [phone] = useState(() => innerWidth < 760);
+  const [ceil] = useState(() => Math.min(devicePixelRatio, phone ? 2 : integratedGpu() ? 1.25 : 1.75));
+  const [floor] = useState(() => Math.min(devicePixelRatio, phone ? 1.5 : 1));
   const [dpr, setDpr] = useState(() => Math.min(ceil, 1.5));
   useEffect(() => setSource(document.body), []);
   if (!source) return null;
@@ -53,8 +58,8 @@ export default function Journey() {
       <PerformanceMonitor
         flipflops={3}
         onIncline={() => setDpr(ceil)}
-        onDecline={() => setDpr(1)}
-        onFallback={() => setDpr(1)}
+        onDecline={() => setDpr(floor)}
+        onFallback={() => setDpr(floor)}
       />
       <Sleeper />
       <Warmup />

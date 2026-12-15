@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
 /**
  * Per-visitor preferences, kept only in this browser (never sent anywhere):
@@ -34,25 +34,35 @@ function notify() {
 }
 function subscribe(cb: () => void) {
   listeners.add(cb);
-  const mq = window.matchMedia("(prefers-color-scheme: dark)");
-  mq.addEventListener("change", cb);
+  // The head script updates data-mode on a system change, then fires nt:theme.
+  window.addEventListener("nt:theme", cb);
   return () => {
     listeners.delete(cb);
-    mq.removeEventListener("change", cb);
+    window.removeEventListener("nt:theme", cb);
   };
 }
 
+/** The mode the page is painted in. The head script keeps it in step with the system. */
 export function currentTheme(): Theme {
-  const t = document.documentElement.dataset.theme;
-  if (t === "light" || t === "dark") return t;
+  return document.documentElement.dataset.mode === "dark" ? "dark" : "light";
+}
+
+function systemTheme(): Theme {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
 export function applyTheme(theme: Theme) {
   const d = document.documentElement;
-  d.dataset.theme = theme;
+  // Choosing what the system already shows is the same as following the system again, so the
+  // site keeps the system's mode by default and a choice only sticks while it differs.
+  if (theme === systemTheme()) {
+    delete d.dataset.theme;
+    write(KEYS.theme, null);
+  } else {
+    d.dataset.theme = theme;
+    write(KEYS.theme, theme);
+  }
   d.dataset.mode = theme;
-  write(KEYS.theme, theme);
   const meta = document.querySelector('meta[name="theme-color"]:not([media])');
   meta?.setAttribute("content", getComputedStyle(d).getPropertyValue("--c-canvas").trim());
   notify();
@@ -118,18 +128,3 @@ export function useReducedMotion(): boolean {
   );
 }
 
-/** Keeps the OS colour-scheme listener alive for visitors who never chose a theme. */
-export function useSystemThemeSync() {
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const on = () => {
-      const d = document.documentElement;
-      if (!d.dataset.theme) {
-        d.dataset.mode = mq.matches ? "dark" : "light";
-        notify();
-      }
-    };
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
-}

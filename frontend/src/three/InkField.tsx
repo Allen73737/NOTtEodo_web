@@ -142,9 +142,8 @@ export function InkField({ className }: { className?: string }) {
 
     let palette = readPalette();
     const onTheme = () => (palette = readPalette());
+    // nt:theme fires after data-mode changes, from the toggle or from the system (theme-script.ts).
     window.addEventListener("nt:theme", onTheme);
-    const mq = matchMedia("(prefers-color-scheme: dark)");
-    mq.addEventListener("change", onTheme);
 
     const resize = () => {
       const dpr = Math.min(1.5, devicePixelRatio || 1);
@@ -214,7 +213,6 @@ export function InkField({ className }: { className?: string }) {
       io.disconnect();
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("nt:theme", onTheme);
-      mq.removeEventListener("change", onTheme);
       canvas.removeEventListener("webglcontextlost", lost);
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
