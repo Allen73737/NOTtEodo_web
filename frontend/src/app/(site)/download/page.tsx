@@ -8,6 +8,7 @@ import { Notices } from "@/components/download/Notices";
 import { PhoneInstall } from "@/components/download/PhoneInstall";
 import { Screenshot } from "@/components/shots/Screenshot";
 import { Chapter } from "@/components/site/Chapter";
+import { DownloadCta } from "@/components/site/DownloadCta";
 import { PageHeader } from "@/components/site/PageHeader";
 import { colors } from "@/content/generated/tokens";
 import { siteUrl } from "@/lib/env";
@@ -47,7 +48,17 @@ export default async function DownloadPage() {
         }
         aside={<Screenshot screen="home" priority />}
         word="Android"
-      />
+      >
+        {/* The published APK, in view as soon as the page opens, on every device. */}
+        <div className="dl-hero">
+          <DownloadCta release={stableRelease} playLive={cfg.play_live} playUrl={cfg.urls.play} />
+          {stableRelease && (
+            <a className="dl-hero__more t-label" href="#get">
+              Checksum, signing certificate and what&rsquo;s new ↓
+            </a>
+          )}
+        </div>
+      </PageHeader>
       <PhoneInstall release={stableRelease} playLive={cfg.play_live} playUrl={cfg.urls.play} />
       <Suspense fallback={null}>
         <Notices />

@@ -4,6 +4,7 @@ import { IDENTITY } from "@/content/identity";
 import { colors } from "@/content/generated/tokens";
 import { siteUrl } from "@/lib/env";
 import { bodoni, dmSans, grotesk } from "@/lib/fonts";
+import { FormMemory } from "@/components/site/FormMemory";
 import { themeScript } from "@/lib/theme-script";
 import "@/styles/globals.css";
 import "@/styles/brand.css";
@@ -76,6 +77,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {children}
         <Toaster position="bottom-center" toastOptions={{ className: "toast" }} />
+        <FormMemory />
       </body>
     </html>
   );

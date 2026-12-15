@@ -1346,3 +1346,17 @@ html.reduced .toc-sheet__scrim {
 html.reduced .release-note {
   animation: none;
 }
+
+/* /download: the published APK right under the headline. */
+.dl-hero {
+  display: grid;
+  gap: 14px;
+  margin-top: 22px;
+}
+.dl-hero__more {
+  color: var(--c-text-muted);
+  text-decoration: none;
+}
+.dl-hero__more:hover {
+  color: var(--c-accent);
+}

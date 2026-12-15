@@ -4,7 +4,8 @@ import { ActionButton } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin";
 import type { Release } from "@/lib/db/types";
 import { formatBytes, formatDate } from "@/lib/format";
-import { isGithubReleaseUrl } from "@/lib/release-url";
+import { listGithubReleases } from "@/lib/github-releases";
+import { DEFAULT_GITHUB_REPO, isGithubReleaseUrl } from "@/lib/release-url";
 import { deleteRelease, emailSubscribers, updateRelease } from "../actions";
 import { Uploader } from "./Uploader";
 
@@ -12,7 +13,10 @@ export const metadata = { title: "Releases & APK" };
 
 export default async function ReleasesPage() {
   const { sb } = await requireAdmin();
-  const { data } = await sb.from("app_releases").select("*").order("version_code", { ascending: false });
+  const [{ data }, github] = await Promise.all([
+    sb.from("app_releases").select("*").order("version_code", { ascending: false }),
+    listGithubReleases(),
+  ]);
   const releases = (data ?? []) as Release[];
   const latestCode = releases[0]?.version_code ?? 0;
   const lastCert = releases.find((r) => r.signing_cert_sha256)?.signing_cert_sha256 ?? null;
@@ -29,9 +33,9 @@ export default async function ReleasesPage() {
       <Panel cap="New release" note="Checked in your browser before anything uploads.">
         <Uploader latestVersionCode={latestCode} lastCert={lastCert} posters={posters} />
       </Panel>
-      <Panel cap="All releases">
+      <Panel cap="Releases on this site" note="Every version saved here, newest first. Published ones are what visitors download.">
         {releases.length === 0 ? (
-          <Empty>No releases yet.</Empty>
+          <Empty>No releases saved on the site yet. Add one above; past versions on GitHub are listed below.</Empty>
         ) : (
           <div className="tbl-wrap">
             <table className="tbl">
@@ -123,6 +127,71 @@ export default async function ReleasesPage() {
                     </td>
                   </tr>
                 ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Panel>
+      <Panel
+        cap="On GitHub"
+        note={`Every release on github.com/${DEFAULT_GITHUB_REPO}, newest first, with GitHub's own download counts.`}
+      >
+        {github === null ? (
+          <Empty>GitHub couldn&rsquo;t be reached just now. Reload in a minute.</Empty>
+        ) : github.length === 0 ? (
+          <Empty>No releases on GitHub yet.</Empty>
+        ) : (
+          <div className="tbl-wrap">
+            <table className="tbl">
+              <thead>
+                <tr>
+                  <th>Release</th>
+                  <th>APK</th>
+                  <th>Size</th>
+                  <th>Downloads</th>
+                  <th>On the site</th>
+                </tr>
+              </thead>
+              <tbody>
+                {github.map((g) => {
+                  const onSite = releases.find((r) => g.apks.some((a) => a.url === r.file_path));
+                  return (
+                    <tr key={g.tag}>
+                      <td>
+                        <a href={g.page} target="_blank" rel="noopener noreferrer">
+                          <strong>{g.name}</strong>
+                        </a>
+                        <br />
+                        <span className="t-label">
+                          {g.tag} · {g.draft ? "Draft on GitHub" : g.publishedAt ? formatDate(g.publishedAt) : "Unpublished"}
+                          {g.prerelease ? " · Pre-release" : ""}
+                        </span>
+                      </td>
+                      <td>
+                        {g.apks.length === 0 ? (
+                          <span className="muted">No APK attached</span>
+                        ) : (
+                          g.apks.map((a) => (
+                            <div key={a.name}>
+                              <a href={a.url} className="t-num" style={{ wordBreak: "break-all" }}>{a.name}</a>
+                            </div>
+                          ))
+                        )}
+                      </td>
+                      <td className="t-num">{g.apks.map((a) => formatBytes(a.size)).join(" · ") || "—"}</td>
+                      <td className="t-num">{g.apks.length ? g.apks.reduce((n, a) => n + a.downloads, 0) : "—"}</td>
+                      <td>
+                        {onSite ? (
+                          <span className="pill-state" data-on={onSite.is_published}>
+                            {onSite.version_name} · {onSite.is_published ? (onSite.is_latest ? "Latest" : "Published") : "Draft"}
+                          </span>
+                        ) : (
+                          <span className="muted">{g.apks.length ? "Not added. Drop this APK above to add it." : "Attach an APK first"}</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

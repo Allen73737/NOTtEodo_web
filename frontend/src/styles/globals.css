@@ -479,3 +479,37 @@ html.reduced [data-reveal] {
   min-height: 44px;
   color-scheme: normal;
 }
+
+/* Form memory (FormMemory.tsx): a quiet note that a draft was kept on this device. */
+.draft-pill {
+  position: fixed;
+  left: 16px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  z-index: 70;
+  padding: 7px 13px;
+  border: 1px solid var(--c-hairline);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--c-canvas) 94%, transparent);
+  color: var(--c-text-muted);
+  font: 500 0.75rem/1 var(--font-sans, inherit);
+  letter-spacing: 0.02em;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition:
+    opacity 260ms var(--e-silk),
+    transform 260ms var(--e-silk);
+}
+.draft-pill[data-on="true"] {
+  opacity: 1;
+  transform: none;
+}
+.draft-pill:empty {
+  padding: 0;
+  border: 0;
+}
+@media (max-width: 1100px) {
+  .draft-pill {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 74px);
+  }
+}
