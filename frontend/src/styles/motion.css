@@ -274,6 +274,22 @@ html.reduced .kinetic__w {
   [data-scene] {
     opacity: 1 !important;
     translate: none !important;
+    rotate: none !important;
     scale: none !important;
+    clip-path: none !important;
   }
+}
+
+/* Depth for the scene motion (Scenes.tsx): headlines tip up from their foot and cards are dealt in 3D,
+   so their containers give them a vanishing point. Nothing inside these is fixed to the screen. */
+.shead,
+.why,
+.grid-auto,
+.footer__grid,
+.endband__inner {
+  perspective: 1100px;
+}
+[data-scene] {
+  will-change: opacity, translate, rotate, scale;
+  backface-visibility: hidden;
 }
