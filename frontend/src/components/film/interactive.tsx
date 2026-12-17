@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Screenshot } from "@/components/shots/Screenshot";
 import { modulesFor, personas, type Module } from "@/content/site";
 import { parseCapture, type Parsed } from "@/lib/capture";
@@ -289,11 +289,17 @@ export function Deal() {
 
 /* ---------------------------------------------------------------- capture */
 
+const noop = () => () => {};
+const yes = () => true;
+const no = () => false;
 const SAMPLES = ["Dinner with Asha friday 8pm", "coffee with Asha ₹240", "call mom tomorrow 5pm", "ideas: deckled paper, oxblood wax"];
 export function CaptureDemo() {
   const [text, setText] = useState(SAMPLES[0]!);
   const [items, setItems] = useState<(Parsed & { key: number })[]>([]);
   const parsed = parseCapture(text);
+  // "friday 8pm" resolves against today, and the server (UTC) and the visitor may be on different
+  // days: printing it before hydration would differ, and React would throw the whole page away.
+  const hydrated = useSyncExternalStore(noop, yes, no);
   return (
     <div className="capture">
       <form
@@ -314,7 +320,7 @@ export function CaptureDemo() {
       <p className="t-label" aria-live="polite">
         Becomes a <strong className="acc">{parsed.kind}</strong>
         {parsed.amount ? ` · ₹${parsed.amount.toLocaleString("en-IN")} · ${parsed.category}` : ""}
-        {parsed.when ? ` · ${parsed.when}` : ""}
+        {hydrated && parsed.when ? ` · ${parsed.when}` : ""}
       </p>
       <div className="capture__tiles">
         {(["task", "note", "expense", "event"] as const).map((k) => (

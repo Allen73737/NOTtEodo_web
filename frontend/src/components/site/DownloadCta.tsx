@@ -1,7 +1,7 @@
 import { ArrowDownToLine, Smartphone } from "lucide-react";
 import Link from "next/link";
 import type { Release } from "@/lib/db/types";
-import { formatBytes } from "@/lib/format";
+import { formatBytes, SITE_TZ } from "@/lib/format";
 
 type Props = {
   release: Release | null;
@@ -69,7 +69,7 @@ export function DownloadCta({ release, playLive, playUrl, meta = true, align = "
             <>
               v{release.version_name} · {formatBytes(release.file_size_bytes)} · Android
               {release.published_at
-                ? ` · ${new Date(release.published_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}`
+                ? ` · ${new Date(release.published_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: SITE_TZ })}`
                 : ""}
             </>
           ) : (
