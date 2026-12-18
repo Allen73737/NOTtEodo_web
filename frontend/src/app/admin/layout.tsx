@@ -9,6 +9,7 @@ import { GithubReleasePrompt } from "@/components/admin/GithubReleasePrompt";
 import { IdleTimeout } from "@/components/admin/ui";
 import { ThemeToggle, ViewToggle } from "@/components/site/Toggles";
 import { listGithubReleases } from "@/lib/github-releases";
+import { normalizeGithubTag } from "@/lib/release-url";
 import { getViewer } from "@/lib/supabase/server";
 import "@/styles/admin.css";
 
@@ -43,11 +44,21 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </main>
     );
   }
-  // The newest release published on GitHub, if no saved release points at its APK yet.
-  const [github, { data: saved }] = await Promise.all([listGithubReleases(), sb.from("app_releases").select("file_path")]);
+  // The admin's notice: the newest release published on GitHub, while the site has neither its APK
+  // nor its version, and nothing on the site is newer (so one click can never roll the site back).
+  const [github, { data: saved }] = await Promise.all([
+    listGithubReleases(),
+    sb.from("app_releases").select("file_path, version_name, published_at"),
+  ]);
   const newest = github?.find((r) => !r.draft && r.apks.length > 0);
-  const known = new Set((saved ?? []).map((r) => r.file_path));
-  const unreleased = newest && !newest.apks.some((a) => known.has(a.url)) ? newest : null;
+  const rows = saved ?? [];
+  const lastOnSite = Math.max(0, ...rows.map((r) => (r.published_at ? Date.parse(r.published_at) : 0)));
+  const unreleased =
+    newest &&
+    !rows.some((r) => newest.apks.some((a) => a.url === r.file_path) || normalizeGithubTag(r.version_name) === newest.tag) &&
+    Date.parse(newest.publishedAt ?? "") > lastOnSite
+      ? newest
+      : null;
   return (
     <div className="admin">
       <IdleTimeout />
