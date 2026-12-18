@@ -27,7 +27,7 @@ export function GithubReleasePrompt({ tag, name, apk, size, page }: { tag: strin
       <p className="mono-cap">New on GitHub</p>
       <h2 id="gh-prompt-title" className="t-h3">{name} is published on GitHub</h2>
       <p className="muted">
-        <a href={page} target="_blank" rel="noopener noreferrer">{apk}</a> · {formatBytes(size)}. It isn't on the website yet. Release it, and every
+        <a href={page} target="_blank" rel="noopener noreferrer">{apk}</a> · {formatBytes(size)}. It isn&rsquo;t on the website yet. Release it, and every
         download button on the site serves this version from now on.
       </p>
       <p className="t-label muted">The APK is checked first: package name, a higher version code and the signing certificate.</p>
