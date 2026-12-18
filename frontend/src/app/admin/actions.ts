@@ -1,4 +1,4 @@
-"use server";
+﻿"use server";
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
@@ -242,7 +242,7 @@ export async function verifyGithubReleaseAsset(url: string): Promise<Result> {
 }
 
 export type GithubApk = { name: string; size: number; url: string };
-export type GithubReleaseLookup = { exists: boolean; draft: boolean; page: string; apks: GithubApk[] };
+export type GithubReleaseLookup = { exists: boolean; draft: boolean; prerelease?: boolean; body?: string; page: string; apks: GithubApk[] };
 
 /**
  * Looks up a release on the site's GitHub repo by tag and lists the APKs attached to it, so the
@@ -262,11 +262,11 @@ export async function findGithubReleaseApks(tag: string): Promise<Result> {
     });
     if (res.status === 404) return { ok: true, data: { exists: false, draft: false, page, apks: [] } satisfies GithubReleaseLookup };
     if (!res.ok) return fail(res.status === 403 ? "GitHub is rate-limiting this server. Try again in a few minutes." : `GitHub answered ${res.status}.`);
-    const body = (await res.json()) as { draft?: boolean; html_url?: string; assets?: { name: string; size: number; browser_download_url: string }[] };
+    const body = (await res.json()) as { draft?: boolean; prerelease?: boolean; body?: string | null; html_url?: string; assets?: { name: string; size: number; browser_download_url: string }[] };
     const apks = (body.assets ?? [])
       .filter((a) => /\.apk$/i.test(a.name))
       .map((a) => ({ name: a.name, size: a.size, url: a.browser_download_url }));
-    return { ok: true, data: { exists: true, draft: Boolean(body.draft), page: body.html_url ?? page, apks } satisfies GithubReleaseLookup };
+    return { ok: true, data: { exists: true, draft: Boolean(body.draft), prerelease: Boolean(body.prerelease), body: body.body ?? "", page: body.html_url ?? page, apks } satisfies GithubReleaseLookup };
   });
 }
 
@@ -498,5 +498,61 @@ export async function testEmail(): Promise<Result> {
       html: emailHtml("Email works.", "<p>Resend is configured correctly for NOTtEodo.</p>"),
     });
     return ok ? { ok: true, message: "Sent." } : fail("Not sent. Check RESEND_API_KEY and RESEND_FROM.");
+  });
+}
+
+/**
+ * One-click release of an APK that was published straight on GitHub: the server downloads it from
+ * the release, runs the same checks as the uploader (package, versionCode, signing cert), hashes it
+ * and saves it published and latest, so every download button switches to it at once.
+ * Runs on the server because GitHub's file host does not allow browsers to read the APK (no CORS).
+ */
+export async function releaseFromGithub(tag: string): Promise<Result> {
+  return run(async () => {
+    const { sb } = await requireAdmin();
+    const lookup = await findGithubReleaseApks(tag);
+    if (!lookup.ok) return lookup;
+    const rel = lookup.data as GithubReleaseLookup;
+    if (!rel.exists || rel.draft) return fail("That release is not published on GitHub.");
+    const asset = rel.apks[0];
+    if (!asset) return fail("No APK is attached to that GitHub release.");
+    if (!isGithubReleaseUrl(asset.url) || !asset.url.includes(`/${DEFAULT_GITHUB_REPO}/`)) return fail("That APK is not on the site's repository.");
+    if (asset.size > 300 * 1024 * 1024) return fail("APK is larger than 300 MB.");
+
+    const res = await fetch(asset.url, { redirect: "follow", cache: "no-store", signal: AbortSignal.timeout(45_000) });
+    if (!res.ok) return fail(`GitHub answered ${res.status} for the APK.`);
+    const buf = await res.arrayBuffer();
+    if (buf.byteLength !== asset.size) return fail("The download from GitHub was incomplete. Try again.");
+
+    const { inspectApk, validateApk } = await import("@/lib/apk/parse");
+    const info = await inspectApk(buf);
+    const { data: prev } = await sb.from("app_releases").select("version_code, version_name, signing_cert_sha256").order("version_code", { ascending: false });
+    const same = prev?.find((r) => r.version_code === info.versionCode);
+    if (same) return fail(`versionCode ${info.versionCode} is already on the site as ${same.version_name}. Use “Make latest” on it instead.`);
+    const lastCert = prev?.find((r) => r.signing_cert_sha256)?.signing_cert_sha256 ?? null;
+    // 0: an older version may be chosen on purpose (a rollback); a duplicate is refused above.
+    const { errors, warnings } = validateApk(info, 0, lastCert);
+    if (errors.length) return fail(errors.join(" "));
+    if ((prev?.[0]?.version_code ?? 0) > info.versionCode) warnings.push("This is older than the newest saved release: phones that already have the newer one won't install it.");
+
+    const { createHash } = await import("node:crypto");
+    const row = releaseSchema.parse({
+      version_name: info.versionName,
+      version_code: info.versionCode,
+      channel: rel.prerelease ? "beta" : "stable",
+      file_path: asset.url,
+      file_size_bytes: buf.byteLength,
+      sha256: createHash("sha256").update(new Uint8Array(buf)).digest("hex"),
+      signing_cert_sha256: info.signingCertSha256,
+      min_sdk: info.minSdk,
+      release_notes_md: (rel.body ?? "").slice(0, 20000),
+      poster_key: null,
+    });
+    const { error } = await sb.from("app_releases").insert({ ...row, is_published: true, is_latest: true });
+    if (error) return fail(error.message);
+    revalidateTag(TAGS.releases, "max");
+    revalidateTag(TAGS.config, "max");
+    revalidatePath("/admin", "layout");
+    return { ok: true, message: `${info.versionName} is live on the website.${warnings.length ? ` Note: ${warnings.join(" ")}` : ""}` };
   });
 }

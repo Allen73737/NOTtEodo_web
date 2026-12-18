@@ -577,3 +577,26 @@
   cursor: pointer;
   color: var(--c-text-muted);
 }
+
+/* GitHub release prompt: opens on any admin page while GitHub has a release the site doesn't. */
+.gh-prompt {
+  width: min(480px, calc(100vw - 32px));
+  border: 1px solid var(--c-divider);
+  border-radius: var(--radius-dialog);
+  background: var(--c-sheet);
+  color: var(--c-text);
+  padding: 26px 26px 20px;
+  display: grid;
+  gap: 12px;
+}
+.gh-prompt:not([open]) {
+  display: none;
+}
+.gh-prompt::backdrop {
+  background: color-mix(in oklab, var(--c-noir) 45%, transparent);
+  backdrop-filter: blur(4px);
+}
+.gh-prompt h2,
+.gh-prompt p {
+  margin: 0;
+}

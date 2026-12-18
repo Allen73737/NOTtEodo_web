@@ -6,7 +6,7 @@ import type { Release } from "@/lib/db/types";
 import { formatBytes, formatDate } from "@/lib/format";
 import { listGithubReleases } from "@/lib/github-releases";
 import { DEFAULT_GITHUB_REPO, isGithubReleaseUrl } from "@/lib/release-url";
-import { deleteRelease, emailSubscribers, updateRelease } from "../actions";
+import { deleteRelease, emailSubscribers, releaseFromGithub, updateRelease } from "../actions";
 import { Uploader } from "./Uploader";
 
 export const metadata = { title: "Releases & APK" };
@@ -150,6 +150,7 @@ export default async function ReleasesPage() {
                   <th>Size</th>
                   <th>Downloads</th>
                   <th>On the site</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -186,7 +187,30 @@ export default async function ReleasesPage() {
                             {onSite.version_name} · {onSite.is_published ? (onSite.is_latest ? "Latest" : "Published") : "Draft"}
                           </span>
                         ) : (
-                          <span className="muted">{g.apks.length ? "Not added. Drop this APK above to add it." : "Attach an APK first"}</span>
+                          <span className="muted">{g.apks.length ? "Not on the site yet" : "Attach an APK first"}</span>
+                        )}
+                      </td>
+                      <td>
+                        {onSite?.is_published && onSite.is_latest ? (
+                          <span className="muted">Serving now</span>
+                        ) : onSite ? (
+                          <ActionButton
+                            action={updateRelease.bind(null, onSite.id, { is_published: true, is_latest: true })}
+                            confirm={`Make ${onSite.version_name} the version every download button serves?`}
+                          >
+                            Make latest
+                          </ActionButton>
+                        ) : !g.draft && g.apks.length > 0 ? (
+                          <ActionButton
+                            className="btn"
+                            action={releaseFromGithub.bind(null, g.tag)}
+                            confirm={`Release ${g.name} on the website as the latest version? The APK is checked first.`}
+                            success="Released."
+                          >
+                            Release as latest
+                          </ActionButton>
+                        ) : (
+                          <span className="muted">—</span>
                         )}
                       </td>
                     </tr>

@@ -5,8 +5,10 @@ import { Monogram } from "@/components/brand/Monogram";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { Architect } from "@/components/admin/Architect";
+import { GithubReleasePrompt } from "@/components/admin/GithubReleasePrompt";
 import { IdleTimeout } from "@/components/admin/ui";
 import { ThemeToggle, ViewToggle } from "@/components/site/Toggles";
+import { listGithubReleases } from "@/lib/github-releases";
 import { getViewer } from "@/lib/supabase/server";
 import "@/styles/admin.css";
 
@@ -41,6 +43,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </main>
     );
   }
+  // The newest release published on GitHub, if no saved release points at its APK yet.
+  const [github, { data: saved }] = await Promise.all([listGithubReleases(), sb.from("app_releases").select("file_path")]);
+  const newest = github?.find((r) => !r.draft && r.apks.length > 0);
+  const known = new Set((saved ?? []).map((r) => r.file_path));
+  const unreleased = newest && !newest.apks.some((a) => known.has(a.url)) ? newest : null;
   return (
     <div className="admin">
       <IdleTimeout />
@@ -72,6 +79,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         {children}
       </main>
       <Architect />
+      {unreleased && (
+        <GithubReleasePrompt tag={unreleased.tag} name={unreleased.name} apk={unreleased.apks[0]!.name} size={unreleased.apks[0]!.size} page={unreleased.page} />
+      )}
     </div>
   );
 }

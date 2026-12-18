@@ -22,7 +22,7 @@ export async function listGithubReleases(): Promise<GithubRelease[] | null> {
   try {
     const res = await fetch(`https://api.github.com/repos/${DEFAULT_GITHUB_REPO}/releases?per_page=50`, {
       headers: { Accept: "application/vnd.github+json", "User-Agent": "notteodo-admin", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      next: { revalidate: 60 },
+      next: { revalidate: 60, tags: ["github-releases"] },
       signal: AbortSignal.timeout(8_000),
     });
     if (!res.ok) return null;
