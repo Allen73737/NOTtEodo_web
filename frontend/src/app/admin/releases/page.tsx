@@ -52,7 +52,7 @@ export default async function ReleasesPage() {
               <tbody>
                 {releases.map((r) => (
                   <tr key={r.id}>
-                    <td>
+                    <td data-label="Version">
                       <strong>{r.version_name}</strong>{" "}
                       <span className="t-num muted">({r.version_code})</span>
                       <br />
@@ -65,16 +65,16 @@ export default async function ReleasesPage() {
                         )}
                       </span>
                     </td>
-                    <td>{r.channel}</td>
-                    <td className="t-num">{formatBytes(r.file_size_bytes)}</td>
-                    <td className="t-num">{r.download_count}</td>
-                    <td>
+                    <td data-label="Channel">{r.channel}</td>
+                    <td data-label="Size" className="t-num">{formatBytes(r.file_size_bytes)}</td>
+                    <td data-label="Downloads" className="t-num">{r.download_count}</td>
+                    <td data-label="State">
                       <span className="pill-state" data-on={r.is_published}>
                         {r.is_published ? (r.is_latest ? "Latest" : "Published") : "Draft"}
                       </span>
                     </td>
-                    <td>
-                      <div className="row" style={{ gap: 4 }}>
+                    <td className="tbl__actions">
+                      <div className="row" style={{ gap: 6 }}>
                         {!r.is_published && (
                           <ActionButton
                             className="btn"
@@ -158,7 +158,7 @@ export default async function ReleasesPage() {
                   const onSite = releases.find((r) => g.apks.some((a) => a.url === r.file_path));
                   return (
                     <tr key={g.tag}>
-                      <td>
+                      <td data-label="Release">
                         <a href={g.page} target="_blank" rel="noopener noreferrer">
                           <strong>{g.name}</strong>
                         </a>
@@ -168,7 +168,7 @@ export default async function ReleasesPage() {
                           {g.prerelease ? " · Pre-release" : ""}
                         </span>
                       </td>
-                      <td>
+                      <td data-label="APK">
                         {g.apks.length === 0 ? (
                           <span className="muted">No APK attached</span>
                         ) : (
@@ -179,9 +179,9 @@ export default async function ReleasesPage() {
                           ))
                         )}
                       </td>
-                      <td className="t-num">{g.apks.map((a) => formatBytes(a.size)).join(" · ") || "—"}</td>
-                      <td className="t-num">{g.apks.length ? g.apks.reduce((n, a) => n + a.downloads, 0) : "—"}</td>
-                      <td>
+                      <td data-label="Size" className="t-num">{g.apks.map((a) => formatBytes(a.size)).join(" · ") || "—"}</td>
+                      <td data-label="Downloads" className="t-num">{g.apks.length ? g.apks.reduce((n, a) => n + a.downloads, 0) : "—"}</td>
+                      <td data-label="On the site">
                         {onSite ? (
                           <span className="pill-state" data-on={onSite.is_published}>
                             {onSite.version_name} · {onSite.is_published ? (onSite.is_latest ? "Latest" : "Published") : "Draft"}
@@ -190,7 +190,7 @@ export default async function ReleasesPage() {
                           <span className="muted">{g.apks.length ? "Not on the site yet" : "Attach an APK first"}</span>
                         )}
                       </td>
-                      <td>
+                      <td className="tbl__actions">
                         {onSite?.is_published && onSite.is_latest ? (
                           <span className="muted">Serving now</span>
                         ) : onSite ? (

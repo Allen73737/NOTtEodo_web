@@ -254,15 +254,17 @@ export function Uploader({ latestVersionCode, lastCert, posters }: { latestVersi
       )}
 
       {info && (
-        <table className="tbl">
-          <tbody>
-            <tr><th>Package</th><td className="t-num">{info.packageName}</td></tr>
-            <tr><th>Version</th><td className="t-num">{info.versionName} (code {info.versionCode})</td></tr>
-            <tr><th>Min SDK</th><td className="t-num">{info.minSdk ?? "?"}</td></tr>
-            <tr><th>Signing cert</th><td className="t-num" style={{ wordBreak: "break-all" }}>{info.signingCertSha256 ?? "none found"}</td></tr>
-            <tr><th>SHA-256</th><td className="t-num" style={{ wordBreak: "break-all" }}>{sha || "…"}</td></tr>
-          </tbody>
-        </table>
+        <div className="tbl-wrap">
+          <table className="tbl tbl--kv">
+            <tbody>
+              <tr><th>Package</th><td className="t-num" style={{ wordBreak: "break-all" }}>{info.packageName}</td></tr>
+              <tr><th>Version</th><td className="t-num">{info.versionName} (code {info.versionCode})</td></tr>
+              <tr><th>Min SDK</th><td className="t-num">{info.minSdk ?? "?"}</td></tr>
+              <tr><th>Signing cert</th><td className="t-num" style={{ wordBreak: "break-all" }}>{info.signingCertSha256 ?? "none found"}</td></tr>
+              <tr><th>SHA-256</th><td className="t-num" style={{ wordBreak: "break-all" }}>{sha || "…"}</td></tr>
+            </tbody>
+          </table>
+        </div>
       )}
       {issues.errors.map((e) => (
         <p key={e} role="alert" style={{ color: "var(--c-error)", margin: 0 }}>✕ {e}</p>

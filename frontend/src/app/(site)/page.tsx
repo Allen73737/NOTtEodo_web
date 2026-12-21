@@ -152,7 +152,7 @@ export default async function Home() {
               </div>
               <p className="t-eyebrow act__line" style={{ ["--k" as string]: 0 }}>{cfg.hero.eyebrow}</p>
               <h1 id="hero-title" className="t-mega hero__title act__line" style={{ ["--k" as string]: 1 }}>
-                <KineticText text="Curate your everyday." italicWords={["everyday."]} start="mount" />
+                <KineticText text="Curate your everyday." italicWords={["everyday."]} start="hero" />
               </h1>
               <p className="t-lede hero__lede act__line" style={{ ["--k" as string]: 2 }}>
                 <Wordmark /> keeps your notes, tasks, plans, habits, money, wardrobe, travel and journal in one calm, private app for Android.

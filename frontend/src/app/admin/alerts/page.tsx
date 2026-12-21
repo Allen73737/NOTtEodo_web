@@ -47,22 +47,22 @@ export default async function AlertsPage() {
               <tbody>
                 {(anns as Announcement[]).map((a) => (
                   <tr key={a.id}>
-                    <td>
+                    <td data-label="Title">
                       <strong>{a.title}</strong>
                       <br />
                       <span className="muted">{a.body_md}</span>
                     </td>
-                    <td>{a.target}</td>
-                    <td>
+                    <td data-label="Target">{a.target}</td>
+                    <td data-label="Window">
                       {a.starts_at ? formatDate(a.starts_at) : "now"} →{" "}
                       {a.ends_at ? formatDate(a.ends_at) : "open"}
                     </td>
-                    <td>
+                    <td data-label="State">
                       <span className="pill-state" data-on={a.is_active}>
                         {a.is_active ? a.severity : "off"}
                       </span>
                     </td>
-                    <td>
+                    <td className="tbl__actions">
                       <ActionButton
                         className="btn btn-quiet"
                         confirm="Delete this announcement?"
@@ -95,12 +95,12 @@ export default async function AlertsPage() {
               <tbody>
                 {(audit as AuditRow[]).map((r) => (
                   <tr key={r.id}>
-                    <td className="t-num">{new Date(r.at).toLocaleString("en-IN")}</td>
-                    <td className="t-num">{r.actor ? r.actor.slice(0, 8) : "system"}</td>
-                    <td>
+                    <td data-label="When" className="t-num">{new Date(r.at).toLocaleString("en-IN")}</td>
+                    <td data-label="Who" className="t-num">{r.actor ? r.actor.slice(0, 8) : "system"}</td>
+                    <td data-label="What">
                       {r.op} {r.table_name} <span className="muted">{r.row_pk}</span>
                     </td>
-                    <td>
+                    <td data-label="Change" className="tbl__wide">
                       <code style={{ fontSize: "0.72rem", wordBreak: "break-all" }}>
                         {JSON.stringify(r.diff).slice(0, 220)}
                       </code>

@@ -636,10 +636,22 @@ html.no-js .intro {
     transform: scale(2.4);
   }
 }
-.intro__mode {
+.intro__top {
   position: absolute;
-  left: clamp(18px, 4vw, 48px);
-  top: clamp(18px, 4vh, 40px);
+  inset: 0 0 auto;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: max(18px, calc(env(safe-area-inset-top, 0px) + 12px)) clamp(18px, 4vw, 48px) 0;
+  pointer-events: none;
+  transition:
+    opacity 240ms var(--e-silk),
+    transform 320ms var(--e-silk);
+}
+.intro__mode {
+  pointer-events: auto;
   min-height: 44px;
   padding: 0 16px;
   border-radius: 999px;
@@ -657,14 +669,26 @@ html.no-js .intro {
   color: var(--c-text);
   font-weight: 700;
 }
+.intro.is-leaving .intro__top,
 .intro.is-leaving .intro__mode {
   opacity: 0;
+  transform: translate3d(0, -8px, 0);
 }
 html.reduced .intro__ripple {
   display: none;
 }
 html.intro-on {
   overflow: hidden;
+}
+/* Choreograph the hero arrival: poised behind the veil, rising smoothly as the intro parts. */
+html.intro-on:not(.intro-leaving):not(.reduced):not(.no-js) .act--hero .hero__copy .act__line:not(h1) {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+}
+html.intro-leaving .act--hero .hero__copy .act__line:not(h1) {
+  transition:
+    opacity 640ms var(--e-silk) calc(150ms + var(--k, 0) * 65ms),
+    transform 760ms var(--e-silk) calc(150ms + var(--k, 0) * 65ms);
 }
 @keyframes intro-failsafe {
   to {
@@ -679,6 +703,9 @@ html.intro-on {
 }
 .intro__paper {
   fill: var(--c-canvas);
+}
+.intro__folio {
+  display: none;
 }
 .intro__spot {
   position: absolute;
@@ -1055,15 +1082,15 @@ html.intro-on {
   }
 }
 .intro__meta {
-  position: absolute;
-  right: clamp(18px, 4vw, 48px);
-  top: clamp(18px, 4vh, 40px);
   margin: 0;
+  text-align: right;
+  white-space: nowrap;
 }
 .intro__skip {
   position: absolute;
   right: clamp(18px, 4vw, 48px);
-  bottom: clamp(16px, 4vh, 40px);
+  bottom: max(16px, calc(env(safe-area-inset-bottom, 0px) + 14px));
+  z-index: 4;
   min-height: 44px;
   padding: 0 18px;
   border-radius: 999px;
@@ -1189,10 +1216,172 @@ html.intro-on {
 .intro.is-leaving .intro__mark,
 .intro.is-leaving .intro__bezel {
   opacity: 0;
+  transition: opacity 200ms var(--e-silk);
 }
 .intro.is-fading {
   opacity: 0;
-  transition: opacity 400ms var(--e-exit);
+  transform: translate3d(0, -10px, 0);
+  transition:
+    opacity 300ms var(--e-silk),
+    transform 300ms var(--e-silk);
+}
+
+/* Mobile intro: GPU-composited archival folio parting + monogram ascent into the hero's 3D N. */
+@media (max-width: 860px) {
+  .intro__veil {
+    display: none;
+  }
+  .intro__folio {
+    position: absolute;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+  }
+  .intro__leaf {
+    position: absolute;
+    left: 0;
+    right: 0;
+    background: var(--c-canvas);
+    will-change: transform;
+    transition:
+      transform 760ms cubic-bezier(0.22, 1, 0.36, 1) 140ms,
+      border-color 200ms var(--e-silk);
+  }
+  .intro__leaf--top {
+    top: 0;
+    height: 42.5%;
+    border-bottom: 1px solid transparent;
+  }
+  .intro__leaf--bot {
+    bottom: 0;
+    height: 58.5%;
+    border-top: 1px solid transparent;
+  }
+  .intro.is-leaving .intro__leaf--top {
+    border-bottom-color: color-mix(in oklab, var(--c-hairline) 75%, transparent);
+    box-shadow: 0 18px 40px -24px color-mix(in oklab, var(--c-noir) 30%, transparent);
+  }
+  .intro.is-leaving .intro__leaf--bot {
+    border-top-color: color-mix(in oklab, var(--c-hairline) 75%, transparent);
+    box-shadow: 0 -18px 40px -24px color-mix(in oklab, var(--c-noir) 30%, transparent);
+  }
+  .intro__boot.is-gated {
+    opacity: 0;
+  }
+  .intro__horizon {
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    top: 42%;
+    height: 1.5px;
+    background: linear-gradient(90deg, transparent, var(--c-accent), transparent);
+    box-shadow: 0 0 18px 2px color-mix(in oklab, var(--c-accent) 42%, transparent);
+    opacity: 0;
+    transform: scaleX(0);
+    transform-origin: center;
+    will-change: transform, opacity;
+  }
+  .intro__tilt {
+    transform: none;
+    width: min(50vw, 220px);
+  }
+  .intro__stage {
+    transition: transform 620ms var(--e-silk);
+    z-index: 2;
+  }
+  .intro.is-gated .intro__stage {
+    transform: translate3d(0, -44px, 0);
+  }
+  .intro__word {
+    width: min(68vw, 280px);
+  }
+  .intro__count {
+    left: 18px;
+    bottom: max(16px, calc(env(safe-area-inset-bottom, 0px) + 14px));
+    z-index: 4;
+  }
+  .intro__gate {
+    bottom: max(76px, calc(env(safe-area-inset-bottom, 0px) + 74px));
+    z-index: 4;
+    width: calc(100vw - 36px);
+  }
+
+  /* Keep the stage alive so the monogram can ascend cleanly to the 3D N while leaves part. */
+  .intro.is-leaving .intro__stage {
+    opacity: 1;
+    transition: none;
+  }
+  .intro.is-leaving .intro__word,
+  .intro.is-leaving .intro__rule,
+  .intro.is-leaving .intro__words,
+  .intro.is-leaving .intro__ring {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+    transition:
+      opacity 240ms var(--e-silk),
+      transform 300ms var(--e-silk);
+  }
+  .intro.is-leaving .intro__bezel {
+    opacity: 0;
+    transform: scale(1.18) rotate(28deg);
+    transition:
+      opacity 340ms var(--e-silk),
+      transform 460ms var(--e-silk);
+  }
+  .intro.is-leaving .intro__mark {
+    opacity: 0;
+    transform: translate3d(0, -21dvh, 0) scale(0.74);
+    filter: drop-shadow(0 0 22px color-mix(in oklab, var(--c-accent) 45%, transparent));
+    transition:
+      transform 680ms cubic-bezier(0.22, 1, 0.36, 1) 40ms,
+      opacity 340ms var(--e-silk) 380ms,
+      filter 500ms var(--e-silk);
+  }
+  .intro.is-leaving .intro__leaf--top {
+    transform: translate3d(0, -106%, 0);
+  }
+  .intro.is-leaving .intro__leaf--bot {
+    transform: translate3d(0, 106%, 0);
+  }
+  .intro.is-leaving .intro__horizon {
+    animation: intro-horizon-sweep 680ms var(--e-silk) forwards;
+  }
+  .intro.is-leaving .intro__ripple {
+    animation: intro-dawn-ring 720ms var(--e-silk) forwards;
+  }
+}
+@media (max-width: 440px) {
+  .intro__meta-ext {
+    display: none;
+  }
+  .intro__mode {
+    padding: 0 12px;
+    font-size: 0.7rem;
+  }
+}
+@keyframes intro-horizon-sweep {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  32% {
+    opacity: 1;
+    transform: scaleX(1.04);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1.08);
+  }
+}
+@keyframes intro-dawn-ring {
+  0% {
+    opacity: 0.48;
+    transform: scale(0.65);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.8);
+  }
 }
 html.intro-skip .intro {
   display: none;
@@ -1205,6 +1394,9 @@ html.reduced .intro__mark,
 html.reduced .intro__ring,
 html.reduced .intro__silk::after {
   animation: none;
+}
+html.reduced .intro__horizon {
+  display: none;
 }
 html.reduced .intro__pens,
 html.reduced .intro__dust,
@@ -1654,7 +1846,29 @@ html.reduced .intro__words .intro__line {
     opacity: calc(1 - var(--x, 0) * 2.5);
   }
   html[data-film="full"] .act--hero .act__copy {
-    top: 42dvh;
+    top: 37dvh;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 72px);
+    gap: 10px;
+  }
+  .act--hero .hero__title {
+    font-size: clamp(2.35rem, 10.5vw, 3.6rem);
+    line-height: 0.94;
+  }
+  .act--hero .hero__lede {
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+  .act--hero .dl-cta {
+    gap: 8px;
+  }
+  .act--hero .dl-cta .btn,
+  .act--hero .dl-cta .play-soon {
+    min-height: 44px;
+    padding: 10px 16px;
+  }
+  .act--hero .trust {
+    gap: 6px 12px;
+    font-size: 0.66rem;
   }
   html[data-film="full"] .act__copy > * {
     opacity: var(--o, 1);

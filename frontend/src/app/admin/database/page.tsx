@@ -39,9 +39,9 @@ export default async function DatabasePage() {
             <tbody>
               {((storage ?? []) as { bucket: string; objects: number; bytes: number }[]).map((b) => (
                 <tr key={b.bucket}>
-                  <td>{b.bucket}</td>
-                  <td className="t-num">{b.objects}</td>
-                  <td className="t-num">{formatBytes(Number(b.bytes)) || "0 KB"}</td>
+                  <td data-label="Bucket">{b.bucket}</td>
+                  <td data-label="Objects" className="t-num">{b.objects}</td>
+                  <td data-label="Size" className="t-num">{formatBytes(Number(b.bytes)) || "0 KB"}</td>
                 </tr>
               ))}
             </tbody>

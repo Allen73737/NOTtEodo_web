@@ -94,7 +94,7 @@ export function StoreAndPlaceholdersForm({ initial }: StoreAndPlaceholdersProps)
             </span>
           </label>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(260px, 100%), 1fr))", gap: 16 }}>
             <label className="admin-form__toggle">
               <div className="admin-form__inline">
                 <div>
@@ -141,7 +141,7 @@ export function StoreAndPlaceholdersForm({ initial }: StoreAndPlaceholdersProps)
           </div>
         </header>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 16 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(260px, 100%), 1fr))", gap: 16 }}>
           <label className="field">
             <span>Developer / Studio Name</span>
             <input

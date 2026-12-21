@@ -78,6 +78,7 @@ export function Intro() {
     let leaving = false;
     let raf = 0;
     let gateTimer: ReturnType<typeof setTimeout> | undefined;
+    let leaveTimer: ReturnType<typeof setTimeout> | undefined;
 
     const ready = () => {
       const fonts = document.fonts?.status === "loaded" ? 1 : 0;
@@ -89,33 +90,53 @@ export function Intro() {
     };
 
     const finish = () => {
-      html.classList.remove("intro-on");
+      html.classList.remove("intro-on", "intro-leaving");
       seen();
       setGone(true);
+    };
+
+    const triggerHero = () => {
+      html.classList.add("intro-leaving");
+      window.dispatchEvent(new CustomEvent("nt:hero-reveal"));
     };
 
     const leave = (instant = false) => {
       if (leaving) return;
       leaving = true;
+      clearTimeout(gateTimer);
       setPct(100);
       setGate(false);
       play("whoosh");
+      const mobile = window.matchMedia("(max-width: 860px)").matches;
       if (instant || reduced || !logo.current || !hole.current) {
+        triggerHero();
         el.classList.add("is-fading");
-        setTimeout(finish, reduced ? 450 : 260);
+        leaveTimer = setTimeout(finish, reduced ? 420 : 300);
         return;
       }
-      // Place the mask's N exactly over the visible one, then dive through it.
+      if (mobile) {
+        // Mobile: GPU-composited folio parting + monogram ascent (zero per-frame SVG mask work).
+        el.classList.add("is-leaving");
+        triggerHero();
+        leaveTimer = setTimeout(finish, 940);
+        return;
+      }
+      // Desktop: place the mask's N exactly over the visible one, then dive through it.
       const r = logo.current.getBoundingClientRect();
       const k = r.width / LOGO_MONOGRAM.w;
       const [fx, fy] = LOGO_MONOGRAM.focus;
       const px = r.left + fx * k;
       const py = r.top + fy * k;
       el.classList.add("is-leaving");
+      let heroFired = false;
       const start = performance.now();
       const D = 1350;
       const step = (now: number) => {
         const t = Math.min(1, (now - start) / D);
+        if (!heroFired && t >= 0.28) {
+          heroFired = true;
+          triggerHero();
+        }
         // Hold a beat, then accelerate like a camera dolly.
         const e = t < 0.18 ? 0 : Math.pow((t - 0.18) / 0.82, 3.2);
         const s = 1 + e * 140;
@@ -145,11 +166,24 @@ export function Intro() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" || e.key === "Enter") leave(true);
     };
-    // As in the app, a tap anywhere enters (the buttons keep their own meaning).
-    const onTap = (e: PointerEvent) => {
-      if (!(e.target as Element).closest("button")) leave(true);
+    // Tap or swipe up anywhere (outside buttons) plays the crafted exit rather than snapping away.
+    let touchY = 0;
+    const onDown = (e: PointerEvent) => {
+      if ((e.target as Element).closest("button")) return;
+      if (e.pointerType === "touch") {
+        touchY = e.clientY;
+        return;
+      }
+      leave(false);
+    };
+    const onUp = (e: PointerEvent) => {
+      if ((e.target as Element).closest("button")) return;
+      if (e.pointerType === "touch") {
+        if (e.clientY - touchY < 40) leave(false);
+      }
     };
     const onMove = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
       el.style.setProperty("--rx", `${((e.clientY / innerHeight) * 2 - 1) * -9}deg`);
       el.style.setProperty("--ry", `${((e.clientX / innerWidth) * 2 - 1) * 12}deg`);
       el.style.setProperty("--mx", `${e.clientX}px`);
@@ -157,16 +191,19 @@ export function Intro() {
     };
     addEventListener("keydown", onKey);
     addEventListener("pointermove", onMove, { passive: true });
-    el.addEventListener("pointerdown", onTap);
-    (el as HTMLDivElement & { skip?: () => void }).skip = () => leave(true);
+    el.addEventListener("pointerdown", onDown);
+    el.addEventListener("pointerup", onUp);
+    (el as HTMLDivElement & { skip?: (instant?: boolean) => void }).skip = (instant = true) => leave(instant);
     return () => {
       cancelAnimationFrame(raf);
       clearTimeout(gateTimer);
+      clearTimeout(leaveTimer);
       removeEventListener("keydown", onKey);
       removeEventListener("pointermove", onMove);
-      el.removeEventListener("pointerdown", onTap);
+      el.removeEventListener("pointerdown", onDown);
+      el.removeEventListener("pointerup", onUp);
       // Not marked seen here: a dev double-mount would otherwise skip the title it is about to play.
-      html.classList.remove("intro-on");
+      html.classList.remove("intro-on", "intro-leaving");
     };
   }, []);
 
@@ -175,8 +212,8 @@ export function Intro() {
   const stage = STAGES.find(([upTo]) => pct < upTo)?.[1] ?? "Welcome";
   const pens = [...PEN_PATHS.loops, ...PEN_PATHS.tails];
   return (
-    <div ref={root} className="intro" role="status" aria-label="NOTtEodo is opening">
-      {/* The veil: page-coloured, with the ribbon N cut out of it for the exit. */}
+    <div ref={root} className={`intro${gate ? " is-gated" : ""}`} role="status" aria-label="NOTtEodo is opening">
+      {/* Desktop veil: page-coloured, with the ribbon N cut out of it for the camera dive. */}
       <svg className="intro__veil" aria-hidden="true">
         <defs>
           <mask id="intro-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
@@ -188,6 +225,12 @@ export function Intro() {
         </defs>
         <rect width="100%" height="100%" mask="url(#intro-mask)" className="intro__paper" />
       </svg>
+      {/* Mobile veil: dual GPU-composited archival paper leaves parting along the dawn horizon. */}
+      <div className="intro__folio" aria-hidden="true">
+        <span className="intro__leaf intro__leaf--top" />
+        <span className="intro__leaf intro__leaf--bot" />
+        <span className="intro__horizon" />
+      </div>
       <div className="intro__spot" aria-hidden="true" />
       <div className="intro__dust" aria-hidden="true">
         {MOTES.map((m, i) => (
@@ -295,7 +338,7 @@ export function Intro() {
             onClick={() => {
               setSound(true);
               play("bloom", true);
-              (root.current as (HTMLDivElement & { skip?: () => void }) | null)?.skip?.();
+              (root.current as (HTMLDivElement & { skip?: (instant?: boolean) => void }) | null)?.skip?.(false);
             }}
           >
             <span className="intro__wave" aria-hidden="true">
@@ -307,19 +350,25 @@ export function Intro() {
             </span>
             Enter with sound
           </button>
-          <button type="button" className="intro__quiet t-label" onClick={() => (root.current as (HTMLDivElement & { skip?: () => void }) | null)?.skip?.()}>
+          <button
+            type="button"
+            className="intro__quiet t-label"
+            onClick={() => (root.current as (HTMLDivElement & { skip?: (instant?: boolean) => void }) | null)?.skip?.(false)}
+          >
             Enter quietly
           </button>
           <span className="intro__auto" aria-hidden="true" />
         </div>
       )}
-      <p className="intro__meta t-label" aria-hidden="true">
-        Notes · Tasks · Life · for Android
-      </p>
-      <button type="button" className="intro__mode t-label" onClick={(e) => toggleTheme({ x: e.clientX, y: e.clientY })}>
-        <span className="intro__mode-day">Day</span> / <span className="intro__mode-night">Night</span>
-      </button>
-      <button type="button" className="intro__skip t-label" onClick={() => (root.current as (HTMLDivElement & { skip?: () => void }) | null)?.skip?.()}>
+      <div className="intro__top">
+        <button type="button" className="intro__mode t-label" onClick={(e) => toggleTheme({ x: e.clientX, y: e.clientY })}>
+          <span className="intro__mode-day">Day</span> / <span className="intro__mode-night">Night</span>
+        </button>
+        <p className="intro__meta t-label" aria-hidden="true">
+          Notes · Tasks · Life<span className="intro__meta-ext"> · for Android</span>
+        </p>
+      </div>
+      <button type="button" className="intro__skip t-label" onClick={() => (root.current as (HTMLDivElement & { skip?: (instant?: boolean) => void }) | null)?.skip?.(true)}>
         Skip intro
       </button>
     </div>

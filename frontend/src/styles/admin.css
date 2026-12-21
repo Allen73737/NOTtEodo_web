@@ -35,6 +35,56 @@
   display: grid;
   gap: 14px;
 }
+.admin__mobile-tools {
+  display: none;
+}
+.admin__menu-btn {
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 0.85rem;
+}
+.admin__site--compact {
+  min-height: 40px;
+  padding: 0 12px 0 9px;
+}
+.admin-drawer__links {
+  display: grid;
+  gap: 4px;
+}
+.admin-drawer__links a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  font: 500 0.94rem/1.2 var(--font-sans);
+  color: var(--c-text-muted);
+}
+.admin-drawer__links a[aria-current="page"] {
+  background: color-mix(in oklab, var(--c-accent) 10%, transparent);
+  color: var(--c-accent);
+  box-shadow: inset 2px 0 0 var(--c-accent);
+}
+.admin-drawer__foot {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--c-divider);
+  display: grid;
+  gap: 12px;
+}
+.admin-drawer__account {
+  display: grid;
+  gap: 4px;
+}
+.architect__form {
+  flex-wrap: nowrap;
+}
+.architect__form > .input {
+  flex: 1;
+  min-width: 0;
+}
 /* The way back out to the website, always in view. */
 .admin__site {
   display: inline-flex;
@@ -379,7 +429,7 @@
 }
 .form-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
   gap: 14px;
 }
 /* Ivory on one row, OLED on the next. */
@@ -495,42 +545,235 @@
     grid-template-columns: 1fr;
   }
   .admin__main {
-    padding-bottom: 120px;
+    padding: 18px 14px calc(110px + env(safe-area-inset-bottom, 0px));
+    gap: 16px;
+  }
+  .admin-head {
+    padding-bottom: 16px;
+    margin-bottom: 2px;
+  }
+  .admin-head h1 {
+    font-size: clamp(1.65rem, 6.2vw, 2.2rem);
+  }
+  .panel,
+  .item {
+    padding: 16px;
+    gap: 14px;
   }
   .panel__line {
     flex-wrap: wrap;
+    gap: 10px 14px;
   }
+  .panel__line-end {
+    max-width: 100%;
+  }
+  /* Compact sticky mobile header + edge-faded horizontal tab strip. */
   .admin__side {
-    position: static;
+    position: sticky;
+    top: 0;
+    z-index: 35;
     height: auto;
+    overflow: visible;
     border-right: 0;
     border-bottom: 1px solid var(--c-hairline);
-  }
-  .admin__nav {
-    grid-auto-flow: column;
-    grid-auto-columns: max-content;
-    overflow-x: auto;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 8px;
+    gap: 8px;
+    background: color-mix(in oklab, var(--c-canvas) 94%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
   }
   .admin__top {
-    grid-auto-flow: column;
+    display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 10px;
   }
-  /* Phones keep the account controls, in one row under the tabs. */
-  .admin__me {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 10px;
-    margin-top: 0;
+  .admin__brand {
+    padding: 0;
+    font-size: 1.15rem;
   }
-  .admin__me > .mono-cap {
+  .admin__site--desktop {
     display: none;
   }
-  .admin__email {
-    flex: 1 1 100%;
+  .admin__mobile-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .admin__nav {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    margin-inline: -14px;
+    padding: 2px 14px 4px;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000000 14px, #000000 calc(100% - 14px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000000 14px, #000000 calc(100% - 14px), transparent);
+  }
+  .admin__nav::-webkit-scrollbar {
+    display: none;
+  }
+  .admin__nav a {
+    flex: none;
+    scroll-snap-align: center;
+    min-height: 40px;
+    padding: 8px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--c-hairline);
+    background: var(--c-sheet);
+    font-size: 0.84rem;
+    white-space: nowrap;
+  }
+  .admin__nav a[aria-current="page"] {
+    background: var(--c-accent-fill);
+    color: var(--c-on-accent);
+    border-color: transparent;
+    box-shadow: none;
+  }
+  /* Account controls live in the mobile Menu drawer so the sticky header stays slim. */
+  .admin__me {
+    display: none;
+  }
+  /* Keep the Architect FAB compact and clear of sticky form save bars. */
+  .architect-fab {
+    right: 14px;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    padding: 0;
+    width: 48px;
+    height: 48px;
+    justify-content: center;
+  }
+  .architect-fab .mono-cap {
+    display: none;
+  }
+  .admin-form__bar {
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .admin-form__bar > .row {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .admin-form__bar > .row .btn {
+    flex: 1;
+    min-height: 44px;
   }
 }
+
+/* Mobile stacked card-tables and touch-friendly filters/steps. */
+@media (max-width: 680px) {
+  .tbl-wrap {
+    overflow-x: visible;
+  }
+  .tbl:has(td[data-label]) thead {
+    display: none;
+  }
+  .tbl:has(td[data-label]) tbody {
+    display: grid;
+    gap: 10px;
+  }
+  .tbl:has(td[data-label]) tr {
+    display: grid;
+    gap: 8px;
+    padding: 14px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--c-hairline);
+    background: var(--c-field);
+  }
+  :root[data-view="editorial"] .tbl:has(td[data-label]) tr {
+    background: transparent;
+    border-width: 1px 0 0;
+    border-radius: 0;
+    padding: 14px 0;
+  }
+  .tbl:has(td[data-label]) td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0;
+    border-bottom: 0;
+    text-align: right;
+    word-break: break-word;
+  }
+  .tbl:has(td[data-label]) td::before {
+    content: attr(data-label);
+    flex: none;
+    font: 600 0.68rem/1.2 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--c-text-soft);
+    text-align: left;
+  }
+  .tbl:has(td[data-label]) td:first-child,
+  .tbl:has(td[data-label]) td.tbl__wide {
+    display: grid;
+    gap: 4px;
+    text-align: left;
+  }
+  .tbl:has(td[data-label]) td.tbl__actions {
+    display: block;
+    text-align: left;
+    padding-top: 6px;
+    border-top: 1px solid var(--c-divider);
+  }
+  .tbl:has(td[data-label]) td.tbl__actions::before {
+    display: none;
+  }
+  .tbl:has(td[data-label]) td.tbl__actions .row {
+    justify-content: flex-start;
+  }
+  .tbl:has(td[data-label]) td.tbl__actions .btn {
+    min-height: 44px;
+  }
+  .tbl--kv th,
+  .tbl--kv td {
+    display: block;
+    width: 100%;
+    padding: 4px 0;
+    border-bottom: 0;
+    text-align: left;
+  }
+  .tbl--kv tr {
+    display: block;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--c-divider);
+  }
+  .admin-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    margin-inline: -14px;
+    padding: 2px 14px;
+  }
+  .admin-filters::-webkit-scrollbar {
+    display: none;
+  }
+  .admin-filters .chip {
+    flex: none;
+    min-height: 40px;
+  }
+  .drop {
+    padding: 22px 16px;
+  }
+  .gh-steps > li {
+    padding: 14px 14px 14px 42px;
+  }
+  .gh-steps > li::before {
+    left: 14px;
+  }
+  .gh-prompt {
+    padding: 20px 18px 18px;
+  }
+  .gh-prompt .row {
+    flex-wrap: wrap;
+  }
+}
+
 /* Phones: numbers two to a row so the overview stays short. */
 @media (max-width: 560px) {
   .metrics {
@@ -542,6 +785,9 @@
   }
   .metric__value {
     font-size: 1.5rem;
+  }
+  .admin-drawer {
+    width: 100vw;
   }
 }
 

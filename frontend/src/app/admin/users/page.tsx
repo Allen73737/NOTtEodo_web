@@ -46,13 +46,13 @@ export default async function UsersPage() {
                   }[]
                 ).map((a) => (
                   <tr key={a.user_id}>
-                    <td>
+                    <td data-label="Admin">
                       {a.email}
                       {a.user_id === user.id ? " (you)" : ""}
                     </td>
-                    <td>{formatDate(a.added_at)}</td>
-                    <td>{a.note}</td>
-                    <td>
+                    <td data-label="Since">{formatDate(a.added_at)}</td>
+                    <td data-label="Note">{a.note || "—"}</td>
+                    <td className="tbl__actions">
                       <ActionButton
                         className="btn btn-quiet"
                         confirm={`Remove ${a.email} as an admin?`}
@@ -92,10 +92,10 @@ export default async function UsersPage() {
                         : `Open until ${formatDate(i.expires_at)}`;
                   return (
                     <tr key={i.id}>
-                      <td>{formatDate(i.created_at)}</td>
-                      <td>{i.note}</td>
-                      <td>{state}</td>
-                      <td>
+                      <td data-label="Created">{formatDate(i.created_at)}</td>
+                      <td data-label="Note">{i.note || "—"}</td>
+                      <td data-label="State">{state}</td>
+                      <td className="tbl__actions">
                         {state.startsWith("Open") && (
                           <ActionButton
                             className="btn btn-quiet"

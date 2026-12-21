@@ -65,8 +65,7 @@ export function Architect() {
             {busy && <p className="muted">Thinking</p>}
           </div>
           <form
-            className="row"
-            style={{ flexWrap: "nowrap" }}
+            className="row architect__form"
             onSubmit={(e) => {
               e.preventDefault();
               const input = e.currentTarget.elements.namedItem("q") as HTMLInputElement;

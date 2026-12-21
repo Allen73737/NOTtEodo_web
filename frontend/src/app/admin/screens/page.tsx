@@ -66,7 +66,7 @@ export default async function ScreensPage({
         lede="Every verified app screenshot and every generated poster, plus the main flows across app, web and backend."
       />
       <Panel cap={`Screenshots (${shots.count})`}>
-        <div className="grid-auto" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))" }}>
+        <div className="grid-auto" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(110px, 100%), 1fr))" }}>
           {shots.entries.map((s) => (
             <figure key={s.file} style={{ margin: 0 }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -120,7 +120,7 @@ export default async function ScreensPage({
             OLED
           </a>
         </Filters>
-        <div className="grid-auto" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))" }}>
+        <div className="grid-auto" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(140px, 100%), 1fr))" }}>
           {posters.map((p) => (
             <a key={p.id} href={p.src} target="_blank" rel="noopener" style={{ textDecoration: "none" }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}

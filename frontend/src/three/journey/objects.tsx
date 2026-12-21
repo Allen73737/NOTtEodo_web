@@ -713,8 +713,8 @@ export function Monogram3D() {
 const monoWorld = new THREE.Vector3();
 function placeMono(): [number, number, number] {
   const p = live.mono.p;
-  // Portrait: over the phone at dawn.
-  if (live.portrait) monoWorld.set(p[0] * live.half * 0.18, p[1] * 0.45 + 0.87, p[2]);
+  // Portrait: over the phone at dawn, clearing the hero copy below.
+  if (live.portrait) monoWorld.set(p[0] * live.half * 0.18, p[1] * 0.45 + 0.96, p[2]);
   else monoWorld.set(p[0] * live.half, p[1], p[2]);
   return [monoWorld.x, monoWorld.y, monoWorld.z];
 }

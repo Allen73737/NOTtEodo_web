@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Monogram } from "@/components/brand/Monogram";
 import { Wordmark } from "@/components/brand/Wordmark";
-import { AdminNav } from "@/components/admin/AdminNav";
+import { AdminMobileMenu, AdminNav } from "@/components/admin/AdminNav";
 import { Architect } from "@/components/admin/Architect";
 import { GithubReleasePrompt } from "@/components/admin/GithubReleasePrompt";
 import { IdleTimeout } from "@/components/admin/ui";
@@ -68,7 +68,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <Wordmark />
             <span className="mono-cap">Admin</span>
           </Link>
-          <Link href="/" className="admin__site">
+          <div className="admin__mobile-tools">
+            <Link href="/" className="admin__site admin__site--compact" aria-label="Back to the website">
+              <ArrowLeft size={15} strokeWidth={1.8} aria-hidden />
+              <span>Site</span>
+            </Link>
+            <AdminMobileMenu userEmail={user.email ?? ""} />
+          </div>
+          <Link href="/" className="admin__site admin__site--desktop">
             <ArrowLeft size={15} strokeWidth={1.8} aria-hidden />
             Back to the website
           </Link>

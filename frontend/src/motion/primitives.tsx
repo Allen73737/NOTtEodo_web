@@ -102,12 +102,30 @@ export function KineticText({
   as?: ElementType;
   className?: string;
   italicWords?: string[];
-  start?: "view" | "mount";
+  start?: "view" | "mount" | "hero";
 }) {
   const [ref, seen] = useInView<HTMLElement>({ threshold: 0, rootMargin: "0px 0px -12% 0px" });
   const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  const go = start === "mount" ? mounted : seen;
+  useEffect(() => {
+    if (start !== "hero") {
+      setMounted(true);
+      return;
+    }
+    const html = document.documentElement;
+    const waiting = html.classList.contains("intro-on") && !html.classList.contains("intro-leaving") && !html.classList.contains("intro-skip");
+    if (!waiting) {
+      setMounted(true);
+      return;
+    }
+    const reveal = () => setMounted(true);
+    window.addEventListener("nt:hero-reveal", reveal, { once: true });
+    const safety = window.setTimeout(reveal, 8500);
+    return () => {
+      window.removeEventListener("nt:hero-reveal", reveal);
+      window.clearTimeout(safety);
+    };
+  }, [start]);
+  const go = start === "view" ? seen : mounted;
   const words = text.split(" ");
   return (
     <Tag ref={ref} className={`kinetic ${go ? "is-in" : ""} ${className ?? ""}`}>

@@ -64,14 +64,14 @@ export default async function CloudPage() {
             <tbody>
               {fns.map((f) => (
                 <tr key={f.name}>
-                  <td className="t-num">{f.name}</td>
-                  <td>
+                  <td data-label="Function" className="t-num">{f.name}</td>
+                  <td data-label="State">
                     <span className="pill-state" data-on={f.ok}>
                       {f.ok ? "Online" : "Unreachable"}
                     </span>
                   </td>
-                  <td className="t-num">{f.status || "-"}</td>
-                  <td className="t-num">{f.ms} ms</td>
+                  <td data-label="HTTP" className="t-num">{f.status || "-"}</td>
+                  <td data-label="Latency" className="t-num">{f.ms} ms</td>
                 </tr>
               ))}
             </tbody>

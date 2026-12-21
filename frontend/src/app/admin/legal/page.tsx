@@ -62,22 +62,22 @@ export default async function LegalAdmin() {
             <tbody>
               {(data ?? []).map((d) => (
                 <tr key={d.id}>
-                  <td>{d.doc}</td>
-                  <td className="t-num">{d.version}</td>
-                  <td>{formatDate(d.effective_date)}</td>
-                  <td className="t-num" style={{ fontSize: "0.72rem" }}>
+                  <td data-label="Document">{d.doc}</td>
+                  <td data-label="Version" className="t-num">{d.version}</td>
+                  <td data-label="Effective">{formatDate(d.effective_date)}</td>
+                  <td data-label="Content SHA-256" className="t-num" style={{ fontSize: "0.72rem" }}>
                     {String(d.content_sha256).slice(0, 16)}…
                   </td>
-                  <td>{d.summary_of_changes}</td>
+                  <td data-label="Changes" className="tbl__wide">{d.summary_of_changes}</td>
                 </tr>
               ))}
               {docs.map((d) => (
                 <tr key={`built-in-${d}`}>
-                  <td>{d}</td>
-                  <td className="t-num">{LEGAL_META[d as keyof typeof LEGAL_META].version}</td>
-                  <td>{formatDate(LEGAL_META[d as keyof typeof LEGAL_META].effective)}</td>
-                  <td className="muted">built in</td>
-                  <td className="muted">Initial version shipped with the site</td>
+                  <td data-label="Document">{d}</td>
+                  <td data-label="Version" className="t-num">{LEGAL_META[d as keyof typeof LEGAL_META].version}</td>
+                  <td data-label="Effective">{formatDate(LEGAL_META[d as keyof typeof LEGAL_META].effective)}</td>
+                  <td data-label="Content SHA-256" className="muted">built in</td>
+                  <td data-label="Changes" className="muted tbl__wide">Initial version shipped with the site</td>
                 </tr>
               ))}
             </tbody>
