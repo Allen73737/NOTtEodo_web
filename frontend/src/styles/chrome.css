@@ -885,7 +885,7 @@ html.reduced .drawer__search {
 .crown {
   position: fixed;
   right: 18px;
-  bottom: 18px;
+  bottom: 64px;
   z-index: 40;
   width: 52px;
   height: 52px;

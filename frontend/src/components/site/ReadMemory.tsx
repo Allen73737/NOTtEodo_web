@@ -1,6 +1,5 @@
 "use client";
 
-import { CornerDownRight, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -17,22 +16,13 @@ export function readMemory(): Record<string, Entry> {
 }
 
 /**
- * Remembers how far down a long page you read. Coming back within 60 days, a pill offers to
- * take you to where you left off; it goes away on its own once you start reading. Stays in this
- * browser (see /cookies).
+ * Quietly remembers how far down a long page you read (for ReadBadge on /guides)
+ * without showing any scroll-restore notification pill. Stays in this browser (see /cookies).
  */
 export function ReadMemory() {
   const path = usePathname();
-  const [resume, setResume] = useState<number | null>(null);
 
   useEffect(() => {
-    const all = readMemory();
-    const was = all[path];
-    let offered = false;
-    if (was && was.p < 0.95 && was.y > innerHeight * 0.8 && Date.now() - was.at < 60 * 864e5) {
-      offered = true;
-      setResume(was.y);
-    }
     let raf = 0;
     let saveTimer = 0;
     const save = () => {
@@ -52,10 +42,6 @@ export function ReadMemory() {
       }
     };
     const on = () => {
-      if (offered && scrollY > innerHeight * 0.5) {
-        offered = false;
-        setResume(null);
-      }
       if (!raf)
         raf = requestAnimationFrame(() => {
           raf = 0;
@@ -73,26 +59,7 @@ export function ReadMemory() {
     };
   }, [path]);
 
-  if (resume === null) return null;
-  return (
-    <div className="resume no-print" role="status">
-      <button
-        type="button"
-        className="resume__go"
-        onClick={() => {
-          const reduced = document.documentElement.classList.contains("reduced");
-          scrollTo({ top: resume, behavior: reduced ? "auto" : "smooth" });
-          setResume(null);
-        }}
-      >
-        <CornerDownRight size={16} strokeWidth={1.8} aria-hidden />
-        Pick up where you left off
-      </button>
-      <button type="button" className="resume__x" aria-label="Dismiss" onClick={() => setResume(null)}>
-        <X size={14} strokeWidth={2} />
-      </button>
-    </div>
-  );
+  return null;
 }
 
 /** "2 of 3 read" over the guides list, and a mark on each card you've read. */

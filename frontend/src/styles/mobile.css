@@ -171,14 +171,13 @@ body {
 @media (max-width: 640px) {
   .crown {
     right: 14px;
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
     width: 48px;
     height: 48px;
   }
   .pill {
     bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
-    /* Centred in the space left of the crown, so the two never touch. */
-    left: calc(50% - 31px);
+    left: 50%;
   }
   .nav {
     top: calc(env(safe-area-inset-top, 0px) + 10px);

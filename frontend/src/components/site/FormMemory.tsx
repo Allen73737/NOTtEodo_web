@@ -2,7 +2,6 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
 
 /**
  * Form memory: what someone types is kept on their device until they send it.
@@ -102,19 +101,19 @@ export function FormMemory() {
   useEffect(() => {
     let alive = true;
     const seen = new WeakSet<Element>();
-    const restored: { el: Field; key: string; before: string }[] = [];
-    let noted = false;
+    const restoredRadios = new Set<string>();
     const timers = new Map<string, number>();
     let restoring = false;
 
     const restoreAll = () => {
       if (!alive) return;
-      let count = 0;
       restoring = true;
       for (const el of document.querySelectorAll("input, textarea, select")) {
         if (seen.has(el) || !eligible(el)) continue;
         seen.add(el);
-        if (el instanceof HTMLInputElement && el.type === "radio" && restored.some((r) => r.el instanceof HTMLInputElement && r.el.name === el.name)) continue;
+        if (el instanceof HTMLInputElement && el.type === "radio") {
+          if (restoredRadios.has(el.name)) continue;
+        }
         const key = keyOf(el, path);
         const d = read(key);
         if (!d) continue;
@@ -123,27 +122,10 @@ export function FormMemory() {
           localStorage.removeItem(key);
           continue;
         }
-        restored.push({ el, key, before: now });
+        if (el instanceof HTMLInputElement && el.type === "radio") restoredRadios.add(el.name);
         setValue(el, d.v);
-        count++;
       }
       restoring = false;
-      if (count && !noted) {
-        noted = true;
-        toast("Restored what you were typing", {
-          description: "It was kept on this device.",
-          action: {
-            label: "Discard",
-            onClick: () => {
-              for (const r of restored) {
-                localStorage.removeItem(r.key);
-                setValue(r.el, r.before);
-                localStorage.removeItem(r.key);
-              }
-            },
-          },
-        });
-      }
     };
 
     const onEdit = (e: Event) => {
