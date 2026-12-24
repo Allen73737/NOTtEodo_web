@@ -1,6 +1,6 @@
 ﻿"use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag, updateTag } from "next/cache";
 import { z } from "zod";
 import { AdminError, requireAdmin } from "@/lib/admin";
 import { emailHtml, releaseEmail, sendEmail } from "@/lib/email";
@@ -8,6 +8,7 @@ import { siteUrl } from "@/lib/env";
 import { randomToken, sha256Hex } from "@/lib/hash";
 import { TAGS } from "@/lib/platform";
 import { DEFAULT_GITHUB_REPO, isGithubReleaseUrl, isSupabaseApkPath, isValidReleaseFilePath } from "@/lib/release-url";
+import { githubApi, listGithubReleases } from "@/lib/github-releases";
 import { supabaseService } from "@/lib/supabase/server";
 
 /**
@@ -554,5 +555,107 @@ export async function releaseFromGithub(tag: string): Promise<Result> {
     revalidateTag(TAGS.config, "max");
     revalidatePath("/admin", "layout");
     return { ok: true, message: `${info.versionName} is live on the website.${warnings.length ? ` Note: ${warnings.join(" ")}` : ""}` };
+  });
+}
+
+/* ------------------------------------------------------- GitHub releases (edit, delete, notes) */
+
+const ghWriteFail = (status: number) =>
+  fail(
+    status === 401 || status === 403 || status === 404
+      ? "GitHub refused. Set GITHUB_TOKEN on the server with “Contents: read and write” on the app’s repository."
+      : `GitHub answered ${status}.`,
+  );
+
+/** Renames a GitHub release and rewrites its notes; the site's copy of the notes follows when it has one. */
+export async function updateGithubRelease(id: number, input: { name: string; body: string; siteReleaseId?: string }): Promise<Result> {
+  return run(async () => {
+    const { sb } = await requireAdmin();
+    const clean = z.object({ name: z.string().trim().min(1).max(120), body: z.string().max(20000), siteReleaseId: z.uuid().optional() }).parse(input);
+    const res = await githubApi(`/releases/${z.number().int().positive().parse(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify({ name: clean.name, body: clean.body }),
+    });
+    if (!res.ok) return ghWriteFail(res.status);
+    if (clean.siteReleaseId) {
+      const { error } = await sb.from("app_releases").update({ release_notes_md: clean.body }).eq("id", clean.siteReleaseId);
+      if (error) return fail(error.message);
+      revalidateTag(TAGS.releases, "max");
+    }
+    updateTag("github-releases");
+    revalidatePath("/admin/releases");
+    return { ok: true, message: "Saved on GitHub." };
+  });
+}
+
+/**
+ * Deletes a GitHub release and its APKs (the git tag stays, so the version can be published again).
+ * Refused while a published site release still downloads from it, so no download button breaks.
+ */
+export async function deleteGithubRelease(id: number): Promise<Result> {
+  return run(async () => {
+    const { sb } = await requireAdmin({ recentAuthMinutes: RECENT });
+    const rel = (await listGithubReleases())?.find((r) => r.id === z.number().int().positive().parse(id));
+    if (!rel) return fail("That release is no longer on GitHub. Reload the page.");
+    const { data: live } = await sb.from("app_releases").select("version_name, file_path").eq("is_published", true);
+    const inUse = live?.find((r) => rel.apks.some((a) => a.url === r.file_path));
+    if (inUse) return fail(`The website still serves ${inUse.version_name} from this release. Unpublish it on the site first.`);
+    const res = await githubApi(`/releases/${rel.id}`, { method: "DELETE" });
+    if (!res.ok && res.status !== 404) return ghWriteFail(res.status);
+    updateTag("github-releases");
+    revalidatePath("/admin", "layout");
+    return { ok: true, message: `${rel.name} deleted from GitHub.` };
+  });
+}
+
+/**
+ * Release notes drafted by the admin AI from the app repository's commits: from the previous
+ * published release up to this tag, or up to the default branch when the tag isn't released yet.
+ */
+export async function draftReleaseNotes(tag: string, title: string): Promise<Result> {
+  return run(async () => {
+    const { sb } = await requireAdmin();
+    const cleanTag = z.string().trim().regex(/^[A-Za-z0-9._+-]{1,64}$/, "Invalid tag.").parse(tag);
+    const releases = ((await listGithubReleases()) ?? []).filter((r) => !r.draft);
+    const at = releases.findIndex((r) => r.tag === cleanTag);
+    let head = cleanTag;
+    if (at === -1) {
+      const repo = await githubApi("");
+      head = repo.ok ? ((await repo.json()) as { default_branch: string }).default_branch : "main";
+    }
+    const base = releases[at === -1 ? 0 : at + 1]?.tag;
+    const res = await githubApi(base ? `/compare/${encodeURIComponent(base)}...${encodeURIComponent(head)}` : `/commits?sha=${encodeURIComponent(head)}&per_page=60`);
+    if (!res.ok) return fail(`GitHub answered ${res.status} while reading the commits.`);
+    const raw = (await res.json()) as { commits?: { commit: { message: string } }[]; files?: { filename: string }[] } | { commit: { message: string } }[];
+    const commits = Array.isArray(raw) ? [...raw].reverse() : (raw.commits ?? []);
+    const files = Array.isArray(raw) ? [] : (raw.files ?? []);
+    const lines = commits
+      .map((c) => c.commit.message.split("\n")[0]!.trim())
+      .filter((m) => m && !/^Merge (pull request|branch)/.test(m));
+    if (!lines.length) return fail(base ? `No commits between ${base} and ${head}.` : "No commits found.");
+    const areas = [...new Set(files.map((f) => f.filename.split("/").slice(0, 3).join("/")))].slice(0, 40);
+    const context = [
+      `Commits ${base ? `from ${base} ` : ""}to ${head}, oldest first:`,
+      ...lines.map((l) => `- ${l}`),
+      areas.length ? `\nAreas of the code that changed:\n${areas.join("\n")}` : "",
+    ]
+      .join("\n")
+      .slice(0, 9500);
+    const { data, error } = await sb.functions.invoke("ai-assist", {
+      body: {
+        task: "ask",
+        mode: "tool",
+        scope: "Release notes",
+        context,
+        query:
+          `Write the release notes for ${title.slice(0, 80)} of the NOTtEodo Android app from the commits in the context. ` +
+          "Markdown for app users: one short summary line, then the headings New, Improved and Fixed (leave out any that would be empty) " +
+          "with short bullets in plain words. Leave out internal work users never notice (CI, refactors, tests, dependency bumps). " +
+          "No commit hashes, no developer jargon. Reply with only the notes.",
+      },
+    });
+    const answer = String((data as { answer?: string } | null)?.answer ?? "").trim();
+    if (error || !answer) return fail("The admin AI couldn’t write the notes right now. Try again in a minute.");
+    return { ok: true, data: answer };
   });
 }

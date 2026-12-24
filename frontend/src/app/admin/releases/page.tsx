@@ -6,7 +6,8 @@ import type { Release } from "@/lib/db/types";
 import { formatBytes, formatDate } from "@/lib/format";
 import { listGithubReleases } from "@/lib/github-releases";
 import { DEFAULT_GITHUB_REPO, isGithubReleaseUrl } from "@/lib/release-url";
-import { deleteRelease, emailSubscribers, releaseFromGithub, updateRelease } from "../actions";
+import { GithubReleaseEditor } from "@/components/admin/GithubReleaseEditor";
+import { deleteGithubRelease, deleteRelease, emailSubscribers, releaseFromGithub, updateRelease } from "../actions";
 import { Uploader } from "./Uploader";
 
 export const metadata = { title: "Releases & APK" };
@@ -191,27 +192,37 @@ export default async function ReleasesPage() {
                         )}
                       </td>
                       <td className="tbl__actions">
-                        {onSite?.is_published && onSite.is_latest ? (
-                          <span className="muted">Serving now</span>
-                        ) : onSite ? (
-                          <ActionButton
-                            action={updateRelease.bind(null, onSite.id, { is_published: true, is_latest: true })}
-                            confirm={`Make ${onSite.version_name} the version every download button serves?`}
-                          >
-                            Make latest
-                          </ActionButton>
-                        ) : !g.draft && g.apks.length > 0 ? (
-                          <ActionButton
-                            className="btn"
-                            action={releaseFromGithub.bind(null, g.tag)}
-                            confirm={`Release ${g.name} on the website as the latest version? The APK is checked first.`}
-                            success="Released."
-                          >
-                            Release as latest
-                          </ActionButton>
-                        ) : (
-                          <span className="muted">—</span>
-                        )}
+                        <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
+                          {onSite?.is_published && onSite.is_latest ? (
+                            <span className="muted">Serving now</span>
+                          ) : onSite ? (
+                            <ActionButton
+                              action={updateRelease.bind(null, onSite.id, { is_published: true, is_latest: true })}
+                              confirm={`Make ${onSite.version_name} the version every download button serves?`}
+                            >
+                              Make latest
+                            </ActionButton>
+                          ) : !g.draft && g.apks.length > 0 ? (
+                            <ActionButton
+                              className="btn"
+                              action={releaseFromGithub.bind(null, g.tag)}
+                              confirm={`Release ${g.name} on the website as the latest version? The APK is checked first.`}
+                              success="Released."
+                            >
+                              Release as latest
+                            </ActionButton>
+                          ) : null}
+                          <GithubReleaseEditor id={g.id} tag={g.tag} name={g.name} body={g.body} siteReleaseId={onSite?.id} />
+                          {!onSite?.is_published && (
+                            <ActionButton
+                              className="btn btn-quiet"
+                              action={deleteGithubRelease.bind(null, g.id)}
+                              confirm={`Delete ${g.name} from GitHub, with its APK? This can't be undone. (The git tag stays.)`}
+                            >
+                              Delete
+                            </ActionButton>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );

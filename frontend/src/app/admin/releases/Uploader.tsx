@@ -17,7 +17,7 @@ import {
   sanitizeApkFileName,
 } from "@/lib/release-url";
 import { supabaseBrowser } from "@/lib/supabase/client";
-import { createRelease, findGithubReleaseApks, verifyGithubReleaseAsset, type GithubApk, type GithubReleaseLookup } from "../actions";
+import { createRelease, draftReleaseNotes, findGithubReleaseApks, verifyGithubReleaseAsset, type GithubApk, type GithubReleaseLookup } from "../actions";
 
 type Stage = "idle" | "checking" | "ready" | "uploading" | "paused" | "saving" | "done";
 type HostMode = "github" | "supabase";
@@ -40,6 +40,7 @@ export function Uploader({ latestVersionCode, lastCert, posters }: { latestVersi
   const [progress, setProgress] = useState(0);
   const [over, setOver] = useState(false);
   const [notes, setNotes] = useState("");
+  const [drafting, setDrafting] = useState(false);
   const [channel, setChannel] = useState<"stable" | "beta">("stable");
   const [poster, setPoster] = useState("");
   const [githubUrl, setGithubUrl] = useState("");
@@ -297,6 +298,23 @@ export function Uploader({ latestVersionCode, lastCert, posters }: { latestVersi
             Release notes (one change per line)
             <textarea className="input" rows={5} value={notes} onChange={(e) => setNotes(e.target.value)} />
           </label>
+          {info && (
+            <button
+              type="button"
+              className="btn btn-ghost"
+              style={{ justifySelf: "start" }}
+              disabled={drafting}
+              onClick={async () => {
+                setDrafting(true);
+                const r = await draftReleaseNotes(normalizeGithubTag(info.versionName), `NOTtEodo ${info.versionName}`);
+                setDrafting(false);
+                if (r.ok) setNotes(String(r.data));
+                else toast.error(r.message ?? "Could not draft the notes.");
+              }}
+            >
+              {drafting ? "Reading the commits…" : "Write notes with AI from the commits"}
+            </button>
+          )}
           {notes && (
             <div className="card pad">
               <p className="mono-cap" style={{ margin: 0 }}>Preview</p>
