@@ -5,7 +5,7 @@ import { requireAdmin } from "@/lib/admin";
 import type { Release } from "@/lib/db/types";
 import { formatBytes, formatDate } from "@/lib/format";
 import { listGithubReleases } from "@/lib/github-releases";
-import { DEFAULT_GITHUB_REPO, isGithubReleaseUrl } from "@/lib/release-url";
+import { DEFAULT_GITHUB_REPO, isGithubReleaseUrl, normalizeGithubTag } from "@/lib/release-url";
 import { GithubReleaseEditor } from "@/components/admin/GithubReleaseEditor";
 import { deleteGithubRelease, deleteRelease, emailSubscribers, releaseFromGithub, updateRelease } from "../actions";
 import { Uploader } from "./Uploader";
@@ -76,6 +76,7 @@ export default async function ReleasesPage() {
                     </td>
                     <td className="tbl__actions">
                       <div className="row" style={{ gap: 6 }}>
+                        <GithubReleaseEditor tag={normalizeGithubTag(r.version_name)} name={`NOTtEodo ${r.version_name}`} body={r.release_notes_md} siteReleaseId={r.id} label="Notes" />
                         {!r.is_published && (
                           <ActionButton
                             className="btn"
