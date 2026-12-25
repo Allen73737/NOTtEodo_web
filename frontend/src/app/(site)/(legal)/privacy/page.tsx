@@ -88,7 +88,7 @@ export default async function PrivacyPage() {
               </p>
               <p className="callout">
                 Even without an account, a few features contact other services directly from your phone. They are listed in{" "}
-                <a href="#third-parties">Who else is involved</a>: font downloads, images you pin from web links, address search
+                <a href="#third-parties">Who else is involved</a>: font downloads, images you pin from web links, place search
                 for place reminders, and the password check if you create an account.
               </p>
             </>
@@ -197,10 +197,11 @@ export default async function PrivacyPage() {
           body: (
             <>
               <p>
-                Place reminders are off until you save a place in Settings → Places &amp; automations. To notice when you arrive at,
-                leave or stay at a saved place, even with the app closed, the app asks for your location and then for
-                &ldquo;Allow all the time&rdquo; (background location). Android watches the saved areas for the app (geofencing,
-                through Google Play services on your phone) and tells it when you cross one.
+                Place reminders are off until you set up Places in Settings → Places &amp; automations. Before requesting
+                foreground or background location (&ldquo;Allow all the time&rdquo;), the app shows a prominent in-app
+                disclosure explaining how location is used. Android watches the saved areas for the app (geofencing, through
+                Google Play services on your phone) and tells it when you cross one, even when the app is closed. If phone
+                location is turned off, the app warns you and re-arms your reminders automatically when it returns.
               </p>
               <ul>
                 <li>
@@ -208,9 +209,11 @@ export default async function PrivacyPage() {
                   location reading. None of it is synced, uploaded or sent to us, and nothing keeps a history of where you have been.
                 </li>
                 <li>
-                  <strong>Address search:</strong> when you search for an address, or the app names a spot you saved from where you
-                  are, the text you typed or that spot&rsquo;s coordinates go to your phone&rsquo;s geocoding service (on most
-                  Android phones, provided by Google) to look up the place. We do not receive them.
+                  <strong>Place search &amp; Google Maps links:</strong> when you search for a place by name or nearby category
+                  (such as a gym, shop or temple), your search words and a rounded area (about 1 km) are sent to OpenStreetMap
+                  services (<code>photon.komoot.io</code> and <code>overpass-api.de</code>). If you share or paste a Google Maps
+                  link, the app reads its pin coordinates on your phone (following redirects on short links if needed). Naming a
+                  spot you save from your current location uses your phone&rsquo;s geocoding service. We do not receive any of these.
                 </li>
                 <li>
                   <strong>Spoken reminders</strong> use your phone&rsquo;s own text-to-speech voices, which normally work offline. A
@@ -265,19 +268,26 @@ export default async function PrivacyPage() {
           id: "permissions",
           title: "Permissions the app asks for",
           body: (
-            <Table
-              head={["Permission", "Why", "When"]}
-              rows={[
-                ["Notifications", "Reminders, nudges, the focus timer and recaps you can tune or switch off", "When you first set a reminder"],
-                ["Alarms & reminders (exact alarms)", "To deliver reminders at the exact minute you set", "When you set a timed reminder"],
-                ["Microphone", "Voice memos and dictation, only while you record", "When you first record"],
-                ["Biometrics", "To unlock the app or the Vault with your fingerprint or face, if you turn it on", "In Settings → Security & vault"],
-                ["Location (precise and approximate)", "To notice when you reach a place you saved, and to save a place from where you are", "When you first set up Places"],
-                ["Location all the time (background)", "So place reminders work while the app is closed; never used to keep a history of where you go", "Asked separately, after you allow location"],
-                ["Internet", "Sign-in, sync, cloud Nodo, fonts and pinned web images", "Only when those features are used"],
-                ["Run at start-up", "To set your reminders again after a restart, update or time-zone change", "Automatic"],
-              ]}
-            />
+            <>
+              <Table
+                head={["Permission", "Why", "When"]}
+                rows={[
+                  ["Notifications", "Reminders, nudges, the focus timer and recaps you can tune or switch off", "When you first set a reminder"],
+                  ["Alarms & reminders (optional exact alarms)", "To deliver reminders at the exact minute you set (SCHEDULE_EXACT_ALARM)", "When you allow exact reminders"],
+                  ["Microphone", "Voice memos and dictation, only while you record", "When you first record"],
+                  ["Biometrics", "To unlock the app or the Vault with your fingerprint or face, if you turn it on", "In Settings → Security & vault"],
+                  ["Location (precise and approximate)", "To pin your spot, search nearby places, and notice when you reach a saved place", "After an explicit in-app disclosure in Places"],
+                  ["Location all the time (background)", "So place reminders work while the app is closed; never used to keep a history of where you go", "Asked separately after disclosure, when enabling Places"],
+                  ["Internet", "Sign-in, sync, cloud Nodo, place search, crash reports, fonts and pinned web images", "Only when those features are used"],
+                  ["Run at start-up", "To set your reminders and saved places again after a restart, update or time-zone change", "Automatic"],
+                ]}
+              />
+              <p className="muted" style={{ marginTop: 12 }}>
+                NOTtEodo does not ask for bulk contacts access (picking a contact uses Android&rsquo;s single-item{" "}
+                <code>ACTION_PICK</code> sheet, sharing only the one person you tap) and opens Android&rsquo;s system battery
+                settings screen without requesting background-exemption permissions.
+              </p>
+            </>
           ),
         },
         {
@@ -310,9 +320,15 @@ export default async function PrivacyPage() {
                     "Global",
                   ],
                   [
+                    "OpenStreetMap (Photon & Overpass)",
+                    "Searching named places and nearby categories in Places",
+                    "Your search words and a rounded area (about 1 km); never saved places or movement history",
+                    "photon.komoot.io / overpass-api.de",
+                  ],
+                  [
                     "Your phone's geocoding service (usually Google)",
-                    "Looking up an address you search for, or naming a place you save from where you are",
-                    "The address text you type, or that place's coordinates",
+                    "Naming a place you save from your current location",
+                    "That spot's coordinates",
                     "Depends on the provider",
                   ],
                   [

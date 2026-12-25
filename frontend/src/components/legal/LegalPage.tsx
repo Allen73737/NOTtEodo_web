@@ -10,9 +10,15 @@ export type LegalDoc = "privacy" | "terms" | "child-safety" | "cookies" | "data-
 /** Built-in version history. A newer row in `legal_documents` (published from /admin) takes precedence. */
 export const LEGAL_META: Record<LegalDoc, { version: string; effective: string; log: { version: string; date: string; change: string }[] }> = {
   privacy: {
-    version: "1.1",
-    effective: "2026-12-12",
+    version: "1.2",
+    effective: "2026-12-22",
     log: [
+      {
+        version: "1.2",
+        date: "2026-12-22",
+        change:
+          "Updated for v1.1.0: place search via OpenStreetMap (Photon & Overpass, query and ~1 km rounded area), Google Maps link saving, explicit location disclosure before permission prompts, re-arming reminders when location returns, removal of USE_EXACT_ALARM and REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, and single-contact picker clarification.",
+      },
       {
         version: "1.1",
         date: "2026-12-12",
@@ -31,9 +37,10 @@ export const LEGAL_META: Record<LegalDoc, { version: string; effective: string; 
   "child-safety": { version: "1.0", effective: "2026-11-21", log: [{ version: "1.0", date: "2026-11-21", change: "First published." }] },
   cookies: { version: "1.0", effective: "2026-11-21", log: [{ version: "1.0", date: "2026-11-21", change: "First published." }] },
   "data-safety": {
-    version: "1.1",
-    effective: "2026-12-12",
+    version: "1.2",
+    effective: "2026-12-22",
     log: [
+      { version: "1.2", date: "2026-12-22", change: "Clarified OpenStreetMap place search (~1 km rounded area) and Android's single-contact picker." },
       { version: "1.1", date: "2026-12-12", change: "Crash logs, diagnostics and an app-generated install ID are now collected; location is used on the phone for place reminders and not collected." },
       { version: "1.0", date: "2026-11-21", change: "First published." },
     ],

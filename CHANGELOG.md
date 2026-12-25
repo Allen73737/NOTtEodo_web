@@ -1,5 +1,13 @@
 # Changelog (website)
 
+## 22 Dec 2026: v1.1.0, OpenStreetMap place search & Play policy alignment
+Brings the app's changes from 13–22 Dec (including release `1.1.0+3`) to the site:
+- **App version synced (`app.json`)**: updated from `1.0.0+1` to `1.1.0+3` via `pnpm sync:all`.
+- **Places updates** (`/features/places`, homepage Places act, FAQ): updated for searching named places and nearby spots by category via OpenStreetMap (`photon.komoot.io` and `overpass-api.de`), saving pins directly from shared or pasted Google Maps links, Cards/Editorial view parity, location-off warnings, and automatic re-arming with arrival catch-up when location returns.
+- **Sync & reminders accuracy** (`/features/sync-backup`): reflects mid-sync edit preservation so active edits are never skipped or overwritten during sync.
+- **Privacy policy 1.2 & Data safety 1.2**: updated for OpenStreetMap place search (~1 km rounded area, query only), Google Maps link parsing, explicit in-app location disclosure before permission prompts, removal of `USE_EXACT_ALARM` and `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, and single-contact `ACTION_PICK` clarification.
+- **Play Console checklist**: marked `USE_EXACT_ALARM` and `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` removals complete and updated location disclosure and OpenStreetMap search notes.
+
 ## 12 Dec 2026: places, automations, and the policies to match
 Brings the app's changes from 8–12 Dec to the site:
 - **New act IX, "Places" (18:10)**: a lacquered 3D map pin drops out of the phone onto a paper map while geofence rings pulse, and an interactive map runs a little day: leave home, arrive at the office, stay ten minutes at the gym or church (the habit ticks itself), arrive at the market (the list is read aloud). Each fires the notification and spoken line the phone would show. Later acts renumbered X–XIV.

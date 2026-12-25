@@ -56,8 +56,8 @@ export default function DataSafetyPage() {
                 ["Diagnostics: device model, Android and app version (App info and performance)", Y, N, "No: sent with a crash report", "Analytics: finding and fixing crashes"],
                 ["Device or other IDs: a random install ID made by the app", Y, N, "No: sent with a crash report", "Analytics: counting a repeated crash once"],
                 ["Advertising ID", N, N, "", "Not collected"],
-                ["Location (approximate and precise)", N, N, "", "Not collected: place reminders use it on your phone only, and it is never sent to us. Photo location data is stripped on upload"],
-                ["Contacts, SMS, call logs, web history", N, N, "", "Not collected"],
+                ["Location (approximate and precise)", N, N, "", "Not collected: place reminders use it on your phone only, and it is never sent to us. Place search sends only your query and a ~1 km rounded area to OpenStreetMap; photo location data is stripped on upload"],
+                ["Contacts, SMS, call logs, web history", N, N, "", "Not collected (picking a contact uses Android's single-item picker only)"],
               ]}
             />
           ),

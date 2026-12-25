@@ -302,11 +302,11 @@ export const modules: Module[] = [
     icon: "MapPin",
     line: "It remembers where you're going.",
     summary:
-      "Save home, the gym, church or the market in town. When you arrive, leave or stay a while, NOTtEodo reminds you, reads it aloud in your phone's own voice, or ticks the task or habit off because you showed up, even with the app closed. Your location never leaves the phone.",
+      "Search named places or nearby spots by kind, share a pin straight from Google Maps, or save from where you stand. When you arrive, leave or stay a while, NOTtEodo reminds you, reads it aloud in your phone's own voice, or ticks the task or habit off—and re-arms itself automatically when location returns. Follows Cards and Editorial views, and your location never leaves the phone.",
     benefits: [
-      "Arrive, leave, or stay ten minutes: a drive-past never counts.",
-      "Ticks off the workout or the prayer because you were there.",
-      "Reads your shopping list aloud at the shop, in a voice you choose.",
+      "Search nearby by kind, or save any spot straight from a Google Maps link.",
+      "Arrive, leave, or stay ten minutes—and catch up if location returns later.",
+      "Reads your shopping list aloud or ticks off the habit, in Cards or Editorial view.",
     ],
     illustration: "places",
     related: ["automations", "habits", "shopping"],
@@ -352,7 +352,7 @@ export const modules: Module[] = [
     icon: "RefreshCcw",
     line: "Yours on every phone, or only this one.",
     summary:
-      "Use NOTtEodo with no account and everything stays on your phone with automated 7-day local snapshots. Sign in with the native Google picker to sync, add an E2EE passphrase, or export encrypted backups, CSV, Markdown, .ics and printable HTML/PDF dossiers.",
+      "Use NOTtEodo with no account and everything stays on your phone with automated 7-day local snapshots. Sign in with the native Google picker to sync (edits made mid-sync are preserved cleanly), add an E2EE passphrase, or export encrypted backups, CSV, Markdown, .ics and printable HTML/PDF dossiers.",
     benefits: ["No account needed, plus 7-day automatic local backup.", "Native Google account picker and optional E2EE passphrase.", "Export encrypted JSON, CSV, Markdown, .ics and printable dossiers."],
     illustration: "sync",
     related: ["vault", "nodo", "notes"],

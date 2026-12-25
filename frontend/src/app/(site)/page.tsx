@@ -299,8 +299,9 @@ export default async function Home() {
         visual={<Screenshot screen="tasks" />}
       >
         <p className="t-lede">
-          Save home, the gym, church or the market. Arrive, leave or stay a while, and NOTtEodo reminds you, reads it aloud, or
-          ticks the workout off because you showed up. Even with the app closed; your location never leaves the phone.
+          Save home, the gym, church or the market—by searching nearby, or straight from a Google Maps link. Arrive, leave or
+          stay a while, and NOTtEodo reminds you, reads it aloud, or ticks the workout off because you showed up. Even with the
+          app closed; your location never leaves the phone.
         </p>
         <PlacesDemo />
       </Act>

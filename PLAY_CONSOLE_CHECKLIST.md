@@ -3,8 +3,8 @@
 Answers derived from the app's code (docs/APP_AUDIT.md) and the decisions in OPEN_QUESTIONS.md. **Bold ⚠ items must be done in the app before submission** (APP_HANDOFF.md covers each one).
 
 ## 0. Before you submit
-- [ ] **⚠ Remove `USE_EXACT_ALARM`** from the manifest (keep `SCHEDULE_EXACT_ALARM` + the "Allow exact reminders" screen). APP_HANDOFF §4.
-- [ ] **⚠ Replace `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`** with the battery-settings intent (no permission). APP_HANDOFF §4.
+- [x] **Remove `USE_EXACT_ALARM`** from the manifest (keep `SCHEDULE_EXACT_ALARM` + the "Allow exact reminders" screen). Done in app `68f4373`.
+- [x] **Replace `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`** with the battery-settings intent (no permission). Done in app `68f4373`.
 - [ ] **⚠ Cloud Nodo opt-in sheet** shipped, then set `platform_config.nodo_cloud_opt_in = true`. APP_HANDOFF §3.
 - [ ] **⚠ Age gate on sign-up** (18+, or parental consent). APP_HANDOFF §5.
 - [ ] Privacy policy URL in the app = `https://[DOMAIN]/privacy` (read from `platform_config.urls.privacy`).
@@ -55,7 +55,7 @@ Answers derived from the app's code (docs/APP_AUDIT.md) and the decisions in OPE
 | Device or other IDs (random install ID made by the app, sent with crash reports) | ✓ | ✗ | no | Required (with a crash report) | Analytics |
 | Location → Approximate / Precise | ✗ | | | | Used on the phone only for place reminders; never sent to us |
 
-Crash reports go through our own `report_crash()` function in Supabase (no crash or analytics SDK). Address search for Places uses Android's `Geocoder`, a platform API that the phone's geocoding provider (usually Google Play services) serves; the app does not send location to us.
+Crash reports go through our own `report_crash()` function in Supabase (no crash or analytics SDK). Place search uses OpenStreetMap (`photon.komoot.io` and `overpass-api.de`, sending only the query text and a ~1 km rounded area), and reverse-naming a pinned current spot uses Android's `Geocoder`; the app never sends location to us.
 
 ### Location permissions declaration (needed before the next release)
 
@@ -63,8 +63,8 @@ The app now requests `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` and `ACCES
 
 - **Core feature:** place reminders. When you arrive at, leave or stay at a place you saved (home, the gym, a shop), the app reminds you, reads it aloud, or ticks off a task or habit, even with the app closed.
 - **Why background:** geofence transitions are delivered while the app is not on screen; without background access the feature only works while the app is open.
-- **Prominent disclosure:** the Places screen explains it before Android asks ("NOTtEodo needs your location to know when you reach a saved place… Your location never leaves the phone."), in two steps.
-- **Video:** a short screen recording of saving a place, granting "Allow all the time", and a reminder firing on arrival.
+- **Prominent disclosure:** `places_page.dart` shows an explicit dialog (`Allow location access` / `Use your location`) before Android asks, explaining on-device geofencing, OpenStreetMap search (~1 km rounded area), and Android Settings control.
+- **Video:** a short screen recording of the disclosure, saving a place, granting "Allow all the time", and a reminder firing on arrival.
 
 "Shared" is ✗ throughout: Supabase, Cloudinary, Groq and Resend are service providers processing on our behalf, which Play does not count as sharing.
 

@@ -1140,7 +1140,7 @@ function receiptTexture() {
   // barcode
   x.fillStyle = ink;
   let r = 0x4f2a9c;
-  for (let bx = 24; bx < W - 24; ) {
+  for (let bx = 24; bx < W - 24;) {
     r = (r * 1664525 + 1013904223) >>> 0;
     const w = 1 + (r % 3);
     if ((r >> 3) % 3 !== 0) x.fillRect(bx, 520, w, 54);
