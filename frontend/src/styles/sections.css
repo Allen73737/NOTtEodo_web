@@ -240,6 +240,7 @@ code {
 .legal__table td {
   text-align: left;
   vertical-align: top;
+  overflow-wrap: anywhere;
   padding: 10px 12px 10px 0;
   border-bottom: 1px solid var(--c-divider);
 }

@@ -158,7 +158,7 @@ export async function LegalPage({
 /** Small helpers so legal copy stays readable. */
 export function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
   return (
-    <div className="legal__scroll">
+    <div className="legal__scroll" tabIndex={0} role="region" aria-label={`Table: ${head.join(", ")}`}>
       <table className="legal__table">
         <thead>
           <tr>
