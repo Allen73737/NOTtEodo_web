@@ -626,21 +626,47 @@ export async function draftReleaseNotes(tag: string, title: string): Promise<Res
     const base = releases[at === -1 ? 0 : at + 1]?.tag;
     const res = await githubApi(base ? `/compare/${encodeURIComponent(base)}...${encodeURIComponent(head)}` : `/commits?sha=${encodeURIComponent(head)}&per_page=60`);
     if (!res.ok) return fail(`GitHub answered ${res.status} while reading the commits.`);
-    const raw = (await res.json()) as { commits?: { commit: { message: string } }[]; files?: { filename: string }[] } | { commit: { message: string } }[];
+    type GhFile = { filename: string; status: string; changes: number; patch?: string };
+    const raw = (await res.json()) as { commits?: { commit: { message: string } }[]; files?: GhFile[] } | { commit: { message: string } }[];
     const commits = Array.isArray(raw) ? [...raw].reverse() : (raw.commits ?? []);
     const files = Array.isArray(raw) ? [] : (raw.files ?? []);
-    const lines = commits
-      .map((c) => c.commit.message.split("\n")[0]!.trim())
-      .filter((m) => m && !/^Merge (pull request|branch)/.test(m));
-    if (!lines.length) return fail(base ? `No commits between ${base} and ${head}.` : "No commits found.");
-    const areas = [...new Set(files.map((f) => f.filename.split("/").slice(0, 3).join("/")))].slice(0, 40);
-    const context = [
-      `Commits ${base ? `from ${base} ` : ""}to ${head}, oldest first:`,
-      ...lines.map((l) => `- ${l}`),
-      areas.length ? `\nAreas of the code that changed:\n${areas.join("\n")}` : "",
-    ]
-      .join("\n")
-      .slice(0, 9500);
+    // Full commit messages, bodies included: they usually say why, not only what.
+    const messages = commits
+      .map((c) => c.commit.message.replace(/\r/g, "").trim())
+      .filter((m) => m && !/^Merge (pull request|branch)/.test(m))
+      .map((m) => {
+        const [subject, ...body] = m.split("\n");
+        const rest = body.join(" ").replace(/\s+/g, " ").trim().slice(0, 300);
+        return `- ${subject!.trim()}${rest ? `: ${rest}` : ""}`;
+      });
+    if (!messages.length) return fail(base ? `No commits between ${base} and ${head}.` : "No commits found.");
+    // What the code actually changed: the added lines of user-facing files (screens, strings, changelogs),
+    // biggest changes first. Tests, generated code, lockfiles, CI and assets tell users nothing.
+    const noise = /(^|\/)(test|tests|\.github|build|generated|ios\/Pods)\/|\.(g|freezed|mocks)\.dart$|\.(lock|png|jpe?g|webp|gif|svg|ttf|otf|json|ya?ml)$|pubspec\.lock$/i;
+    const weight = (f: GhFile) => (/changelog|release|whats.?new/i.test(f.filename) ? 1e6 : 0) + (/\/lib\//.test(`/${f.filename}`) ? 1e3 : 0) + f.changes;
+    const changes = files
+      .filter((f) => f.patch && !noise.test(f.filename))
+      .sort((a, b) => weight(b) - weight(a))
+      .map((f) => {
+        const added = f
+          .patch!.split("\n")
+          .filter((l) => l.startsWith("+") && !l.startsWith("+++"))
+          .map((l) => l.slice(1).trim())
+          .filter((l) => l.length > 2 && !/^(import|export|part|library) /.test(l))
+          .join("\n")
+          .slice(0, 700);
+        return added ? `### ${f.filename} (${f.status})\n${added}` : "";
+      })
+      .filter(Boolean);
+    const head1 = [`Commits ${base ? `from ${base} ` : ""}to ${head}, oldest first:`, ...messages].join("\n").slice(0, 4500);
+    let context = head1;
+    if (changes.length) {
+      context += "\n\nLines added in the code (read these for what really changed for users):";
+      for (const c of changes) {
+        if (context.length + c.length + 2 > 9800) continue;
+        context += `\n\n${c}`;
+      }
+    }
     const { data, error } = await sb.functions.invoke("ai-assist", {
       body: {
         task: "ask",
@@ -648,7 +674,8 @@ export async function draftReleaseNotes(tag: string, title: string): Promise<Res
         scope: "Release notes",
         context,
         query:
-          `Write the release notes for ${title.slice(0, 80)} of the NOTtEodo Android app from the commits in the context. ` +
+          `Write the release notes for ${title.slice(0, 80)} of the NOTtEodo Android app. The context holds the commit messages and the lines added in the code. ` +
+          "Work out from the code what each change means for someone using the app (new screens, buttons, settings, wording, behaviour, fixed crashes), and be specific: name the feature and what it now does. " +
           "Markdown for app users: one short summary line, then the headings New, Improved and Fixed (leave out any that would be empty) " +
           "with short bullets in plain words. Leave out internal work users never notice (CI, refactors, tests, dependency bumps). " +
           "No commit hashes, no developer jargon. Reply with only the notes.",
