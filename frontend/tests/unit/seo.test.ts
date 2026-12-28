@@ -10,7 +10,7 @@ describe("SEO & AI discoverability endpoints", () => {
     const r = robots();
     const rules = Array.isArray(r.rules) ? r.rules : [r.rules];
     const agents = new Set(rules.map((x) => x.userAgent));
-    for (const bot of ["*", "Googlebot", "Bingbot", "OAI-SearchBot", "GPTBot", "ClaudeBot", "Google-Extended", "PerplexityBot"]) {
+    for (const bot of ["*", "Googlebot", "Bingbot", "OAI-SearchBot", "GPTBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User", "Google-Extended", "Google-Agent", "PerplexityBot", "Perplexity-User"]) {
       expect(agents.has(bot)).toBe(true);
     }
     for (const rule of rules) {
