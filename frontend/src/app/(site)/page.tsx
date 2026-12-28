@@ -19,13 +19,24 @@ import { SectionHead } from "@/components/site/SectionHead";
 import { colors } from "@/content/generated/tokens";
 import { modules } from "@/content/site";
 import { siteUrl } from "@/lib/env";
+import { pageSocial } from "@/lib/seo";
 import { APP, getConfig, getLatestRelease, getTestimonials } from "@/lib/platform";
 import { CountUp, KineticText, Magnetic, Marquee, Scramble } from "@/motion/primitives";
 
+const HOME_TITLE = "NOTtEodo: Notes. Tasks. Life. | Curate your everyday.";
+const HOME_DESCRIPTION =
+  "A free, private, offline-first daily organiser for Android: notes, tasks, planner, habits, focus dial, expenses, wardrobe, travel, journal, place reminders, automations and Nodo AI. No ads, no trackers.";
+
 export const metadata: Metadata = {
-  title: { absolute: "NOTtEodo: Notes. Tasks. Life. | Curate your everyday." },
-  alternates: { canonical: "/" },
-  openGraph: { images: [{ url: "/posters/og/og-default-light.png", width: 1200, height: 630 }] },
+  title: { absolute: HOME_TITLE },
+  description: HOME_DESCRIPTION,
+  ...pageSocial({
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    path: "/",
+    image: "/posters/og/og-default-light.png",
+    alt: "NOTtEodo: Notes. Tasks. Life. — Curate your everyday.",
+  }),
 };
 export const revalidate = 120;
 

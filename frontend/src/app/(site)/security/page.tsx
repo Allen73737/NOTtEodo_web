@@ -2,20 +2,32 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Table } from "@/components/legal/LegalPage";
 import { CipherCard, PosterFan, StepsCard } from "@/components/site/HeadVisuals";
+import { Breadcrumbs, WebPageJsonLd } from "@/components/site/JsonLd";
 import { PageHeader } from "@/components/site/PageHeader";
 import { IDENTITY } from "@/content/identity";
 import { GITHUB_URL } from "@/content/site";
+import { pageSocial } from "@/lib/seo";
+
+const TITLE = "Security";
+const DESCRIPTION =
+  "How NOTtEodo protects your data: on-device AES-256-GCM, Android Keystore, optional end-to-end passphrase, row-level security and an audit trail.";
 
 export const metadata: Metadata = {
-  title: "Security",
-  description: "How NOTtEodo protects your data: on-device AES-256-GCM, Android Keystore, optional end-to-end passphrase, row-level security and an audit trail.",
-  alternates: { canonical: "/security" },
-  openGraph: { images: ["/posters/og/og-privacy-light.png"] },
+  title: TITLE,
+  description: DESCRIPTION,
+  ...pageSocial({
+    title: TITLE,
+    description: DESCRIPTION,
+    path: "/security",
+    image: "/posters/og/og-privacy-light.png",
+  }),
 };
 
 export default function SecurityPage() {
   return (
     <>
+      <Breadcrumbs items={[{ name: "Security", path: "/security" }]} />
+      <WebPageJsonLd name="NOTtEodo Security" description={DESCRIPTION} path="/security" />
       <PageHeader
         eyebrow="Security"
         title="Locked on your phone. Locked in the cloud."

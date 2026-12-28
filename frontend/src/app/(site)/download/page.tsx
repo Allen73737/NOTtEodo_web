@@ -9,17 +9,26 @@ import { PhoneInstall } from "@/components/download/PhoneInstall";
 import { Screenshot } from "@/components/shots/Screenshot";
 import { Chapter } from "@/components/site/Chapter";
 import { DownloadCta } from "@/components/site/DownloadCta";
+import { Breadcrumbs, WebPageJsonLd } from "@/components/site/JsonLd";
 import { PageHeader } from "@/components/site/PageHeader";
 import { colors } from "@/content/generated/tokens";
 import { siteUrl } from "@/lib/env";
 import { getConfig, getLatestRelease } from "@/lib/platform";
+import { pageSocial } from "@/lib/seo";
+
+const TITLE = "Download";
+const DESCRIPTION =
+  "Get NOTtEodo for Android: the signed APK with SHA-256 checksum and verification steps, and Google Play when it arrives.";
 
 export const metadata: Metadata = {
-  title: "Download",
-  description:
-    "Get NOTtEodo for Android: the APK with its checksum and verification steps, and Google Play when it arrives.",
-  alternates: { canonical: "/download" },
-  openGraph: { images: ["/posters/og/og-download-light.webp"] },
+  title: TITLE,
+  description: DESCRIPTION,
+  ...pageSocial({
+    title: TITLE,
+    description: DESCRIPTION,
+    path: "/download",
+    image: "/posters/og/og-download-light.png",
+  }),
 };
 export const revalidate = 120;
 
@@ -37,6 +46,8 @@ export default async function DownloadPage() {
 
   return (
     <>
+      <Breadcrumbs items={[{ name: "Download", path: "/download" }]} />
+      <WebPageJsonLd name="Download NOTtEodo for Android" description={DESCRIPTION} path="/download" />
       <PageHeader
         eyebrow={cfg.play_live ? "Download" : "Early access · Android"}
         title="Bring it to your phone."

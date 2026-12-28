@@ -2,7 +2,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import app from "@/content/generated/app.json";
 import type { Announcement, FaqOverride, LegalDocument, Release, RoadmapItem, Testimonial } from "@/lib/db/types";
-import { env } from "@/lib/env";
+import { env, siteUrl } from "@/lib/env";
 import { supabasePublic } from "@/lib/supabase/server";
 
 /**
@@ -37,7 +37,7 @@ export type PlatformConfig = {
   identity: IdentityConfig;
 };
 
-const site = env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
+const site = siteUrl;
 
 export const DEFAULT_CONFIG: PlatformConfig = {
   play_live: false,

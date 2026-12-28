@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Toaster } from "sonner";
 import { IDENTITY } from "@/content/identity";
 import { colors } from "@/content/generated/tokens";
-import { siteUrl } from "@/lib/env";
+import { siteUrl, env } from "@/lib/env";
 import { bodoni, dmSans, grotesk } from "@/lib/fonts";
 import { FormMemory } from "@/components/site/FormMemory";
 import { themeScript } from "@/lib/theme-script";
@@ -21,21 +21,71 @@ import "@/styles/folio.css";
 import "@/styles/places.css";
 import "@/styles/mobile.css";
 
+const DEFAULT_DESCRIPTION =
+  "A private, offline-first daily organiser for Android: notes, tasks, planner, habits, expenses, travel, journal, place reminders and Nodo AI in one calm app. Free, no ads, no trackers.";
+
+const verification: Metadata["verification"] = {
+  ...(env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ? { google: env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } : {}),
+  ...(env.NEXT_PUBLIC_BING_SITE_VERIFICATION ? { other: { "msvalidate.01": env.NEXT_PUBLIC_BING_SITE_VERIFICATION } } : {}),
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: "NOTtEodo: Notes. Tasks. Life.", template: "%s · NOTtEodo" },
-  description:
-    "A private, offline-first daily organiser for Android: notes, tasks, planner, habits, expenses, travel and journal in one calm app. Free, no ads, no trackers.",
+  description: DEFAULT_DESCRIPTION,
   applicationName: "NOTtEodo",
-  authors: [{ name: IDENTITY.developer }],
-  // The default share card; pages with their own openGraph images keep theirs.
+  category: "productivity",
+  keywords: [
+    "NOTtEodo",
+    "offline-first organiser",
+    "Android notes app",
+    "privacy-first task manager",
+    "habit tracker Android",
+    "expense tracker India",
+    "daily planner app",
+    "encrypted journal app",
+    "place reminders geofencing",
+    "all-in-one productivity app",
+    "no ads productivity app",
+    "Nodo AI assistant",
+  ],
+  authors: [{ name: IDENTITY.developer, url: siteUrl }],
+  creator: IDENTITY.developer,
+  publisher: "NOTtEodo",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  alternates: {
+    types: {
+      "application/rss+xml": "/changelog/rss.xml",
+      "text/plain": "/llms.txt",
+    },
+  },
+  ...(Object.keys(verification).length ? { verification } : {}),
+  // The default share card; pages with their own openGraph images keep theirs via pageSocial().
   openGraph: {
     type: "website",
     siteName: "NOTtEodo",
     locale: "en_IN",
+    url: siteUrl,
+    title: "NOTtEodo: Notes. Tasks. Life.",
+    description: DEFAULT_DESCRIPTION,
     images: [{ url: "/posters/og/og-default-light.png", width: 1200, height: 630, alt: "NOTtEodo: Notes. Tasks. Life." }],
   },
-  twitter: { card: "summary_large_image" },
+  twitter: {
+    card: "summary_large_image",
+    title: "NOTtEodo: Notes. Tasks. Life.",
+    description: DEFAULT_DESCRIPTION,
+    images: ["/posters/og/og-default-light.png"],
+  },
   formatDetection: { telephone: false },
   icons: {
     icon: [

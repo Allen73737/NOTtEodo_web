@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DownloadCta } from "@/components/site/DownloadCta";
+import { Breadcrumbs, WebPageJsonLd } from "@/components/site/JsonLd";
 import { PageHeader } from "@/components/site/PageHeader";
 import { posterFor } from "@/content/posters";
 import { modulesFor, personas } from "@/content/site";
@@ -26,6 +27,8 @@ export default async function PersonaPage({ params }: { params: Promise<{ person
   const list = modulesFor(p.slug).slice(0, 6);
   return (
     <>
+      <Breadcrumbs items={[{ name: `For ${p.name.toLowerCase()}`, path: `/for/${p.slug}` }]} />
+      <WebPageJsonLd name={`NOTtEodo for ${p.name.toLowerCase()}`} description={p.lede} path={`/for/${p.slug}`} />
       <PageHeader eyebrow={`For ${p.name.toLowerCase()}`} title={p.line} italic={p.line.split(" ").slice(-1)} lede={p.lede}>
         <DownloadCta release={release} playLive={cfg.play_live} playUrl={cfg.urls.play} meta={false} />
       </PageHeader>

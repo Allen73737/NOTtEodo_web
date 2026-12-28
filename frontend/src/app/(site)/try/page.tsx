@@ -1,20 +1,31 @@
 import type { Metadata } from "next";
+import { Breadcrumbs, WebPageJsonLd } from "@/components/site/JsonLd";
 import { PageHeader } from "@/components/site/PageHeader";
+import { pageSocial } from "@/lib/seo";
 import { SimPresets } from "@/simulator/SimPresets";
 import { SimTour } from "@/simulator/SimTour";
 import { ContinueOnPhone, Simulator } from "@/simulator/Simulator";
 
+const TITLE = "Try it in your browser";
+const DESCRIPTION =
+  "A working simulation of NOTtEodo: capture a line, strike a task, set the Focus Dial, press the check-in seal and ask Nodo. Nothing leaves your browser.";
+
 export const metadata: Metadata = {
-  title: "Try it in your browser",
-  description:
-    "A working simulation of NOTtEodo: capture a line, strike a task, set the Focus Dial, press the check-in seal and ask Nodo. Nothing leaves your browser.",
-  alternates: { canonical: "/try" },
-  openGraph: { images: ["/posters/og/og-try-light.png"] },
+  title: TITLE,
+  description: DESCRIPTION,
+  ...pageSocial({
+    title: TITLE,
+    description: DESCRIPTION,
+    path: "/try",
+    image: "/posters/og/og-try-light.png",
+  }),
 };
 
 export default function TryPage() {
   return (
     <>
+      <Breadcrumbs items={[{ name: "Try it", path: "/try" }]} />
+      <WebPageJsonLd name="Try NOTtEodo in your browser" description={DESCRIPTION} path="/try" />
       <PageHeader
         eyebrow="Try it"
         title="Don’t take our word for it. Touch it."

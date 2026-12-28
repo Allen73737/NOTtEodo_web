@@ -3,16 +3,25 @@ import Link from "next/link";
 import { AskNodo } from "@/components/film/interactive";
 import { Table } from "@/components/legal/LegalPage";
 import { Chapter } from "@/components/site/Chapter";
+import { Breadcrumbs, WebPageJsonLd } from "@/components/site/JsonLd";
 import { PageHeader } from "@/components/site/PageHeader";
 import { Screenshot } from "@/components/shots/Screenshot";
 import { getConfig } from "@/lib/platform";
+import { pageSocial } from "@/lib/seo";
+
+const TITLE = "Nodo";
+const DESCRIPTION =
+  "Nodo, the companion inside NOTtEodo: what it can do, what runs on your phone, what goes to the cloud, and how to see and erase what it remembers.";
 
 export const metadata: Metadata = {
-  title: "Nodo",
-  description:
-    "Nodo, the companion inside NOTtEodo: what it can do, what runs on your phone, what goes to the cloud, and how to see and erase what it remembers.",
-  alternates: { canonical: "/nodo" },
-  openGraph: { images: ["/posters/og/og-nodo-light.png"] },
+  title: TITLE,
+  description: DESCRIPTION,
+  ...pageSocial({
+    title: TITLE,
+    description: DESCRIPTION,
+    path: "/nodo",
+    image: "/posters/og/og-nodo-light.png",
+  }),
 };
 export const revalidate = 3600;
 
@@ -20,6 +29,8 @@ export default async function NodoPage() {
   const cfg = await getConfig();
   return (
     <>
+      <Breadcrumbs items={[{ name: "Nodo", path: "/nodo" }]} />
+      <WebPageJsonLd name="Nodo — NOTtEodo's AI companion" description={DESCRIPTION} path="/nodo" />
       <PageHeader
         eyebrow="Nodo"
         title="A companion that forgets on request."

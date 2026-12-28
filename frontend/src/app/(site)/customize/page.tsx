@@ -2,15 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CustomizationStudio } from "@/components/site/CustomizationStudio";
 import { DownloadCta } from "@/components/site/DownloadCta";
+import { Breadcrumbs, WebPageJsonLd } from "@/components/site/JsonLd";
 import { PageHeader } from "@/components/site/PageHeader";
 import { getConfig, getLatestRelease } from "@/lib/platform";
+import { pageSocial } from "@/lib/seo";
 import { Reveal } from "@/motion/primitives";
 
+const TITLE = "Customization & Settings";
+const DESCRIPTION =
+  "Make NOTtEodo yours: two views, 5 accent inks, 9 typefaces per module, 31 opt-in craft animations, your own sounds, dock and home screen, and privacy locks.";
+
 export const metadata: Metadata = {
-  title: "Customization & Settings",
-  description:
-    "Make NOTtEodo yours: two views, 5 accent inks, 9 typefaces per module, 31 opt-in craft animations, your own sounds, dock and home screen, and privacy locks.",
-  alternates: { canonical: "/customize" },
+  title: TITLE,
+  description: DESCRIPTION,
+  ...pageSocial({ title: TITLE, description: DESCRIPTION, path: "/customize" }),
 };
 
 const HIGHLIGHTS = [
@@ -27,6 +32,8 @@ export default async function CustomizePage() {
 
   return (
     <>
+      <Breadcrumbs items={[{ name: "Customization", path: "/customize" }]} />
+      <WebPageJsonLd name="Customization & Settings" description={DESCRIPTION} path="/customize" />
       <PageHeader
         eyebrow="Settings · Look & feel"
         title="Shaped around your day."

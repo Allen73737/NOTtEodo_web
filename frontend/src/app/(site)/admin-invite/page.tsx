@@ -3,7 +3,7 @@ import { PageHeader } from "@/components/site/PageHeader";
 import { getViewer } from "@/lib/supabase/server";
 import { RedeemForm } from "./RedeemForm";
 
-export const metadata = { title: "Redeem invite" };
+export const metadata = { title: "Redeem invite", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 /** Reached by any signed-in user from an invite link; the admin layout lets non-admins see it. */

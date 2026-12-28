@@ -3,17 +3,26 @@ import Link from "next/link";
 import { Fragment, ViewTransition } from "react";
 import { Chapter, Interlude } from "@/components/site/Chapter";
 import { PosterFan } from "@/components/site/HeadVisuals";
+import { Breadcrumbs, CollectionJsonLd } from "@/components/site/JsonLd";
 import { PageHeader } from "@/components/site/PageHeader";
 import { modules } from "@/content/site";
 import { posterFor } from "@/content/posters";
+import { pageSocial } from "@/lib/seo";
 import { Reveal } from "@/motion/primitives";
 
+const TITLE = "Features";
+const DESCRIPTION =
+  "Every part of NOTtEodo: notes, tasks, planner, habits, focus dial, expenses, wardrobe, travel, journal, moodboard, shopping, places, automations, vault, widgets and Nodo AI.";
+
 export const metadata: Metadata = {
-  title: "Features",
-  description:
-    "Every part of NOTtEodo: notes, tasks, planner, habits, focus, expenses, wardrobe, travel, journal, moodboard, shopping, vault, widgets, capture and Nodo.",
-  alternates: { canonical: "/features" },
-  openGraph: { images: ["/posters/og/og-features-light.png"] },
+  title: TITLE,
+  description: DESCRIPTION,
+  ...pageSocial({
+    title: TITLE,
+    description: DESCRIPTION,
+    path: "/features",
+    image: "/posters/og/og-features-light.png",
+  }),
 };
 
 const SETS = [
@@ -43,6 +52,13 @@ const SETS = [
 export default function FeaturesPage() {
   return (
     <>
+      <Breadcrumbs items={[{ name: "Features", path: "/features" }]} />
+      <CollectionJsonLd
+        name="NOTtEodo Features"
+        description={DESCRIPTION}
+        path="/features"
+        items={modules.map((m) => ({ name: m.name, path: `/features/${m.slug}`, description: m.summary }))}
+      />
       <PageHeader
         eyebrow="Features"
         title="One app, every part of life."

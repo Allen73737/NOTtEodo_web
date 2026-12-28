@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CollectionJsonLd, Breadcrumbs } from "@/components/site/JsonLd";
 import { PageHeader } from "@/components/site/PageHeader";
 import { ReadBadge } from "@/components/site/ReadMemory";
 import { guides } from "@/content/guides";
@@ -9,6 +10,13 @@ export const metadata: Metadata = { title: "Guides", description: "Step-by-step 
 export default function GuidesPage() {
   return (
     <>
+      <Breadcrumbs items={[{ name: "Guides", path: "/guides" }]} />
+      <CollectionJsonLd
+        name="NOTtEodo Guides"
+        description="Step-by-step guides for getting the most out of NOTtEodo."
+        path="/guides"
+        items={guides.map((g) => ({ name: g.title, path: `/guides/${g.slug}`, description: g.lede }))}
+      />
       <PageHeader eyebrow="Guides" title="Step by step." italic={["step."]}>
         <ReadBadge paths={guides.map((g) => `/guides/${g.slug}`)} mode="count" />
       </PageHeader>

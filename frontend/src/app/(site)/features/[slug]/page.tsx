@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
 import { Illustration } from "@/components/site/Illustration";
-import { Breadcrumbs } from "@/components/site/JsonLd";
+import { Breadcrumbs, WebPageJsonLd } from "@/components/site/JsonLd";
 import { DownloadCta } from "@/components/site/DownloadCta";
 import { PageHeader } from "@/components/site/PageHeader";
 import { Screenshot } from "@/components/shots/Screenshot";
@@ -43,6 +43,7 @@ export default async function FeaturePage({ params }: { params: Promise<{ slug: 
   return (
     <>
       <Breadcrumbs items={[{ name: "Features", path: "/features" }, { name: m.name, path: `/features/${m.slug}` }]} />
+      <WebPageJsonLd name={`${m.name}: ${m.line}`} description={m.summary} path={`/features/${m.slug}`} />
       <PageHeader
         eyebrow={m.name}
         title={m.line}

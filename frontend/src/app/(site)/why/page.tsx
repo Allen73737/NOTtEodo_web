@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Screenshot } from "@/components/shots/Screenshot";
+import { Breadcrumbs, WebPageJsonLd } from "@/components/site/JsonLd";
 import { PageHeader } from "@/components/site/PageHeader";
+import { pageSocial } from "@/lib/seo";
 import { InkStrike, Reveal } from "@/motion/primitives";
 
+const TITLE = "Why NOTtEodo";
+const DESCRIPTION = "One calm app instead of six: notes, tasks, planner, habits, money and more, private by design.";
+
 export const metadata: Metadata = {
-  title: "Why NOTtEodo",
-  description: "One calm app instead of six: notes, tasks, planner, habits, money and more, private by design.",
-  alternates: { canonical: "/why" },
+  title: TITLE,
+  description: DESCRIPTION,
+  ...pageSocial({ title: TITLE, description: DESCRIPTION, path: "/why" }),
 };
 
 const SIX = ["A notes app", "A to-do list", "A calendar", "A habit tracker", "A budget app", "A journal"];
@@ -15,6 +20,8 @@ const SIX = ["A notes app", "A to-do list", "A calendar", "A habit tracker", "A 
 export default function WhyPage() {
   return (
     <>
+      <Breadcrumbs items={[{ name: "Why NOTtEodo", path: "/why" }]} />
+      <WebPageJsonLd name="Why NOTtEodo" description={DESCRIPTION} path="/why" />
       <PageHeader
         eyebrow="Why NOTtEodo"
         title="One app instead of six."
