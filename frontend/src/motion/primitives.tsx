@@ -361,17 +361,20 @@ export function Marquee({ items, className }: { items: string[]; className?: str
       last = scrollY,
       v = 0,
       raf = 0,
-      visible = true;
+      w = 0,
+      visible = false;
     const io = new IntersectionObserver(([e]) => (visible = Boolean(e?.isIntersecting)));
     io.observe(el);
+    // Measured when it changes (fonts, resize), not every frame: a read there lays the page out.
+    const ro = new ResizeObserver(() => (w = el.scrollWidth / 2));
+    ro.observe(el);
     const loop = () => {
       const dy = scrollY - last;
       last = scrollY;
       v += (dy * 0.12 - v) * 0.1;
       if (visible) {
         x -= 0.6 + Math.abs(v);
-        const w = el.scrollWidth / 2;
-        if (-x > w) x += w;
+        if (w && -x > w) x += w;
         el.style.transform = `translate3d(${x}px,0,0) skewX(${Math.max(-8, Math.min(8, -v * 0.6))}deg)`;
       }
       raf = requestAnimationFrame(loop);
@@ -380,6 +383,7 @@ export function Marquee({ items, className }: { items: string[]; className?: str
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
+      ro.disconnect();
     };
   }, []);
   const row = [...items, ...items];

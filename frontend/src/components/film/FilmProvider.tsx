@@ -66,6 +66,41 @@ function setVar(el: HTMLElement, name: string, value: string) {
   el.style.setProperty(name, value);
 }
 
+/** The graphics chip's name ("" if the browser hides it), or null without WebGL2 on a real one. */
+function gpuName(canvas: HTMLCanvasElement | OffscreenCanvas): string | null {
+  const gl = canvas.getContext("webgl2", { failIfMajorPerformanceCaveat: true }) as WebGL2RenderingContext | null;
+  const info = gl?.getExtension("WEBGL_debug_renderer_info");
+  const name = gl && String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : "");
+  gl?.getExtension("WEBGL_lose_context")?.loseContext();
+  return name;
+}
+
+/**
+ * gpuName asked off the page's thread, where a slow graphics driver can't freeze the opening title.
+ * null when a worker can't tell (older browsers), so the page asks for itself.
+ */
+function gpuInWorker(): Promise<string | null> {
+  return new Promise((resolve) => {
+    let worker: Worker | undefined;
+    let url = "";
+    const done = (name: string | null) => {
+      clearTimeout(timer);
+      worker?.terminate();
+      URL.revokeObjectURL(url);
+      resolve(name);
+    };
+    const timer = setTimeout(() => done(null), 5000);
+    try {
+      url = URL.createObjectURL(new Blob([`postMessage((${gpuName})(new OffscreenCanvas(1, 1)))`], { type: "text/javascript" }));
+      worker = new Worker(url);
+      worker.onmessage = (e: MessageEvent<string | null>) => done(e.data);
+      worker.onerror = () => done(null);
+    } catch {
+      done(null);
+    }
+  });
+}
+
 export function FilmProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<FilmMode>("reduced");
 
@@ -81,7 +116,9 @@ export function FilmProvider({ children }: { children: ReactNode }) {
       // Any device with WebGL2 gets the 3D story, unless it asks to save data, has almost no memory or
       // is nearly out of battery. (deviceMemory is capped at 8 and often reports 4 on capable laptops.)
       let lite = Boolean(nav.connection?.saveData) || (nav.deviceMemory !== undefined && nav.deviceMemory < 2);
-      if (!document.createElement("canvas").getContext("webgl2")) lite = true;
+      // No graphics chip: the browser would draw every 3D frame on the processor and freeze the page.
+      const gpu = lite ? null : ((await gpuInWorker()) ?? gpuName(document.createElement("canvas")));
+      if (gpu === null || /swiftshader|llvmpipe|basic render/i.test(gpu)) lite = true;
       try {
         const b = await nav.getBattery?.();
         if (b && !b.charging && b.level < 0.15) lite = true;

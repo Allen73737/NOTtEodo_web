@@ -37,7 +37,7 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 /**
  * Where an element sits in the page, read live: offsetTop ignores transforms, so the motion written
  * here never feeds back into it, and it is never stale (the homepage keeps settling its height
- * after load). Only opacity and transforms are written, so reading layout never forces a layout.
+ * after load). A read after a write makes the browser restyle the page, so all reads come first.
  */
 function docTop(el: HTMLElement): number {
   let y = 0;
@@ -207,10 +207,11 @@ export function Scenes() {
       const lift = Math.min(72, vh * 0.085);
       const start = vh + lift;
       const zone = vh * 0.34;
-      for (const p of parts) {
-        const at = docTop(p.el);
+      const box = parts.map((p) => [docTop(p.el), p.el.offsetHeight] as const);
+      for (const [i, p] of parts.entries()) {
+        const [at, h] = box[i]!;
         const top = at - y;
-        const bottom = top + p.el.offsetHeight;
+        const bottom = top + h;
         // In: from just below the screen to 64% up it (or as far as the end of the page lets it reach).
         const done = Math.max(vh * 0.64, at - max);
         const rawIn = p.still || start - done < 1 ? 1 : clamp01((start - top) / (start - done));

@@ -2,7 +2,7 @@
 
 import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import * as THREE from "three";
 import { journey } from "@/components/film/FilmProvider";
 import { colors } from "@/content/generated/tokens";
@@ -15,6 +15,23 @@ import { Bars, Chips, Dust, Halo, Monogram3D, Motes, Orbit, PHONE_H, Phone, Rece
 import { FX, sample, storyHour, sunAt, type Pose } from "./timeline";
 
 const TAU = Math.PI * 2;
+
+/**
+ * The scene's objects, in the order they mount and update (the phone first, then what comes out of
+ * it). Building their geometry in one commit froze a phone for seconds, so they mount one by one.
+ */
+const OBJECTS = [Monogram3D, Halo, Phone, Chips, Orbit, Movement, PlacePin, Bars, Seal, Receipt3D, Motes];
+
+/** The opening title covers the whole screen until it starts to leave. */
+const covered = () => {
+  const c = document.documentElement.classList;
+  return c.contains("intro-on") && !c.contains("intro-leaving");
+};
+const watchCover = (cb: () => void) => {
+  const mo = new MutationObserver(cb);
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  return () => mo.disconnect();
+};
 
 /**
  * The one 3D stage behind the whole homepage. It stays fixed while the story scrolls past, and
@@ -35,6 +52,7 @@ export default function Journey() {
   const [ceil] = useState(() => Math.min(devicePixelRatio, phone ? 2 : integratedGpu() ? 1.25 : 1.75));
   const [floor] = useState(() => Math.min(devicePixelRatio, phone ? 1.5 : 1));
   const [dpr, setDpr] = useState(() => Math.min(ceil, 1.5));
+  const hidden = useSyncExternalStore(watchCover, covered, () => false);
   useEffect(() => setSource(document.body), []);
   if (!source) return null;
   return (
@@ -47,6 +65,8 @@ export default function Journey() {
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance", stencil: false, depth: true }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
+        // Reading each shader's error log makes the page wait for the graphics driver.
+        gl.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
         gl.domElement.addEventListener("webglcontextlost", (e) => {
           e.preventDefault();
           document.documentElement.dataset.film = "lite";
@@ -55,50 +75,68 @@ export default function Journey() {
       }}
       aria-hidden="true"
     >
-      <PerformanceMonitor
-        flipflops={3}
-        onIncline={() => setDpr(ceil)}
-        onDecline={() => setDpr(floor)}
-        onFallback={() => setDpr(floor)}
-      />
+      {/* Behind the title frames are held back on purpose, so the rate is only judged once it leaves. */}
+      {!hidden && (
+        <PerformanceMonitor
+          flipflops={3}
+          onIncline={() => setDpr(ceil)}
+          onDecline={() => setDpr(floor)}
+          onFallback={() => setDpr(floor)}
+        />
+      )}
       <Sleeper />
-      <Warmup />
       <Director />
       <Rig />
       <Dust />
-      <Suspense fallback={null}>
-        <Monogram3D />
-        <Halo />
-        <Phone />
-        <Chips />
-        <Orbit />
-        <Movement />
-        <PlacePin />
-        <Bars />
-        <Seal />
-        <Receipt3D />
-        <Motes />
-      </Suspense>
+      <Objects />
     </Canvas>
+  );
+}
+
+/** Mounts the objects one at a time, letting the page breathe between them, then warms the GPU. */
+function Objects() {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (n >= OBJECTS.length) return;
+    const id = setTimeout(() => setN(n + 1), 50);
+    return () => clearTimeout(id);
+  }, [n]);
+  return (
+    <>
+      {OBJECTS.slice(0, n).map((Obj, i) => (
+        <Suspense key={i} fallback={null}>
+          <Obj />
+        </Suspense>
+      ))}
+      {n >= OBJECTS.length && <Warmup />}
+    </>
   );
 }
 
 /**
  * Stops the render loop outright while nothing can be seen: the tab is hidden or the reader has
  * scrolled past the story. A stopped loop costs no GPU time at all, where an early return in
- * useFrame still draws the whole scene every frame.
+ * useFrame still draws the whole scene every frame. Behind the opening title it draws a few frames
+ * a second: enough to load the GPU and be ready, without taking the processor from the title.
  */
 function Sleeper() {
   const setFrameloop = useThree((s) => s.setFrameloop);
+  const invalidate = useThree((s) => s.invalidate);
   useEffect(() => {
     let raf = 0;
-    let asleep = false;
+    let loop = "always";
+    let drawn = 0;
     const check = () => {
-      const should = document.hidden || journey.out >= 1;
-      if (should !== asleep) {
-        asleep = should;
-        live.sleeping = should;
-        setFrameloop(should ? "never" : "always");
+      const next = document.hidden || journey.out >= 1 ? "never" : covered() ? "demand" : "always";
+      if (next !== loop) {
+        loop = next;
+        live.sleeping = next === "never";
+        setFrameloop(next);
+      }
+      const now = performance.now();
+      if (next === "demand" && now - drawn > 150) {
+        drawn = now;
+        invalidate();
       }
     };
     const tick = () => {
@@ -113,7 +151,7 @@ function Sleeper() {
       document.removeEventListener("visibilitychange", onVis);
       setFrameloop("always");
     };
-  }, [setFrameloop]);
+  }, [setFrameloop, invalidate]);
   return null;
 }
 

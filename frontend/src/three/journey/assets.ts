@@ -5,15 +5,26 @@ import shots from "@/content/generated/screenshots.json";
 
 /* ------------------------------------------------------------ monogram */
 
-const monoCache = new Map<number, THREE.ExtrudeGeometry>();
+const monoCache = new Map<number, THREE.BufferGeometry>();
 
 /**
- * The traced ribbon N as an extruded solid, centred, 1 unit tall. Built once per depth.
+ * The traced ribbon N as an extruded solid, centred, 1 unit tall. Tracing it is slow, so that
+ * happens once: another depth is a copy with its front and back faces moved (no normal changes).
  * The SVG's y axis points down, so meshes using it are flipped with a negative y scale.
  */
-export function monogramGeometry(depth = 0.09): THREE.ExtrudeGeometry {
+export function monogramGeometry(depth = 0.09): THREE.BufferGeometry {
   const hit = monoCache.get(depth);
   if (hit) return hit;
+  const [made] = monoCache;
+  if (made) {
+    const copy = made[1].clone();
+    const pos = copy.attributes.position!;
+    const move = (depth - made[0]) / 2;
+    for (let i = 0; i < pos.count; i++) pos.setZ(i, pos.getZ(i) + Math.sign(pos.getZ(i)) * move);
+    copy.boundingBox = copy.boundingSphere = null;
+    monoCache.set(depth, copy);
+    return copy;
+  }
   const { d, w, h } = LOGO_MONOGRAM;
   const data = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><path fill-rule="evenodd" d="${d}"/></svg>`);
   const shapes = data.paths.flatMap((p) => SVGLoader.createShapes(p as Parameters<typeof SVGLoader.createShapes>[0]));
@@ -26,9 +37,12 @@ export function monogramGeometry(depth = 0.09): THREE.ExtrudeGeometry {
     bevelSegments: 2,
     curveSegments: 10,
   });
-  geo.center();
-  geo.scale(1 / k, 1 / k, 1 / k);
-  geo.computeVertexNormals();
+  // Centre and scale in one pass; neither turns a face, so the normals it was built with stand.
+  geo.computeBoundingBox();
+  const mid = geo.boundingBox!.getCenter(new THREE.Vector3());
+  const pos = geo.attributes.position!;
+  for (let i = 0; i < pos.count; i++) pos.setXYZ(i, (pos.getX(i) - mid.x) / k, (pos.getY(i) - mid.y) / k, (pos.getZ(i) - mid.z) / k);
+  geo.boundingBox = null;
   monoCache.set(depth, geo);
   return geo;
 }
