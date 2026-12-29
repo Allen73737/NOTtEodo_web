@@ -23,9 +23,9 @@ import { pageSocial } from "@/lib/seo";
 import { APP, getConfig, getLatestRelease, getTestimonials } from "@/lib/platform";
 import { CountUp, KineticText, Magnetic, Marquee, Scramble } from "@/motion/primitives";
 
-const HOME_TITLE = "NOTtEodo: Notes. Tasks. Life. | Curate your everyday.";
+const HOME_TITLE = "NOTtEodo: Notes, Tasks, Habits & Planner App for Android";
 const HOME_DESCRIPTION =
-  "A free, private, offline-first daily organiser for Android: notes, tasks, planner, habits, focus dial, expenses, wardrobe, travel, journal, place reminders, automations and Nodo AI. No ads, no trackers.";
+  "A free, private daily organiser for Android: notes, tasks, planner, habits, expenses, journal and place reminders. Works offline. No ads, no trackers.";
 
 export const metadata: Metadata = {
   title: { absolute: HOME_TITLE },
