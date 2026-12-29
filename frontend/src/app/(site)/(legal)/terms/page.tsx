@@ -5,7 +5,7 @@ import { IDENTITY } from "@/content/identity";
 
 export const metadata: Metadata = {
   title: "Terms of use",
-  description: "The terms for using the NOTtEodo app and website.",
+  description: "The terms for using the NOTtEodo Android app and website, in plain words: what is free, what stays yours, and what we ask of you.",
   alternates: { canonical: "/terms" },
 };
 

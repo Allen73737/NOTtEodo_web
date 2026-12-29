@@ -4,7 +4,7 @@ import { Wordmark } from "@/components/brand/Wordmark";
 import { PageHeader } from "@/components/site/PageHeader";
 import { colors } from "@/content/generated/tokens";
 
-export const metadata: Metadata = { title: "Brand guidelines", description: "How to use the NOTtEodo wordmark, monogram and colours.", alternates: { canonical: "/brand" } };
+export const metadata: Metadata = { title: "Brand guidelines", description: "NOTtEodo brand guidelines: how to use the wordmark, the ribbon N monogram and the colours, and what to avoid.", alternates: { canonical: "/brand" } };
 
 export default function BrandPage() {
   return (

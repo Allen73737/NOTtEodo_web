@@ -8,7 +8,7 @@ import { colors } from "@/content/generated/tokens";
 import { posters } from "@/content/posters";
 import { modules } from "@/content/site";
 
-export const metadata: Metadata = { title: "Press kit", description: "Logos, posters, screenshots, palette and a fact sheet for NOTtEodo.", alternates: { canonical: "/press" } };
+export const metadata: Metadata = { title: "Press kit", description: "Press kit for NOTtEodo, the free offline-first daily organiser for Android: logos, posters, screenshots, colour palette and a fact sheet.", alternates: { canonical: "/press" } };
 
 export default function PressPage() {
   const play = posters.filter((p) => p.series === "play");

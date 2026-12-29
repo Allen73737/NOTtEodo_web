@@ -70,21 +70,16 @@ export const metadata: Metadata = {
     },
   },
   ...(Object.keys(verification).length ? { verification } : {}),
-  // The default share card; pages with their own openGraph images keep theirs via pageSocial().
+  // The default share card. No title, description or url here: every page inherits this object, so they would
+  // label each inner page as the homepage. Next fills them from the page itself, and the Twitter image from openGraph.
   openGraph: {
     type: "website",
     siteName: "NOTtEodo",
     locale: "en_IN",
-    url: siteUrl,
-    title: "NOTtEodo: Notes. Tasks. Life.",
-    description: DEFAULT_DESCRIPTION,
     images: [{ url: "/posters/og/og-default-light.png", width: 1200, height: 630, alt: "NOTtEodo: Notes. Tasks. Life." }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "NOTtEodo: Notes. Tasks. Life.",
-    description: DEFAULT_DESCRIPTION,
-    images: ["/posters/og/og-default-light.png"],
   },
   formatDetection: { telephone: false },
   icons: {

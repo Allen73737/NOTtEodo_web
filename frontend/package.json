@@ -25,6 +25,7 @@
     "check:drift": "tsx scripts/sync-tokens.ts --check && tsx scripts/sync-content.ts --check && tsx scripts/sync-screenshots.ts --check && tsx scripts/trace-logo.ts --check && tsx scripts/sync-pens.ts --check",
     "posters": "tsx poster-studio/render.ts",
     "readme:art": "tsx scripts/readme-art.ts",
+    "indexnow": "tsx scripts/indexnow.ts",
     "check:server-only": "tsx scripts/check-server-only.ts"
   },
   "dependencies": {

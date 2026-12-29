@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/site/PageHeader";
 import { Screenshot } from "@/components/shots/Screenshot";
 import guide from "@/content/generated/app_guide.json";
 import { posterFor } from "@/content/posters";
+import { featureSeo } from "@/content/seo";
 import { moduleBySlug, modules } from "@/content/site";
 import { getConfig, getFaqOverrides, getLatestRelease } from "@/lib/platform";
 import { Reveal } from "@/motion/primitives";
@@ -23,8 +24,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!m) return {};
   // The preview card comes from opengraph-image.tsx (posters are portrait, previews landscape).
   return {
-    title: `${m.name}: ${m.line}`,
-    description: m.summary,
+    title: featureSeo[m.slug]?.title ?? `${m.name}: ${m.line}`,
+    description: featureSeo[m.slug]?.description ?? m.summary,
     alternates: { canonical: `/features/${m.slug}` },
   };
 }

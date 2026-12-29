@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/site/PageHeader";
 import { ReadBadge } from "@/components/site/ReadMemory";
 import { guides } from "@/content/guides";
 
-export const metadata: Metadata = { title: "Guides", description: "Step-by-step guides for NOTtEodo.", alternates: { canonical: "/guides" } };
+export const metadata: Metadata = { title: "Guides", description: "Step-by-step NOTtEodo guides: move to a new Android phone, plan a trip with a packing list and shared bill, and build a habit that sticks.", alternates: { canonical: "/guides" } };
 
 export default function GuidesPage() {
   return (
