@@ -101,3 +101,24 @@ test.describe("accessibility (axe)", () => {
     });
   }
 });
+
+test("from the studio to the footer, pieces enter and leave with the scroll, both ways", async ({ page }) => {
+  await page.goto("/?film=lite");
+  await expect(page.locator("html")).toHaveAttribute("data-film", "lite");
+  for (const sel of ["#customize .cstudio__panel > *", ".why__card > *", ".footer__brand > p"]) {
+    const el = page.locator(sel).first();
+    // Puts the piece's foot at a share of the screen's height and reads how visible it is there.
+    const at = (share: number) =>
+      el.evaluate(async (n, s) => {
+        for (let i = 0; i < 4; i++) {
+          scrollBy({ top: n.getBoundingClientRect().bottom - innerHeight * s, behavior: "instant" });
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        }
+        return Number(getComputedStyle(n).opacity);
+      }, share);
+    await expect.poll(() => at(0.99), { message: `${sel} is still coming in` }).toBeLessThan(0.7);
+    await expect.poll(() => at(0.47), { message: `${sel} is in place` }).toBe(1);
+    await expect.poll(() => at(0.06), { message: `${sel} is leaving` }).toBeLessThan(0.5);
+    await expect.poll(() => at(0.47), { message: `${sel} comes back` }).toBe(1);
+  }
+});

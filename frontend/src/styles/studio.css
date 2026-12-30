@@ -37,6 +37,14 @@
   transform: none;
   transition-delay: 340ms;
 }
+/* On the homepage the scroll brings them in and out (Scenes.tsx), so there is no timed arrival. */
+.cstudio--compact .cstudio__tabs > button,
+.cstudio--compact .cstudio__details,
+.cstudio--compact .cstudio__stage {
+  opacity: 1;
+  transform: none;
+  transition-property: color;
+}
 html.no-js .cstudio__tabs > button,
 html.no-js .cstudio__details,
 html.no-js .cstudio__stage {

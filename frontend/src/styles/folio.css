@@ -560,23 +560,6 @@
 .endband__try:hover {
   border-color: #f6f3ed;
 }
-@supports (animation-timeline: view()) {
-  html:not(.reduced) .endband__line {
-    animation: endband-rise linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 100%;
-  }
-}
-@keyframes endband-rise {
-  from {
-    transform: translateY(12vh) scale(0.94);
-    opacity: 0.15;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
 
 /* ---------- Page header: a bloom of ink behind the aside ---------- */
 .page-head::before {
@@ -708,17 +691,6 @@
 .legal__scroll {
   max-width: 100%;
 }
-/* The closing band's line rises only a little, so it never passes under the buttons. */
-@keyframes endband-rise {
-  from {
-    transform: translateY(40px);
-    opacity: 0.2;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
 @media (max-width: 700px) {
   /* Tables become stacked rows: each cell carries its column name. */
   .legal__table thead {
@@ -824,12 +796,6 @@
     animation-timeline: view();
     animation-range: entry 5% cover 25%;
   }
-  /* The footer's giant wordmark rises as the page ends. */
-  html:not(.reduced) .footer__giant {
-    animation: giant-rise linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 100%;
-  }
 }
 @keyframes img-open {
   from {
@@ -849,16 +815,6 @@
   to {
     clip-path: inset(0 0 -20% 0);
     translate: 0 0;
-  }
-}
-@keyframes giant-rise {
-  from {
-    translate: 0 40%;
-    opacity: 0;
-  }
-  to {
-    translate: 0 0;
-    opacity: 1;
   }
 }
 

@@ -17,7 +17,11 @@ import { useEffect } from "react";
  *  - card: grid items are dealt in 3D, one column after another, fanned from the middle out,
  *    and fold away upwards as they leave;
  *  - stage: big blocks (the studio) open out of a rounded window as they grow to full size;
+ *  - pop: the studio's tabs grow in place, since their strip would clip any travel;
  *  - rise: everything else rises and clears into place.
+ *
+ * Inside the studio, the reasons cards and the footer, the pieces are parts too, so each line, tab
+ * and link comes and goes by itself within its block.
  *
  * What is on screen when a page opens doesn't make an entrance (nothing visible blinks out). The
  * homepage's story acts have their own motion and are left alone, as are sections holding an overlay
@@ -25,13 +29,14 @@ import { useEffect } from "react";
  */
 const SCENES =
   "main .page-swap > :is(section, header, article, .section):not(.act, .intro, .daysky, :has(.viewer, .peek, .resume, .toc-pill, .toc-sheet))";
-const FOOTER_PARTS = ".endband__inner > :not(.endband__line), .footer__top > *, .footer__grid > *, .footer__bottom";
+const FOOTER_PARTS =
+  ".endband__kicker, .endband__line, .endband__cta > *, .footer__brand, .footer__brand > *, .footer__qr > *, .footer__grid p, .footer__grid li, .footer__bottom > *, .footer__giant";
 
-type Kind = "rise" | "kicker" | "kicker-r" | "title" | "card" | "stage";
-type Part = { el: HTMLElement; kind: Kind; delay: number; side: number; still: boolean; exits: boolean; last: string };
+type Kind = "rise" | "kicker" | "kicker-r" | "title" | "card" | "stage" | "pop";
+type Part = { el: HTMLElement; kind: Kind; delay: number; side: number; zone?: number; still: boolean; last: string };
 
 const clamp01 = (n: number) => (n < 0 ? 0 : n > 1 ? 1 : n);
-const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
+const easeOut = (t: number) => 1 - Math.pow(1 - t, 2);
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
 /**
@@ -47,22 +52,35 @@ function docTop(el: HTMLElement): number {
 
 function kindOf(el: HTMLElement, inGrid: boolean, vh: number): Kind {
   if (inGrid) return "card";
-  if (el.matches(".footer__qr")) return "kicker-r";
-  if (el.matches(".shead__top, .t-eyebrow, .t-label, .endband__kicker, .footer__brand, .act__kicker")) return "kicker";
-  if (el.matches(".t-display, .t-h1, .t-h2, h2, h1")) return "title";
+  if (el.matches(".footer__qr > *, .shead__action")) return "kicker-r";
+  if (el.matches(".cstudio__tabs > button")) return "pop";
+  if (el.matches(".shead__top, .t-eyebrow, .t-label, .endband__kicker, .footer__brand > *, .footer__grid li, .act__kicker, .why__n")) return "kicker";
+  if (el.matches(".t-display, .t-h1, .t-h2, h2, h1, .endband__line")) return "title";
   if (el.offsetHeight > vh * 0.55) return "stage";
   return "rise";
 }
 
-type Found = Omit<Part, "still" | "exits" | "last">;
+type Found = Omit<Part, "still" | "last">;
+
+/** Blocks whose pieces also move by themselves: the pieces join the block, or stand in for it. */
+function pieces(p: Found, vh: number): Found[] {
+  const deal = (sel: string, step: number): Found[] =>
+    [...p.el.querySelectorAll<HTMLElement>(sel)].map((el, i) => ({ el, kind: kindOf(el, false, vh), delay: Math.min(0.5, p.delay + i * step), side: 0 }));
+  if (p.el.matches(".shead__top")) return deal(":scope > *", 0.08);
+  if (p.el.matches(".why__card")) return [p, ...deal(":scope > *", 0.1)];
+  if (p.el.matches(".cstudio__tabs")) return [p, ...deal(":scope > button", 0.06)];
+  // The settings card and the phone fill the screen: they start leaving while still well in view.
+  if (p.el.matches(".cstudio__body")) return [...deal(":scope > *", 0.08).map((q) => ({ ...q, zone: 0.7 })), ...deal(".cstudio__panel > *", 0.04)];
+  return [p];
+}
 
 /** A scene's parts: descend through lone wrappers, and deal a grid's items one by one. */
 function partsOf(scene: HTMLElement, vh: number): Found[] {
   if (scene.matches("footer")) {
     return [...scene.querySelectorAll<HTMLElement>(FOOTER_PARTS)].map((el) => {
-      const inGrid = el.parentElement?.matches(".footer__grid") ?? false;
-      const i = inGrid ? [...el.parentElement!.children].indexOf(el) : 0;
-      return { el, kind: kindOf(el, inGrid, vh), delay: inGrid ? (i % 4) * 0.08 : 0, side: inGrid ? (i % 4) - 1.5 : 0 };
+      const col = el.closest(".footer__grid > *");
+      const i = col ? [...col.parentElement!.children].indexOf(col) : [...el.parentElement!.children].indexOf(el);
+      return { el, kind: kindOf(el, false, vh), delay: Math.min(i, 4) * 0.07, side: 0 };
     });
   }
   let box: Element = scene;
@@ -97,7 +115,7 @@ function partsOf(scene: HTMLElement, vh: number): Found[] {
     out.push({ el: c, kind: kindOf(c, false, vh), delay: 0, side: 0 });
   };
   for (const c of box.children) add(c);
-  return out;
+  return out.flatMap((p) => pieces(p, vh));
 }
 
 const PROPS = ["opacity", "translate", "rotate", "scale", "clip-path", "transform-origin"];
@@ -150,6 +168,8 @@ function styleFor(p: Part, a: number, x: number, lift: number): Record<string, s
             scale: f(0.9 + 0.1 * (1 - a), 4),
             "clip-path": `inset(${f(12 * a, 2)}% ${f(5 * a, 2)}% 0% ${f(5 * a, 2)}% round ${f(36 * a)}px)`,
           };
+    case "pop":
+      return { opacity: f((1 - a) * (1 - x), 3), translate: "none", rotate: "none", scale: f(1 - 0.3 * Math.max(a, x), 4) };
     default:
       return x > 0
         ? { opacity: f(1 - 0.88 * x, 3), translate: `0 ${f(-lift * 0.9 * x)}px`, rotate: "none", scale: f(1 - 0.04 * x, 4) }
@@ -181,7 +201,6 @@ export function Scenes() {
       parts = [];
       if (openedAt === null) openedAt = y;
       for (const scene of found) {
-        const isFooter = scene === footer;
         for (const part of partsOf(scene, vh)) {
           // What is on screen when the page opens makes no entrance, so nothing visible blinks out.
           // Decided on the first measure only, and withdrawn if the page then grows and pushes it down.
@@ -192,7 +211,7 @@ export function Scenes() {
             if (at - openedAt < vh) still = true;
             else onOpen.delete(part.el);
           }
-          parts.push({ ...part, still, exits: !isFooter, last: "" });
+          parts.push({ ...part, still, last: "" });
         }
       }
       first = false;
@@ -206,18 +225,19 @@ export function Scenes() {
       const max = Math.max(0, root.scrollHeight - vh);
       const lift = Math.min(72, vh * 0.085);
       const start = vh + lift;
-      const zone = vh * 0.34;
       const box = parts.map((p) => [docTop(p.el), p.el.offsetHeight] as const);
       for (const [i, p] of parts.entries()) {
         const [at, h] = box[i]!;
         const top = at - y;
         const bottom = top + h;
-        // In: from just below the screen to 64% up it (or as far as the end of the page lets it reach).
-        const done = Math.max(vh * 0.64, at - max);
+        // In: from just below the screen to a little under its middle (or as far as the end of the page lets it reach).
+        const done = Math.max(vh * 0.56, at - max);
         const rawIn = p.still || start - done < 1 ? 1 : clamp01((start - top) / (start - done));
         const e = easeOut(clamp01((rawIn - p.delay) / (1 - p.delay)));
-        // Out: as its foot crosses the top third of the screen, gone as it reaches the top edge.
-        const rawOut = p.exits ? clamp01((zone - bottom) / zone) : 0;
+        // Out: as its foot crosses the top of the screen, gone as it reaches the edge. What is still on
+        // screen when the page ends can't leave, so it stays whole instead of resting half faded.
+        const zone = vh * (p.zone ?? 0.4);
+        const rawOut = at + h <= max ? clamp01((zone - bottom) / zone) : 0;
         const x = smooth(clamp01((rawOut - p.delay * 0.5) / (1 - p.delay * 0.5)));
         const st = styleFor(p, 1 - e, x, lift);
         const key = st ? JSON.stringify(st) : "";
@@ -250,6 +270,8 @@ export function Scenes() {
     for (const el of document.querySelectorAll("main, footer.footer")) ro.observe(el);
     const mo = new MutationObserver(remeasure);
     mo.observe(root, { attributes: true, attributeFilter: ["data-film"] });
+    // Choosing another studio tab swaps in a new panel, whose lines have to be found again.
+    document.querySelectorAll(".cstudio__details").forEach((el) => mo.observe(el, { childList: true }));
     addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", remeasure);
     addEventListener("load", remeasure);

@@ -291,5 +291,7 @@ html.reduced .kinetic__w {
 }
 [data-scene] {
   will-change: opacity, translate, rotate, scale;
+  /* The scroll is the clock: an element's own transition would trail behind it. */
+  transition: none !important;
   backface-visibility: hidden;
 }
