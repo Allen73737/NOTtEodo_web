@@ -56,7 +56,7 @@ export function JsonLd({ release }: { release: Release | null }) {
         "@type": "WebSite",
         "@id": siteId,
         name: "NOTtEodo",
-        alternateName: ["NOTtEodo: Notes. Tasks. Life.", "Notteodo"],
+        alternateName: ["NOTtEodo: Notes. Tasks. Life.", "Notteodo", new URL(siteUrl).host],
         url: siteUrl,
         inLanguage: "en-IN",
         description:
