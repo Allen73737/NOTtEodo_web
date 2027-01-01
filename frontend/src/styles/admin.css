@@ -542,7 +542,9 @@
 }
 @media (max-width: 860px) {
   .admin {
-    grid-template-columns: 1fr;
+    /* minmax(0, …): a plain 1fr grows to fit the unwrapped row of tabs, wider than the phone. */
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
   }
   .admin__main {
     padding: 18px 14px calc(110px + env(safe-area-inset-bottom, 0px));
