@@ -84,6 +84,8 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
   icons: {
     icon: [
+      // Google Search does not read SVG icons, so it gets the PNG.
+      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
       { url: "/icon-light.svg", type: "image/svg+xml", media: "(prefers-color-scheme: light)" },
       { url: "/icon-dark.svg", type: "image/svg+xml", media: "(prefers-color-scheme: dark)" },
     ],
