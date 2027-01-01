@@ -12,13 +12,14 @@ import { DownloadCta } from "@/components/site/DownloadCta";
 import { Breadcrumbs, WebPageJsonLd } from "@/components/site/JsonLd";
 import { PageHeader } from "@/components/site/PageHeader";
 import { colors } from "@/content/generated/tokens";
+import { modules } from "@/content/site";
 import { siteUrl } from "@/lib/env";
 import { getConfig, getLatestRelease } from "@/lib/platform";
 import { pageSocial } from "@/lib/seo";
 
 const TITLE = "Download";
 const DESCRIPTION =
-  "Get NOTtEodo for Android: the signed APK with SHA-256 checksum and verification steps, and Google Play when it arrives.";
+  "Get NOTtEodo, the free, private daily organiser for Android: notes, tasks, planner, habits, expenses and journal. Signed APK with SHA-256 checksum.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -76,6 +77,20 @@ export default async function DownloadPage() {
       </Suspense>
 
       <Chapter id="get" n="01" label="Get it" title="Three ways onto your phone.">
+        <p className="t-lede">
+          NOTtEodo is a free, private daily organiser for Android. It keeps your notes, tasks, plans, habits, money, wardrobe,
+          travel and journal in one app that works offline, with no ads and no trackers.
+        </p>
+        <p>
+          What&rsquo;s inside:{" "}
+          {modules.map((m, i) => (
+            <span key={m.slug}>
+              {i > 0 && " · "}
+              <Link href={`/features/${m.slug}`}>{m.name}</Link>
+            </span>
+          ))}
+          . <Link href="/features">See every feature</Link>.
+        </p>
         <div className="download-grid">
           <div className="stack" style={{ gap: 24 }}>
             {cfg.play_live ? (
